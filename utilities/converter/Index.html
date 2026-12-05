@@ -1,1 +1,1737 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniConvert — Liquid Glass Universal File Converter</title>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono für Hex/Code-Ansichten -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- JSZip CDN für echte Client-Side Archiv-Manipulation (ZIP, JAR, WAR, APK, EPUB, DOCX...) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <!-- Phosphor Icons für gestochen scharfe moderne Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
+    <!-- Tailwind Konfiguration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'blob-slow': 'blob 18s infinite alternate cubic-bezier(0.4, 0, 0.2, 1)',
+                        'blob-reverse': 'blobReverse 22s infinite alternate cubic-bezier(0.4, 0, 0.2, 1)',
+                        'pulse-glow': 'pulseGlow 4s infinite ease-in-out',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+                            '33%': { transform: 'translate(45px, -60px) scale(1.12) rotate(12deg)' },
+                            '66%': { transform: 'translate(-35px, 30px) scale(0.92) rotate(-8deg)' },
+                            '100%': { transform: 'translate(20px, 40px) scale(1.05) rotate(5deg)' },
+                        },
+                        blobReverse: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+                            '33%': { transform: 'translate(-50px, 40px) scale(1.15) rotate(-15deg)' },
+                            '66%': { transform: 'translate(40px, -30px) scale(0.9) rotate(10deg)' },
+                            '100%': { transform: 'translate(-20px, -50px) scale(1.08) rotate(-5deg)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.65 },
+                            '50%': { opacity: 1 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom Liquid Glass Styles & Scrollbars -->
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.52);
+            --glass-bg-elevated: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.65);
+            --glass-highlight: rgba(255, 255, 255, 0.9);
+            --glass-shadow: 0 12px 40px -8px rgba(31, 38, 135, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+            --bg-base: #eef2f9;
+        }
+
+        html.dark {
+            --glass-bg: rgba(18, 22, 36, 0.55);
+            --glass-bg-elevated: rgba(26, 32, 52, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.13);
+            --glass-highlight: rgba(255, 255, 255, 0.22);
+            --glass-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.16);
+            --bg-base: #070911;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            transition: background-color 0.45s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Haupt-Liquid-Glass-Oberfläche */
+        .liquid-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(28px) saturate(190%);
+            -webkit-backdrop-filter: blur(28px) saturate(190%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .liquid-glass-card {
+            background: var(--glass-bg-elevated);
+            backdrop-filter: blur(20px) saturate(170%);
+            -webkit-backdrop-filter: blur(20px) saturate(170%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.08), inset 0 1px 0 var(--glass-highlight);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .liquid-glass-card:hover {
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+
+        /* Liquid Button Effekt */
+        .liquid-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .liquid-btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.6s ease;
+        }
+        .liquid-btn:hover::after {
+            left: 140%;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(128, 128, 128, 0.25);
+            height: 6px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.5);
+            border: 2px solid white;
+        }
+
+        /* Subtile Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(130, 140, 170, 0.35);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(130, 140, 170, 0.55);
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 min-h-screen relative selection:bg-indigo-500 selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- ANIMIERTER LIQUID GLASS MESH-HINTERGRUND (FLIESSENDE FARB-ORBS)        -->
+    <!-- ===================================================================== -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <!-- Orb 1: Indigo / Cyan -->
+        <div class="absolute -top-28 -left-24 w-[28rem] h-[28rem] sm:w-[38rem] sm:h-[38rem] rounded-full bg-gradient-to-tr from-indigo-500/40 via-cyan-400/35 to-blue-500/40 dark:from-indigo-600/35 dark:via-cyan-500/25 dark:to-blue-700/35 blur-3xl animate-blob-slow"></div>
+        <!-- Orb 2: Fuchsia / Violet -->
+        <div class="absolute top-1/4 -right-28 w-[26rem] h-[26rem] sm:w-[36rem] sm:h-[36rem] rounded-full bg-gradient-to-bl from-fuchsia-400/40 via-purple-500/30 to-pink-400/35 dark:from-fuchsia-600/30 dark:via-purple-700/25 dark:to-pink-600/30 blur-3xl animate-blob-reverse"></div>
+        <!-- Orb 3: Emerald / Sky -->
+        <div class="absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] sm:w-[40rem] sm:h-[40rem] rounded-full bg-gradient-to-tr from-emerald-400/35 via-teal-300/30 to-sky-400/35 dark:from-emerald-600/25 dark:via-teal-700/20 dark:to-sky-700/25 blur-3xl animate-blob-slow"></div>
+        <!-- Feines Noise-Overlay für realistische Glas-Textur -->
+        <div class="absolute inset-0 opacity-[0.025] dark:opacity-[0.04]" style="background-image: radial-gradient(#888 1px, transparent 1px); background-size: 20px 20px;"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST BENACHRICHTIGUNGSSYSTEM (STATT ALERT)                           -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- HAUPTCONTAINER                                                        -->
+    <!-- ===================================================================== -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 flex flex-col gap-6">
+
+        <!-- TOP NAVIGATION BAR (LIQUID GLASS HEADER) -->
+        <header class="liquid-glass rounded-3xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                    <i class="ph-bold ph-atom text-2xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 dark:from-indigo-300 dark:via-purple-300 dark:to-pink-300">
+                            OmniConvert
+                        </h1>
+                        <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25">
+                            100% Lokal
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                        Universeller Client-Side Datei-Konverter &amp; Container-Studio
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rechts: Status Badges, Verlauf & Hell/Dunkel Umschalter -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <!-- Privacy / Offline Badge -->
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-medium">
+                    <i class="ph-fill ph-shield-check text-base"></i>
+                    <span>Kein Server-Upload</span>
+                </div>
+
+                <!-- Verlauf-Button -->
+                <button onclick="toggleHistoryModal()" class="liquid-glass-card px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-medium flex items-center gap-2 hover:scale-[1.02] active:scale-95">
+                    <i class="ph-bold ph-clock-counter-clockwise text-indigo-500 text-base"></i>
+                    <span class="hidden sm:inline">Verlauf</span>
+                    <span id="history-count" class="px-1.5 py-0.2 rounded-full text-[11px] bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-bold">0</span>
+                </button>
+
+                <!-- Hell / Dunkel Modus Toggle -->
+                <button id="theme-toggle" onclick="toggleTheme()" aria-label="Hell/Dunkel Modus umschalten" class="liquid-glass-card p-2.5 rounded-2xl flex items-center justify-center text-slate-700 dark:text-amber-300 hover:scale-105 active:scale-95">
+                    <i id="theme-icon" class="ph-bold ph-sun text-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- KATEGORIE-SCHNELLWAHL / FILTER TABS -->
+        <nav class="liquid-glass rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setModePreset('all')" data-preset="all" class="preset-btn active-preset flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/25">
+                <i class="ph-bold ph-sparkle"></i> Alle Formate (Auto)
+            </button>
+            <button onclick="setModePreset('archive')" data-preset="archive" class="preset-btn flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/40 dark:hover:bg-white/10 transition-all">
+                <i class="ph-bold ph-file-zip text-amber-500"></i> Archive (ZIP ↔ JAR / APK)
+            </button>
+            <button onclick="setModePreset('image')" data-preset="image" class="preset-btn flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/40 dark:hover:bg-white/10 transition-all">
+                <i class="ph-bold ph-image text-pink-500"></i> Bilder &amp; Icons
+            </button>
+            <button onclick="setModePreset('data')" data-preset="data" class="preset-btn flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/40 dark:hover:bg-white/10 transition-all">
+                <i class="ph-bold ph-code text-cyan-500"></i> Daten (JSON / CSV / XML / YAML)
+            </button>
+            <button onclick="setModePreset('audio')" data-preset="audio" class="preset-btn flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/40 dark:hover:bg-white/10 transition-all">
+                <i class="ph-bold ph-waveform text-emerald-500"></i> Audio → WAV
+            </button>
+            <button onclick="setModePreset('universal')" data-preset="universal" class="preset-btn flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/40 dark:hover:bg-white/10 transition-all">
+                <i class="ph-bold ph-terminal-window text-purple-500"></i> Raw / Hex / Jede Endung
+            </button>
+        </nav>
+
+        <!-- HAUPT-GRID: LINKS UPLOAD & DATEILISTE | RECHTS KONVERTIERUNGS-STUDIO & INSPEKTOR -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LINKE SPALTE (7 COLS): DROPZONE & BATCH-DATEILISTE -->
+            <section class="lg:col-span-7 flex flex-col gap-5">
+                
+                <!-- DRAG & DROP ZONE -->
+                <div id="dropzone" class="liquid-glass rounded-3xl p-7 sm:p-10 text-center border-2 border-dashed border-indigo-400/50 dark:border-indigo-400/35 hover:border-indigo-500 dark:hover:border-indigo-400 cursor-pointer transition-all group relative overflow-hidden">
+                    <input type="file" id="file-input" multiple class="hidden">
+                    
+                    <div class="relative z-10 flex flex-col items-center gap-3">
+                        <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-indigo-500/20 to-pink-500/20 border border-white/40 dark:border-white/15 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-inner">
+                            <i class="ph-duotone ph-cloud-arrow-up text-4xl text-indigo-600 dark:text-indigo-300"></i>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-bold">
+                            Dateien hier ablegen oder <span class="text-indigo-600 dark:text-indigo-400 underline decoration-indigo-400/50 underline-offset-4">durchsuchen</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md">
+                            Unterstützt <strong>alle Dateitypen</strong>: <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs">.zip</code>, <code class="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs">.jar</code>, Bilder, JSON/CSV/XML/YAML, Audio, Dokumente oder beliebige Binärdateien.
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-2 mt-2">
+                            <button type="button" onclick="event.stopPropagation(); createSampleFile('zip')" class="px-3 py-1 rounded-xl text-xs font-medium bg-white/50 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/20 border border-white/40 dark:border-white/10 transition">
+                                + Demo .ZIP testen
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); createSampleFile('json')" class="px-3 py-1 rounded-xl text-xs font-medium bg-white/50 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/20 border border-white/40 dark:border-white/10 transition">
+                                + Demo .JSON testen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BATCH-AKTIONSLEISTE (SICHTBAR WENN DATEIEN VORHANDEN) -->
+                <div id="batch-toolbar" class="hidden liquid-glass rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span id="file-counter-badge" class="px-2.5 py-1 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                            0 Dateien
+                        </span>
+                        <span id="total-size-label" class="text-xs text-slate-500 dark:text-slate-400">0 KB</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="convertAllFiles()" class="liquid-btn px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/25 flex items-center gap-1.5">
+                            <i class="ph-bold ph-lightning"></i> Alle konvertieren
+                        </button>
+                        <button id="download-all-zip-btn" onclick="downloadAllAsZip()" class="hidden liquid-glass-card px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                            <i class="ph-bold ph-file-archive"></i> Alle als .ZIP
+                        </button>
+                        <button onclick="clearAllFiles()" class="p-2 rounded-xl text-rose-500 hover:bg-rose-500/15 transition" title="Liste leeren">
+                            <i class="ph-bold ph-trash text-base"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DATEI-WARTESCHLANGE (FILE CARDS) -->
+                <div id="file-list" class="flex flex-col gap-3">
+                    <!-- Dynamisch befüllt -->
+                </div>
+
+                <!-- LEERZUSTAND INFO-KARTEN -->
+                <div id="empty-features" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="liquid-glass-card rounded-2xl p-4 flex items-start gap-3">
+                        <div class="p-2.5 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                            <i class="ph-bold ph-package text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold">ZIP ↔ JAR / WAR / APK</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Repackt Archive nativ im Browser, erzeugt optional eine gültige <code class="font-mono">META-INF/MANIFEST.MF</code> und zeigt den Inhalt an.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="liquid-glass-card rounded-2xl p-4 flex items-start gap-3">
+                        <div class="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-300">
+                            <i class="ph-bold ph-fingerprint text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold">Magic-Bytes &amp; Hex-Inspektor</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Erkennt echte Dateitypen anhand der binären Signatur, berechnet SHA-256 Hashes und erlaubt freie Ziel-Endungen.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RECHTE SPALTE (5 COLS): KONVERTIERUNGS-STUDIO & TIEFEN-INSPEKTOR -->
+            <aside class="lg:col-span-5 flex flex-col gap-5 lg:sticky lg:top-6">
+                
+                <!-- KONVERTIERUNGS-EINSTELLUNGEN PANEL -->
+                <div class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col gap-5">
+                    <div class="flex items-center justify-between border-b border-slate-300/40 dark:border-white/10 pb-3.5">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-bold ph-sliders-horizontal text-indigo-500 text-lg"></i>
+                            <h2 class="font-bold text-base">Konvertierungs-Studio</h2>
+                        </div>
+                        <span id="active-file-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-300 truncate max-w-[150px]">
+                            Keine Auswahl
+                        </span>
+                    </div>
+
+                    <!-- ZIELFORMAT AUSWAHL -->
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            Zielformat wählen
+                        </label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="target-format-select" onchange="onTargetFormatChange()" class="col-span-2 w-full px-3.5 py-2.5 rounded-2xl bg-white/70 dark:bg-slate-900/70 border border-slate-300/60 dark:border-white/15 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <optgroup label="📦 Archive & Java / App Container">
+                                    <option value="jar">JAR — Java Archive (.jar)</option>
+                                    <option value="zip">ZIP — Standard Archiv (.zip)</option>
+                                    <option value="war">WAR — Web Application Archive (.war)</option>
+                                    <option value="ear">EAR — Enterprise Archive (.ear)</option>
+                                    <option value="apk">APK — Android Package Container (.apk)</option>
+                                    <option value="epub">EPUB — E-Book Container (.epub)</option>
+                                    <option value="mcpack">MCPACK — Minecraft Resource Pack (.mcpack)</option>
+                                </optgroup>
+                                <optgroup label="🖼️ Bilder & Icons (Canvas Engine)">
+                                    <option value="png">PNG — Verlustfrei mit Transparenz (.png)</option>
+                                    <option value="jpg">JPEG — Komprimiertes Foto (.jpg)</option>
+                                    <option value="webp">WEBP — Modernes Web-Bild (.webp)</option>
+                                    <option value="ico">ICO — Windows / Web Favicon (.ico)</option>
+                                    <option value="bmp">BMP — Bitmap Rastergrafik (.bmp)</option>
+                                    <option value="svg">SVG — Vektor-Container (.svg)</option>
+                                </optgroup>
+                                <optgroup label="📊 Strukturierte Daten & Code">
+                                    <option value="json">JSON — JavaScript Object Notation (.json)</option>
+                                    <option value="csv">CSV — Tabellenwerte Semikolon/Komma (.csv)</option>
+                                    <option value="xml">XML — Extensible Markup Language (.xml)</option>
+                                    <option value="yaml">YAML — Human-Readable Config (.yaml)</option>
+                                    <option value="html">HTML — Gerendertes Web-Dokument (.html)</option>
+                                    <option value="txt">TXT — Reiner Text / UTF-8 (.txt)</option>
+                                    <option value="base64">BASE64 — Base64 Kodierter String (.b64.txt)</option>
+                                    <option value="hex">HEX — Hexadezimal-Dump (.hex.txt)</option>
+                                </optgroup>
+                                <optgroup label="🎵 Audio & Medien">
+                                    <option value="wav">WAV — Unkomprimiertes PCM Audio (.wav)</option>
+                                </optgroup>
+                                <optgroup label="🛠️ Universell / Benutzerdefiniert">
+                                    <option value="custom">Eigene Dateiendung festlegen (Raw / Container)...</option>
+                                </optgroup>
+                            </select>
+                        </div>
+
+                        <!-- FREIE DATEIENDUNG INPUT (WENN 'custom' GEWÄHLT) -->
+                        <div id="custom-ext-wrapper" class="hidden mt-1 flex items-center gap-2">
+                            <span class="text-sm font-mono font-bold text-indigo-500">.</span>
+                            <input type="text" id="custom-ext-input" placeholder="z.B. jar, bin, dat, iso, bak, cfg..." class="w-full px-3 py-2 rounded-xl bg-white/70 dark:bg-slate-900/70 border border-indigo-400/50 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <!-- DYNAMISCHE FORMAT-OPTIONEN -->
+                    <div id="format-options-panel" class="flex flex-col gap-3.5 p-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.03] border border-slate-300/40 dark:border-white/10">
+                        
+                        <!-- OPTIONEN FÜR JAR / ARCHIVE -->
+                        <div id="opt-archive" class="flex flex-col gap-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-amber-600 dark:text-amber-300 flex items-center gap-1.5">
+                                    <i class="ph-bold ph-coffee"></i> Archiv &amp; JAR-Optionen
+                                </span>
+                                <span class="text-[11px] text-slate-400">JSZip Engine</span>
+                            </div>
+                            <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+                                <input type="checkbox" id="opt-jar-manifest" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Automatisch <code class="font-mono text-indigo-500">META-INF/MANIFEST.MF</code> generieren</span>
+                            </label>
+                            <div id="jar-mainclass-wrapper" class="flex flex-col gap-1 pl-6">
+                                <label class="text-[11px] text-slate-500 dark:text-slate-400">Optional: Main-Class Eintrag</label>
+                                <input type="text" id="opt-jar-mainclass" placeholder="z.B. com.example.Main" class="px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-300/50 dark:border-white/10 text-xs font-mono">
+                            </div>
+                            <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+                                <input type="checkbox" id="opt-wrap-if-not-zip" checked class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Nicht-ZIP-Dateien automatisch in neues Archiv verpacken</span>
+                            </label>
+                            <div class="flex items-center justify-between gap-2 pt-1">
+                                <span class="text-xs text-slate-600 dark:text-slate-300">Kompression:</span>
+                                <select id="opt-zip-compression" class="px-2.5 py-1 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-300/50 dark:border-white/10 text-xs">
+                                    <option value="DEFLATE">DEFLATE (Standard)</option>
+                                    <option value="STORE">STORE (Unkomprimiert / Schnell)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- OPTIONEN FÜR BILDER -->
+                        <div id="opt-image" class="hidden flex-col gap-3">
+                            <span class="text-xs font-semibold text-pink-600 dark:text-pink-300 flex items-center gap-1.5">
+                                <i class="ph-bold ph-magic-wand"></i> Bild-Optimierung &amp; Skalierung
+                            </span>
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span>Qualität (JPEG / WEBP)</span>
+                                    <span id="img-quality-val" class="font-mono font-bold text-indigo-500">92%</span>
+                                </div>
+                                <input type="range" id="opt-img-quality" min="10" max="100" value="92" oninput="document.getElementById('img-quality-val').textContent = this.value + '%'" class="w-full">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-[11px] text-slate-500 dark:text-slate-400">Skalierung (%)</label>
+                                    <input type="number" id="opt-img-scale" value="100" min="5" max="400" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-300/50 dark:border-white/10 text-xs font-mono">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] text-slate-500 dark:text-slate-400">Farbfilter</label>
+                                    <select id="opt-img-filter" class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-300/50 dark:border-white/10 text-xs">
+                                        <option value="none">Original</option>
+                                        <option value="grayscale(100%)">Graustufen</option>
+                                        <option value="sepia(100%)">Sepia</option>
+                                        <option value="invert(100%)">Invertieren</option>
+                                        <option value="contrast(130%) saturate(125%)">Vivid Boost</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- OPTIONEN FÜR DATEN & TEXT -->
+                        <div id="opt-data" class="hidden flex-col gap-2.5">
+                            <span class="text-xs font-semibold text-cyan-600 dark:text-cyan-300 flex items-center gap-1.5">
+                                <i class="ph-bold ph-brackets-curly"></i> Daten-Strukturierung
+                            </span>
+                            <label class="flex items-center gap-2.5 text-xs cursor-pointer">
+                                <input type="checkbox" id="opt-data-pretty" checked class="rounded text-indigo-600">
+                                <span>Formatiert / Pretty-Print ausgeben</span>
+                            </label>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs text-slate-600 dark:text-slate-300">CSV-Trennzeichen:</span>
+                                <select id="opt-csv-delimiter" class="px-2.5 py-1 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-slate-300/50 dark:border-white/10 text-xs font-mono">
+                                    <option value=",">Komma (,)</option>
+                                    <option value=";">Semikolon (;)</option>
+                                    <option value="\t">Tabulator</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- OPTIONEN FÜR AUDIO -->
+                        <div id="opt-audio" class="hidden flex-col gap-2">
+                            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-300 flex items-center gap-1.5">
+                                <i class="ph-bold ph-speaker-high"></i> Web Audio PCM Encoder
+                            </span>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                Dekodiert MP3, OGG, M4A, WEBM oder Video-Tonspuren verlustfrei in 16-Bit RIFF WAVE (.wav).
+                            </p>
+                        </div>
+
+                        <!-- OPTIONEN FÜR UNIVERSAL / RAW -->
+                        <div id="opt-universal" class="hidden flex-col gap-2">
+                            <span class="text-xs font-semibold text-purple-600 dark:text-purple-300 flex items-center gap-1.5">
+                                <i class="ph-bold ph-cpu"></i> Universeller Container- &amp; Byte-Modus
+                            </span>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                                Überträgt den exakten binären Datenstrom (oder repackt ZIP-Strukturen) in die gewünschte Ziel-Dateiendung.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- HAUPT-KONVERTIERUNGS-BUTTON -->
+                    <button id="convert-selected-btn" onclick="convertSelectedFile()" disabled class="liquid-btn w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 disabled:opacity-40 disabled:pointer-events-none text-white font-bold text-sm shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99]">
+                        <i class="ph-bold ph-arrows-clockwise text-lg"></i>
+                        <span>Ausgewählte Datei konvertieren</span>
+                    </button>
+                </div>
+
+                <!-- DATEI-INSPEKTOR & LIVE-VORSCHAU PANEL -->
+                <div class="liquid-glass rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slate-300/40 dark:border-white/10 pb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="ph-bold ph-magnifying-glass text-pink-500 text-lg"></i>
+                            <h2 class="font-bold text-base">Datei-Inspektor &amp; Vorschau</h2>
+                        </div>
+                        <div class="flex gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl">
+                            <button onclick="switchInspectorTab('preview')" id="tab-preview" class="inspector-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 shadow-sm">Vorschau</button>
+                            <button onclick="switchInspectorTab('hex')" id="tab-hex" class="inspector-tab px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400">Hex / Bytes</button>
+                            <button onclick="switchInspectorTab('meta')" id="tab-meta" class="inspector-tab px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400">Signatur</button>
+                        </div>
+                    </div>
+
+                    <!-- INSPEKTOR INHALTSBEREICH -->
+                    <div id="inspector-content" class="min-h-[210px] max-h-[340px] overflow-auto rounded-2xl bg-white/40 dark:bg-slate-950/50 border border-slate-300/40 dark:border-white/10 p-3.5 text-xs">
+                        <div class="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-400 gap-2">
+                            <i class="ph-duotone ph-file-search text-3xl"></i>
+                            <p>Lade eine Datei hoch und klicke sie an, um Inhalt, ZIP/JAR-Struktur, Hex-Dump und SHA-256 zu inspizieren.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="liquid-glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>OmniConvert Engine v2.0 — 100% Client-Side WebAssembly &amp; Browser APIs</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Datenschutz: Alle Dateien verlassen niemals deinen Browser</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VERLAUF MODAL (CONVERSION HISTORY)                                    -->
+    <!-- ===================================================================== -->
+    <div id="history-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-md">
+        <div class="liquid-glass rounded-3xl max-w-xl w-full p-6 flex flex-col gap-4 max-h-[80vh]">
+            <div class="flex items-center justify-between border-b border-slate-300/40 dark:border-white/10 pb-3">
+                <div class="flex items-center gap-2">
+                    <i class="ph-bold ph-clock-counter-clockwise text-indigo-500 text-xl"></i>
+                    <h3 class="font-bold text-lg">Konvertierungs-Verlauf</h3>
+                </div>
+                <button onclick="toggleHistoryModal()" class="p-1.5 rounded-xl hover:bg-black/10 dark:hover:bg-white/10">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div id="history-list" class="flex-1 overflow-y-auto flex flex-col gap-2.5 min-h-[150px]">
+                <p class="text-xs text-slate-400 text-center py-8">Noch keine Dateien in dieser Sitzung konvertiert.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT: CORE ENGINE, MAGIC BYTES, ZIP/JAR, CANVAS, AUDIO & DATA   -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * GLOBALER ANWENDUNGSZUSTAND (STATE)
+         */
+        const state = {
+            files: [],              // Liste hochgeladener Datei-Objekte
+            selectedId: null,       // ID der aktuell im Studio ausgewählten Datei
+            inspectorTab: 'preview',// 'preview' | 'hex' | 'meta'
+            history: []             // Verlauf der konvertierten Blobs
+        };
+
+        /**
+         * MAGIC BYTES SIGNATUR-DATENBANK FÜR ECHTE DATEI-ERKENNUNG
+         */
+        const MAGIC_SIGNATURES = [
+            { hex: '50 4B 03 04', type: 'ZIP / JAR / Office / APK Container (PKZIP)', category: 'archive' },
+            { hex: '50 4B 05 06', type: 'Leeres ZIP / JAR Archiv', category: 'archive' },
+            { hex: '89 50 4E 47', type: 'PNG Bild (Portable Network Graphics)', category: 'image' },
+            { hex: 'FF D8 FF',    type: 'JPEG Bild (JFIF/Exif)', category: 'image' },
+            { hex: '47 49 46 38', type: 'GIF Animation / Bild', category: 'image' },
+            { hex: '52 49 46 46', type: 'RIFF Container (WAV Audio / WEBP / AVI)', category: 'audio' },
+            { hex: '25 50 44 46', type: 'PDF Dokument', category: 'document' },
+            { hex: 'CA FE BA BE', type: 'Java Class Datei / Mach-O Fat Binary', category: 'archive' },
+            { hex: '49 44 33',    type: 'MP3 Audio (ID3v2)', category: 'audio' },
+            { hex: '4F 67 67 53', type: 'OGG Vorbis / Opus Audio', category: 'audio' },
+            { hex: '1F 8B 08',    type: 'GZIP Komprimiertes Archiv', category: 'archive' },
+            { hex: '37 7A BC AF', type: '7-Zip Archiv', category: 'archive' }
+        ];
+
+        /**
+         * INITIALISIERUNG BEIM SEITENSTART
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setupDragAndDrop();
+            onTargetFormatChange();
+        });
+
+        /**
+         * 1. HELL / DUNKEL MODUS (THEME MANAGEMENT)
+         */
+        function initTheme() {
+            const savedTheme = localStorage.getItem('omniconvert-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+            
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeIcon(isDark);
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('omniconvert-theme', isDark ? 'dark' : 'light');
+            updateThemeIcon(isDark);
+            showToast(isDark ? 'Dunkelmodus aktiviert' : 'Hellmodus aktiviert', 'info');
+        }
+
+        function updateThemeIcon(isDark) {
+            const icon = document.getElementById('theme-icon');
+            icon.className = isDark ? 'ph-bold ph-sun text-lg text-amber-300' : 'ph-bold ph-moon-stars text-lg text-indigo-600';
+        }
+
+        /**
+         * 2. TOAST BENACHRICHTIGUNGEN
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                info: 'border-indigo-500/40 text-indigo-700 dark:text-indigo-200',
+                success: 'border-emerald-500/40 text-emerald-700 dark:text-emerald-200',
+                error: 'border-rose-500/40 text-rose-700 dark:text-rose-200'
+            };
+            const icons = {
+                info: 'ph-fill ph-info text-indigo-500',
+                success: 'ph-fill ph-check-circle text-emerald-500',
+                error: 'ph-fill ph-warning-circle text-rose-500'
+            };
+
+            toast.className = `pointer-events-auto liquid-glass-card rounded-2xl px-4 py-3 flex items-center gap-3 text-xs font-medium shadow-xl border ${colors[type] || colors.info} transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="${icons[type] || icons.info} text-lg shrink-0"></i><span class="flex-1">${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /**
+         * 3. DRAG & DROP UND DATEI-UPLOAD HANDLING
+         */
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            const fileInput = document.getElementById('file-input');
+
+            dropzone.addEventListener('click', () => fileInput.click());
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                dropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('scale-[1.01]', 'border-indigo-500', 'bg-indigo-500/10');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                dropzone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('scale-[1.01]', 'border-indigo-500', 'bg-indigo-500/10');
+                });
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                if (e.dataTransfer.files?.length) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files?.length) {
+                    handleFiles(e.target.files);
+                    fileInput.value = '';
+                }
+            });
+        }
+
+        /**
+         * DEMO-DATEIEN ERZEUGEN ZUM SOFORTIGEN AUSPROBIEREN
+         */
+        async function createSampleFile(type) {
+            if (type === 'zip') {
+                const zip = new JSZip();
+                zip.file("README.txt", "Hallo! Dies ist ein Beispiel-Archiv, das direkt im Browser zu einer .JAR-Datei konvertiert werden kann.");
+                zip.file("config/settings.json", JSON.stringify({ app: "OmniConvert", version: 2.0, liquidGlass: true }, null, 2));
+                const blob = await zip.generateAsync({ type: "blob" });
+                const file = new File([blob], "projekt-archiv.zip", { type: "application/zip" });
+                handleFiles([file]);
+            } else if (type === 'json') {
+                const sampleData = [
+                    { id: 1, name: "Liquid Glass UI", typ: "Design", status: "Aktiv" },
+                    { id: 2, name: "ZIP zu JAR Engine", typ: "Archiv", status: "Bereit" },
+                    { id: 3, name: "Canvas Image Core", typ: "Grafik", status: "Bereit" }
+                ];
+                const file = new File([JSON.stringify(sampleData, null, 2)], "daten-export.json", { type: "application/json" });
+                handleFiles([file]);
+            }
+        }
+
+        /**
+         * DATEIEN ANALYSIEREN UND IN DIE WARTESCHLANGE AUFNEHMEN
+         */
+        async function handleFiles(fileList) {
+            for (const file of Array.from(fileList)) {
+                const id = 'file_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+                const ext = getExtension(file.name);
+                const buffer = await file.arrayBuffer();
+                const signature = detectMagicBytes(buffer);
+                const sha256 = await computeSHA256(buffer);
+
+                const fileObj = {
+                    id,
+                    file,
+                    name: file.name,
+                    baseName: file.name.replace(/\.[^/.]+$/, ""),
+                    ext,
+                    size: file.size,
+                    type: file.type || 'application/octet-stream',
+                    buffer,
+                    signature,
+                    sha256,
+                    targetExt: suggestTargetExtension(ext, signature),
+                    status: 'ready', // 'ready' | 'converting' | 'done' | 'error'
+                    convertedBlob: null,
+                    convertedName: null,
+                    zipEntries: null
+                };
+
+                // Wenn es ein ZIP-basierter Container ist, direkt Inhaltsverzeichnis auslesen
+                if (isZipLike(ext, signature)) {
+                    try {
+                        const zip = await JSZip.loadAsync(buffer);
+                        fileObj.zipEntries = Object.keys(zip.files).map(path => ({
+                            path,
+                            dir: zip.files[path].dir
+                        }));
+                    } catch (e) {
+                        // Kein valides ZIP trotz Endung
+                    }
+                }
+
+                state.files.push(fileObj);
+                if (!state.selectedId) {
+                    state.selectedId = id;
+                }
+            }
+
+            renderFileList();
+            selectFile(state.selectedId);
+            showToast(`${fileList.length} Datei(en) geladen & analysiert`, 'success');
+        }
+
+        /**
+         * INTELLIGENTE ZIELFORMAT-EMPFEHLUNG (Z.B. ZIP -> JAR)
+         */
+        function suggestTargetExtension(ext, signature) {
+            ext = ext.toLowerCase();
+            if (ext === 'zip') return 'jar';
+            if (['jar', 'war', 'ear', 'apk', 'epub', 'mcpack'].includes(ext)) return 'zip';
+            if (['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'svg'].includes(ext)) return ext === 'png' ? 'webp' : 'png';
+            if (ext === 'json') return 'csv';
+            if (ext === 'csv') return 'json';
+            if (ext === 'xml') return 'json';
+            if (ext === 'yaml' || ext === 'yml') return 'json';
+            if (ext === 'md') return 'html';
+            if (['mp3', 'ogg', 'm4a', 'aac', 'flac', 'webm'].includes(ext)) return 'wav';
+            if (signature.category === 'archive') return 'jar';
+            if (signature.category === 'image') return 'png';
+            return 'zip';
+        }
+
+        function isZipLike(ext, signature) {
+            const zipExts = ['zip', 'jar', 'war', 'ear', 'apk', 'epub', 'docx', 'xlsx', 'pptx', 'odt', 'mcpack'];
+            return zipExts.includes(ext.toLowerCase()) || signature.hex.startsWith('50 4B');
+        }
+
+        /**
+         * MAGIC BYTES & SHA-256 ANALYSE
+         */
+        function detectMagicBytes(buffer) {
+            const bytes = new Uint8Array(buffer.slice(0, 16));
+            const hexStr = Array.from(bytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+            
+            for (const sig of MAGIC_SIGNATURES) {
+                if (hexStr.startsWith(sig.hex)) {
+                    return { ...sig, rawHex: hexStr };
+                }
+            }
+            // Prüfen ob lesbarer UTF-8/ASCII Text
+            const isText = bytes.length > 0 && bytes.every(b => (b >= 9 && b <= 13) || (b >= 32 && b <= 126) || b >= 128);
+            return {
+                hex: hexStr.slice(0, 11),
+                rawHex: hexStr,
+                type: isText ? 'UTF-8 / ASCII Textdaten' : 'Unbekannte Binärdaten (Raw)',
+                category: isText ? 'data' : 'universal'
+            };
+        }
+
+        async function computeSHA256(buffer) {
+            try {
+                const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            } catch {
+                return 'Nicht verfügbar';
+            }
+        }
+
+        /**
+         * 4. UI RENDERING: DATEILISTE & AUSWAHL
+         */
+        function renderFileList() {
+            const listEl = document.getElementById('file-list');
+            const toolbar = document.getElementById('batch-toolbar');
+            const emptyFeatures = document.getElementById('empty-features');
+            const zipBtn = document.getElementById('download-all-zip-btn');
+
+            if (state.files.length === 0) {
+                listEl.innerHTML = '';
+                toolbar.classList.add('hidden');
+                emptyFeatures.classList.remove('hidden');
+                return;
+            }
+
+            toolbar.classList.remove('hidden');
+            emptyFeatures.classList.add('hidden');
+
+            const totalBytes = state.files.reduce((acc, f) => acc + f.size, 0);
+            document.getElementById('file-counter-badge').textContent = `${state.files.length} Datei${state.files.length > 1 ? 'en' : ''}`;
+            document.getElementById('total-size-label').textContent = formatBytes(totalBytes);
+
+            const doneFiles = state.files.filter(f => f.status === 'done');
+            zipBtn.classList.toggle('hidden', doneFiles.length < 2);
+
+            listEl.innerHTML = state.files.map(f => {
+                const isSelected = f.id === state.selectedId;
+                const iconClass = getCategoryIcon(f.ext, f.signature.category);
+                
+                return `
+                <div onclick="selectFile('${f.id}')" class="liquid-glass-card rounded-2xl p-3.5 sm:p-4 cursor-pointer flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${isSelected ? 'ring-2 ring-indigo-500 bg-indigo-500/[0.07]' : ''}">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500/15 to-purple-500/15 border border-white/30 dark:border-white/10 flex items-center justify-center shrink-0">
+                            <i class="${iconClass} text-2xl"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-sm truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</p>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono uppercase bg-slate-500/15 text-slate-600 dark:text-slate-300 shrink-0">
+                                    .${escapeHtml(f.ext || 'bin')}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <span>${formatBytes(f.size)}</span>
+                                <span>•</span>
+                                <span class="truncate">${f.signature.type.split('(')[0]}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ziel-Badge & Aktionen -->
+                    <div class="flex items-center gap-2 shrink-0 ml-auto" onclick="event.stopPropagation()">
+                        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-mono font-bold text-indigo-600 dark:text-indigo-300">
+                            <i class="ph-bold ph-arrow-right text-[10px]"></i>
+                            <span>.${escapeHtml(f.targetExt.toUpperCase())}</span>
+                        </div>
+
+                        ${f.status === 'done' ? `
+                            <button onclick="downloadConverted('${f.id}')" class="liquid-btn px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
+                                <i class="ph-bold ph-download-simple"></i> Download
+                            </button>
+                        ` : `
+                            <button onclick="selectFile('${f.id}'); convertSelectedFile();" class="px-3 py-1.5 rounded-xl bg-indigo-600/90 hover:bg-indigo-600 text-white text-xs font-semibold flex items-center gap-1 transition">
+                                <i class="ph-bold ph-play"></i> Start
+                            </button>
+                        `}
+
+                        <button onclick="removeFile('${f.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title="Entfernen">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function selectFile(id) {
+            state.selectedId = id;
+            const fileObj = state.files.find(f => f.id === id);
+            const btn = document.getElementById('convert-selected-btn');
+            const badge = document.getElementById('active-file-badge');
+
+            if (!fileObj) {
+                btn.disabled = true;
+                badge.textContent = 'Keine Auswahl';
+                renderFileList();
+                return;
+            }
+
+            btn.disabled = false;
+            badge.textContent = fileObj.name;
+
+            // Dropdown an gespeichertes Zielformat der Datei anpassen
+            const select = document.getElementById('target-format-select');
+            const optionExists = Array.from(select.options).some(o => o.value === fileObj.targetExt);
+            if (optionExists) {
+                select.value = fileObj.targetExt;
+            } else {
+                select.value = 'custom';
+                document.getElementById('custom-ext-input').value = fileObj.targetExt;
+            }
+            onTargetFormatChange(false);
+            renderFileList();
+            renderInspector();
+        }
+
+        function removeFile(id) {
+            state.files = state.files.filter(f => f.id !== id);
+            if (state.selectedId === id) {
+                state.selectedId = state.files[0]?.id || null;
+            }
+            renderFileList();
+            selectFile(state.selectedId);
+        }
+
+        function clearAllFiles() {
+            state.files = [];
+            state.selectedId = null;
+            renderFileList();
+            selectFile(null);
+            document.getElementById('inspector-content').innerHTML = `
+                <div class="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-400 gap-2">
+                    <i class="ph-duotone ph-file-search text-3xl"></i>
+                    <p>Alle Dateien entfernt. Ziehe neue Dateien in den Upload-Bereich.</p>
+                </div>`;
+        }
+
+        /**
+         * 5. KONVERTIERUNGS-STUDIO LOGIK & OPTIONEN
+         */
+        function onTargetFormatChange(updateFile = true) {
+            const select = document.getElementById('target-format-select');
+            const val = select.value;
+            const customWrapper = document.getElementById('custom-ext-wrapper');
+            
+            customWrapper.classList.toggle('hidden', val !== 'custom');
+
+            // Passendes Options-Subpanel einblenden
+            ['opt-archive', 'opt-image', 'opt-data', 'opt-audio', 'opt-universal'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('flex');
+            });
+
+            if (['zip', 'jar', 'war', 'ear', 'apk', 'epub', 'mcpack'].includes(val)) {
+                showFlex('opt-archive');
+            } else if (['png', 'jpg', 'webp', 'ico', 'bmp', 'svg'].includes(val)) {
+                showFlex('opt-image');
+            } else if (['json', 'csv', 'xml', 'yaml', 'html', 'txt', 'base64', 'hex'].includes(val)) {
+                showFlex('opt-data');
+            } else if (val === 'wav') {
+                showFlex('opt-audio');
+            } else {
+                showFlex('opt-universal');
+            }
+
+            if (updateFile && state.selectedId) {
+                const fileObj = state.files.find(f => f.id === state.selectedId);
+                if (fileObj) {
+                    fileObj.targetExt = getResolvedTargetExt();
+                    fileObj.status = 'ready';
+                    renderFileList();
+                }
+            }
+        }
+
+        document.getElementById('custom-ext-input').addEventListener('input', (e) => {
+            if (state.selectedId) {
+                const fileObj = state.files.find(f => f.id === state.selectedId);
+                if (fileObj) {
+                    fileObj.targetExt = e.target.value.replace(/^\.+/, '').trim() || 'bin';
+                    renderFileList();
+                }
+            }
+        });
+
+        function getResolvedTargetExt() {
+            const val = document.getElementById('target-format-select').value;
+            if (val === 'custom') {
+                const raw = document.getElementById('custom-ext-input').value.replace(/^\.+/, '').trim();
+                return raw || 'bin';
+            }
+            return val;
+        }
+
+        function setModePreset(preset) {
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                const active = btn.dataset.preset === preset;
+                btn.className = active
+                    ? 'preset-btn active-preset flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
+                    : 'preset-btn flex-1 min-w-fit px-4 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-center gap-2 hover:bg-white/40 dark:hover:bg-white/10 transition-all';
+            });
+
+            const select = document.getElementById('target-format-select');
+            if (preset === 'archive') select.value = 'jar';
+            if (preset === 'image') select.value = 'png';
+            if (preset === 'data') select.value = 'json';
+            if (preset === 'audio') select.value = 'wav';
+            if (preset === 'universal') select.value = 'custom';
+            onTargetFormatChange(true);
+        }
+
+        /**
+         * =====================================================================
+         * 6. DIE ZENTRALE KONVERTIERUNGS-ENGINE (CLIENT-SIDE)
+         * =====================================================================
+         */
+        async function convertSelectedFile() {
+            const fileObj = state.files.find(f => f.id === state.selectedId);
+            if (!fileObj) return;
+            await processConversion(fileObj);
+        }
+
+        async function convertAllFiles() {
+            if (state.files.length === 0) return;
+            showToast(`Starte Batch-Konvertierung für ${state.files.length} Datei(en)...`, 'info');
+            for (const fileObj of state.files) {
+                await processConversion(fileObj, false);
+            }
+            renderFileList();
+            showToast('Alle Dateien erfolgreich konvertiert!', 'success');
+        }
+
+        async function processConversion(fileObj, notify = true) {
+            const targetExt = (fileObj.targetExt || getResolvedTargetExt()).toLowerCase();
+            fileObj.status = 'converting';
+            renderFileList();
+
+            try {
+                let outputBlob = null;
+
+                // ROUTE A: ARCHIVE & JAVA CONTAINER (ZIP, JAR, WAR, EAR, APK, EPUB, MCPACK)
+                if (['zip', 'jar', 'war', 'ear', 'apk', 'epub', 'mcpack'].includes(targetExt)) {
+                    outputBlob = await convertToArchiveContainer(fileObj, targetExt);
+                }
+                // ROUTE B: BILD-KONVERTIERUNG VIA HTML5 CANVAS (PNG, JPG, WEBP, ICO, BMP, SVG)
+                else if (['png', 'jpg', 'jpeg', 'webp', 'ico', 'bmp', 'svg'].includes(targetExt)) {
+                    outputBlob = await convertImageFile(fileObj, targetExt);
+                }
+                // ROUTE C: DATEN & TEXT (JSON, CSV, XML, YAML, HTML, TXT, BASE64, HEX)
+                else if (['json', 'csv', 'xml', 'yaml', 'yml', 'html', 'txt', 'base64', 'hex'].includes(targetExt)) {
+                    outputBlob = await convertDataOrText(fileObj, targetExt);
+                }
+                // ROUTE D: AUDIO -> WAV (WEB AUDIO API)
+                else if (targetExt === 'wav') {
+                    outputBlob = await convertAudioToWav(fileObj);
+                }
+                // ROUTE E: UNIVERSELLER CONTAINER / RAW BYTES
+                else {
+                    outputBlob = await convertUniversalRaw(fileObj, targetExt);
+                }
+
+                fileObj.convertedBlob = outputBlob;
+                fileObj.convertedName = `${fileObj.baseName}.${targetExt}`;
+                fileObj.status = 'done';
+
+                // In Verlauf speichern
+                addToHistory(fileObj.name, fileObj.convertedName, outputBlob);
+
+                renderFileList();
+                if (notify) {
+                    showToast(`Erfolgreich umgewandelt in ${fileObj.convertedName}`, 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                fileObj.status = 'error';
+                renderFileList();
+                showToast(`Fehler bei ${fileObj.name}: ${err.message}`, 'error');
+            }
+        }
+
+        /**
+         * ENGINE A: ZIP <-> JAR / WAR / APK / EPUB RE-PACKAGING & MANIFEST-GENERATOR
+         */
+        async function convertToArchiveContainer(fileObj, targetExt) {
+            const addManifest = document.getElementById('opt-jar-manifest').checked;
+            const mainClass = document.getElementById('opt-jar-mainclass').value.trim();
+            const wrapNonZip = document.getElementById('opt-wrap-if-not-zip').checked;
+            const compression = document.getElementById('opt-zip-compression').value;
+
+            let zip = new JSZip();
+            let loadedAsZip = false;
+
+            // Versuchen, Quelldatei als bestehendes ZIP/JAR zu laden
+            try {
+                zip = await JSZip.loadAsync(fileObj.buffer);
+                loadedAsZip = true;
+            } catch (e) {
+                loadedAsZip = false;
+            }
+
+            if (!loadedAsZip) {
+                if (wrapNonZip) {
+                    // Einzelne Datei sauber in ein neues Archiv verpacken
+                    zip.file(fileObj.name, fileObj.buffer);
+                } else {
+                    // Rohes Umbenennen ohne Archiv-Wrapper
+                    return new Blob([fileObj.buffer], { type: 'application/java-archive' });
+                }
+            }
+
+            // Für JAR / WAR / EAR: Optional gültiges META-INF/MANIFEST.MF erstellen
+            if (['jar', 'war', 'ear'].includes(targetExt) && addManifest) {
+                const existingManifest = zip.file('META-INF/MANIFEST.MF');
+                if (!existingManifest || mainClass) {
+                    let manifestContent = 'Manifest-Version: 1.0\r\nCreated-By: OmniConvert Client-Side Engine\r\n';
+                    if (mainClass) {
+                        manifestContent += `Main-Class: ${mainClass}\r\n`;
+                    }
+                    manifestContent += '\r\n';
+                    zip.file('META-INF/MANIFEST.MF', manifestContent);
+                }
+            }
+
+            // Für EPUB: mimetype muss unkomprimiert an erster Stelle liegen
+            if (targetExt === 'epub' && !zip.file('mimetype')) {
+                zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+            }
+
+            const mimeMap = {
+                jar: 'application/java-archive',
+                war: 'application/java-archive',
+                ear: 'application/java-archive',
+                apk: 'application/vnd.android.package-archive',
+                epub: 'application/epub+zip',
+                zip: 'application/zip'
+            };
+
+            const blob = await zip.generateAsync({
+                type: 'blob',
+                compression: compression,
+                compressionOptions: { level: 6 }
+            });
+
+            return new Blob([blob], { type: mimeMap[targetExt] || 'application/zip' });
+        }
+
+        /**
+         * ENGINE B: BILD-KONVERTIERUNG (PNG, JPEG, WEBP, ICO, BMP, SVG)
+         */
+        function convertImageFile(fileObj, targetExt) {
+            return new Promise((resolve, reject) => {
+                const quality = parseInt(document.getElementById('opt-img-quality').value, 10) / 100;
+                const scale = parseInt(document.getElementById('opt-img-scale').value, 10) / 100;
+                const filter = document.getElementById('opt-img-filter').value;
+
+                const url = URL.createObjectURL(fileObj.file);
+                const img = new Image();
+
+                img.onload = () => {
+                    URL.revokeObjectURL(url);
+                    let w = Math.max(1, Math.round(img.width * scale));
+                    let h = Math.max(1, Math.round(img.height * scale));
+
+                    // Für ICO auf sinnvolle Icon-Größe begrenzen (max 256x256)
+                    if (targetExt === 'ico') {
+                        w = Math.min(256, w);
+                        h = Math.min(256, h);
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+
+                    // Bei JPEG weißen Hintergrund zeichnen (da kein Alpha-Kanal)
+                    if (targetExt === 'jpg' || targetExt === 'jpeg' || targetExt === 'bmp') {
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.fillRect(0, 0, w, h);
+                    }
+
+                    if (filter !== 'none') {
+                        ctx.filter = filter;
+                    }
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    if (targetExt === 'svg') {
+                        const pngDataUrl = canvas.toDataURL('image/png');
+                        const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">\n  <image href="${pngDataUrl}" width="${w}" height="${h}"/>\n</svg>`;
+                        resolve(new Blob([svgStr], { type: 'image/svg+xml' }));
+                        return;
+                    }
+
+                    if (targetExt === 'ico') {
+                        canvas.toBlob((pngBlob) => {
+                            pngBlob.arrayBuffer().then(pngBuf => {
+                                resolve(createIcoFromPngBuffer(pngBuf, w, h));
+                            });
+                        }, 'image/png');
+                        return;
+                    }
+
+                    const mimeTypes = {
+                        png: 'image/png',
+                        jpg: 'image/jpeg',
+                        jpeg: 'image/jpeg',
+                        webp: 'image/webp',
+                        bmp: 'image/bmp'
+                    };
+
+                    canvas.toBlob((blob) => {
+                        if (blob) resolve(blob);
+                        else reject(new Error('Canvas Bild-Export fehlgeschlagen.'));
+                    }, mimeTypes[targetExt] || 'image/png', quality);
+                };
+
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Quelldatei ist kein gültiges Bildformat.'));
+                };
+
+                img.src = url;
+            });
+        }
+
+        /**
+         * ECHTER WINDOWS .ICO HEADER GENERATOR AUS PNG-DATEN
+         */
+        function createIcoFromPngBuffer(pngBuffer, width, height) {
+            const pngBytes = new Uint8Array(pngBuffer);
+            const header = new ArrayBuffer(22);
+            const view = new DataView(header);
+
+            // ICONDIR (6 Bytes)
+            view.setUint16(0, 0, true); // Reserved
+            view.setUint16(2, 1, true); // Type: 1 = ICO
+            view.setUint16(4, 1, true); // Count: 1 Bild
+
+            // ICONDIRENTRY (16 Bytes)
+            view.setUint8(6, width >= 256 ? 0 : width);
+            view.setUint8(7, height >= 256 ? 0 : height);
+            view.setUint8(8, 0);  // Color palette
+            view.setUint8(9, 0);  // Reserved
+            view.setUint16(10, 1, true); // Color planes
+            view.setUint16(12, 32, true); // Bits per pixel
+            view.setUint32(14, pngBytes.length, true); // Größe der Bilddaten
+            view.setUint32(18, 22, true); // Offset der Bilddaten
+
+            return new Blob([header, pngBytes], { type: 'image/x-icon' });
+        }
+
+        /**
+         * ENGINE C: STRUKTURIERTE DATEN & CODE (JSON <-> CSV <-> XML <-> YAML, BASE64, HEX)
+         */
+        async function convertDataOrText(fileObj, targetExt) {
+            const pretty = document.getElementById('opt-data-pretty').checked;
+            const delimiter = document.getElementById('opt-csv-delimiter').value === '\\t' ? '\t' : document.getElementById('opt-csv-delimiter').value;
+
+            // Base64 & Hex funktionieren für JEDE Datei (auch binär)
+            if (targetExt === 'base64') {
+                const bytes = new Uint8Array(fileObj.buffer);
+                let binary = '';
+                for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+                return new Blob([btoa(binary)], { type: 'text/plain;charset=utf-8' });
+            }
+
+            if (targetExt === 'hex') {
+                const bytes = new Uint8Array(fileObj.buffer);
+                const lines = [];
+                for (let i = 0; i < bytes.length; i += 16) {
+                    const chunk = bytes.slice(i, i + 16);
+                    const hex = Array.from(chunk).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+                    const ascii = Array.from(chunk).map(b => (b >= 32 && b <= 126) ? String.fromCharCode(b) : '.').join('');
+                    lines.push(`${i.toString(16).padStart(8, '0')}  ${hex.padEnd(48, ' ')}  |${ascii}|`);
+                }
+                return new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+            }
+
+            const rawText = new TextDecoder('utf-8').decode(fileObj.buffer);
+            const srcExt = fileObj.ext.toLowerCase();
+
+            // Versuch, strukturierte Daten in ein JS-Objekt/Array zu parsen
+            let parsedData = null;
+            try {
+                if (srcExt === 'json' || rawText.trim().startsWith('{') || rawText.trim().startsWith('[')) {
+                    parsedData = JSON.parse(rawText);
+                } else if (srcExt === 'csv') {
+                    parsedData = parseCSV(rawText);
+                } else if (srcExt === 'xml' || rawText.trim().startsWith('<')) {
+                    parsedData = parseXMLToObject(rawText);
+                } else if (srcExt === 'yaml' || srcExt === 'yml') {
+                    parsedData = parseSimpleYAML(rawText);
+                }
+            } catch (e) {
+                parsedData = null;
+            }
+
+            // Zielausgabe erzeugen
+            if (targetExt === 'json') {
+                const obj = parsedData !== null ? parsedData : { fileName: fileObj.name, lines: rawText.split(/\r?\n/) };
+                return new Blob([JSON.stringify(obj, null, pretty ? 2 : 0)], { type: 'application/json' });
+            }
+
+            if (targetExt === 'csv') {
+                const arr = Array.isArray(parsedData) ? parsedData : (parsedData && typeof parsedData === 'object' ? [parsedData] : rawText.split(/\r?\n/).map((line, i) => ({ zeile: i + 1, inhalt: line })));
+                return new Blob([toCSV(arr, delimiter)], { type: 'text/csv;charset=utf-8' });
+            }
+
+            if (targetExt === 'xml') {
+                const obj = parsedData !== null ? parsedData : { content: rawText };
+                const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<root>\n${objectToXML(obj, 1)}\n</root>`;
+                return new Blob([xml], { type: 'application/xml' });
+            }
+
+            if (targetExt === 'yaml' || targetExt === 'yml') {
+                const obj = parsedData !== null ? parsedData : { content: rawText };
+                return new Blob([objectToYAML(obj)], { type: 'text/yaml' });
+            }
+
+            if (targetExt === 'html') {
+                const htmlContent = simpleMarkdownToHTML(rawText, fileObj.name);
+                return new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            }
+
+            return new Blob([rawText], { type: 'text/plain;charset=utf-8' });
+        }
+
+        /**
+         * ENGINE D: AUDIO / VIDEO -> UNKOMPRIMIERTES 16-BIT PCM WAV
+         */
+        async function convertAudioToWav(fileObj) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            const audioCtx = new AudioCtx();
+            const audioBuffer = await audioCtx.decodeAudioData(fileObj.buffer.slice(0));
+            const wavBuffer = audioBufferToWav(audioBuffer);
+            await audioCtx.close();
+            return new Blob([wavBuffer], { type: 'audio/wav' });
+        }
+
+        function audioBufferToWav(buffer) {
+            const numChannels = buffer.numberOfChannels;
+            const sampleRate = buffer.sampleRate;
+            const format = 1; // PCM
+            const bitDepth = 16;
+            const samples = buffer.length;
+            const blockAlign = numChannels * (bitDepth / 8);
+            const byteRate = sampleRate * blockAlign;
+            const dataSize = samples * blockAlign;
+            const arrayBuffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(arrayBuffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, format, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitDepth, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            const channels = [];
+            for (let i = 0; i < numChannels; i++) channels.push(buffer.getChannelData(i));
+
+            let offset = 44;
+            for (let i = 0; i < samples; i++) {
+                for (let ch = 0; ch < numChannels; ch++) {
+                    let sample = Math.max(-1, Math.min(1, channels[ch][i]));
+                    sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                    view.setInt16(offset, sample, true);
+                    offset += 2;
+                }
+            }
+            return arrayBuffer;
+        }
+
+        /**
+         * ENGINE E: UNIVERSELLER RAW / CONTAINER KONVERTER FÜR JEDE BELIEBIGE ENDUNG
+         */
+        async function convertUniversalRaw(fileObj, targetExt) {
+            // Wenn die Quelldatei ein ZIP/JAR-Archiv ist und die Zielendung ebenfalls ein ZIP-Derivat ist
+            const knownZipTargets = ['jar', 'war', 'ear', 'apk', 'aab', 'epub', 'cbz', 'mcpack', 'mcworld', 'xpi', 'crx', 'nupkg', 'whl'];
+            if (isZipLike(fileObj.ext, fileObj.signature) && knownZipTargets.includes(targetExt)) {
+                return await convertToArchiveContainer(fileObj, targetExt);
+            }
+            return new Blob([fileObj.buffer], { type: 'application/octet-stream' });
+        }
+
+        /**
+         * 7. DATEI-INSPEKTOR (VORSCHAU, HEX-DUMP & SIGNATUR)
+         */
+        function switchInspectorTab(tab) {
+            state.inspectorTab = tab;
+            document.querySelectorAll('.inspector-tab').forEach(btn => {
+                const isActive = btn.id === 'tab-' + tab;
+                btn.className = isActive
+                    ? 'inspector-tab px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 shadow-sm'
+                    : 'inspector-tab px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400';
+            });
+            renderInspector();
+        }
+
+        function renderInspector() {
+            const container = document.getElementById('inspector-content');
+            const fileObj = state.files.find(f => f.id === state.selectedId);
+            if (!fileObj) return;
+
+            if (state.inspectorTab === 'meta') {
+                container.innerHTML = `
+                    <div class="flex flex-col gap-2.5">
+                        <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+                            <span class="text-[10px] uppercase tracking-wider text-indigo-500 font-bold">Magic-Bytes Signatur</span>
+                            <p class="font-semibold mt-0.5">${escapeHtml(fileObj.signature.type)}</p>
+                            <p class="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-1">${fileObj.signature.rawHex}</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+                                <span class="text-[10px] text-slate-400">Dateigröße</span>
+                                <p class="font-mono font-semibold">${formatBytes(fileObj.size)} (${fileObj.size.toLocaleString()} B)</p>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+                                <span class="text-[10px] text-slate-400">MIME-Typ</span>
+                                <p class="font-mono font-semibold truncate">${escapeHtml(fileObj.type)}</p>
+                            </div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/5 dark:bg-white/5">
+                            <span class="text-[10px] text-slate-400">SHA-256 Prüfsumme</span>
+                            <p class="font-mono text-[11px] break-all select-all mt-0.5 text-emerald-600 dark:text-emerald-400">${fileObj.sha256}</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (state.inspectorTab === 'hex') {
+                const bytes = new Uint8Array(fileObj.buffer.slice(0, 256));
+                const lines = [];
+                for (let i = 0; i < bytes.length; i += 8) {
+                    const chunk = bytes.slice(i, i + 8);
+                    const hex = Array.from(chunk).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+                    const ascii = Array.from(chunk).map(b => (b >= 32 && b <= 126) ? escapeHtml(String.fromCharCode(b)) : '.').join('');
+                    lines.push(`<div class="flex justify-between font-mono text-[11px] py-0.5 border-b border-black/5 dark:border-white/5"><span class="text-slate-400">${i.toString(16).padStart(4, '0')}</span><span class="text-indigo-600 dark:text-indigo-300">${hex.padEnd(23, ' ')}</span><span class="text-slate-500">${ascii}</span></div>`);
+                }
+                container.innerHTML = `<div class="flex flex-col">${lines.join('')}<p class="text-[10px] text-slate-400 mt-2 text-center">Zeigt die ersten ${bytes.length} Bytes der Datei</p></div>`;
+                return;
+            }
+
+            // TAB: PREVIEW
+            if (fileObj.zipEntries) {
+                const items = fileObj.zipEntries.slice(0, 60).map(entry => `
+                    <div class="flex items-center gap-2 py-1 px-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 font-mono text-[11px]">
+                        <i class="ph-fill ${entry.dir ? 'ph-folder text-amber-500' : 'ph-file text-indigo-400'}"></i>
+                        <span class="truncate">${escapeHtml(entry.path)}</span>
+                    </div>
+                `).join('');
+                container.innerHTML = `
+                    <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-black/10 dark:border-white/10">
+                        <span class="font-bold text-amber-600 dark:text-amber-300">Archiv-Inhalt (${fileObj.zipEntries.length} Einträge)</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300">ZIP / JAR Container</span>
+                    </div>
+                    <div class="flex flex-col gap-0.5">${items || '<p class="text-slate-400">Leeres Archiv</p>'}</div>
+                `;
+                return;
+            }
+
+            if (fileObj.type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg', 'bmp'].includes(fileObj.ext.toLowerCase())) {
+                const url = URL.createObjectURL(fileObj.file);
+                container.innerHTML = `<div class="flex flex-col items-center justify-center gap-2"><img src="${url}" onload="URL.revokeObjectURL(this.src)" class="max-h-56 rounded-xl shadow-md object-contain"></div>`;
+                return;
+            }
+
+            if (fileObj.type.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'm4a'].includes(fileObj.ext.toLowerCase())) {
+                const url = URL.createObjectURL(fileObj.file);
+                container.innerHTML = `<div class="flex flex-col items-center justify-center py-8 gap-3"><i class="ph-duotone ph-music-notes text-4xl text-emerald-500"></i><audio controls src="${url}" class="w-full"></audio></div>`;
+                return;
+            }
+
+            if (fileObj.signature.category === 'data' || ['txt', 'json', 'csv', 'xml', 'yaml', 'yml', 'md', 'html', 'js', 'ts', 'py', 'java', 'css'].includes(fileObj.ext.toLowerCase())) {
+                const snippet = new TextDecoder('utf-8').decode(fileObj.buffer.slice(0, 3500));
+                container.innerHTML = `<pre class="font-mono text-[11px] whitespace-pre-wrap break-all text-slate-700 dark:text-slate-200">${escapeHtml(snippet)}</pre>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center text-center py-8 gap-2 text-slate-500">
+                    <i class="ph-duotone ph-file-code text-4xl text-indigo-400"></i>
+                    <p class="font-semibold">${escapeHtml(fileObj.name)}</p>
+                    <p class="text-[11px]">Binärdatei (${formatBytes(fileObj.size)}) — Bereit zur Konvertierung nach <strong>.${fileObj.targetExt.toUpperCase()}</strong></p>
+                </div>
+            `;
+        }
+
+        /**
+         * 8. DOWNLOADS & VERLAUF (HISTORY)
+         */
+        function downloadConverted(id) {
+            const fileObj = state.files.find(f => f.id === id);
+            if (!fileObj || !fileObj.convertedBlob) return;
+            triggerBlobDownload(fileObj.convertedBlob, fileObj.convertedName);
+        }
+
+        async function downloadAllAsZip() {
+            const doneFiles = state.files.filter(f => f.status === 'done' && f.convertedBlob);
+            if (doneFiles.length === 0) return;
+
+            const zip = new JSZip();
+            for (const f of doneFiles) {
+                zip.file(f.convertedName, f.convertedBlob);
+            }
+            const bundleBlob = await zip.generateAsync({ type: 'blob' });
+            triggerBlobDownload(bundleBlob, `OmniConvert-Batch-${Date.now()}.zip`);
+            showToast('Batch-ZIP heruntergeladen!', 'success');
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        function addToHistory(originalName, convertedName, blob) {
+            const entry = {
+                id: 'hist_' + Date.now() + Math.random().toString(36).slice(2, 5),
+                originalName,
+                convertedName,
+                size: blob.size,
+                blob,
+                time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            };
+            state.history.unshift(entry);
+            document.getElementById('history-count').textContent = state.history.length;
+            renderHistory();
+        }
+
+        function toggleHistoryModal() {
+            const modal = document.getElementById('history-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (state.history.length === 0) return;
+            list.innerHTML = state.history.map(item => `
+                <div class="liquid-glass-card rounded-2xl p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold truncate">${escapeHtml(item.convertedName)}</p>
+                        <p class="text-[11px] text-slate-400">Aus: ${escapeHtml(item.originalName)} • ${formatBytes(item.size)} • ${item.time}</p>
+                    </div>
+                    <button onclick="downloadHistoryItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shrink-0 hover:bg-indigo-500">
+                        <i class="ph-bold ph-download-simple"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function downloadHistoryItem(id) {
+            const item = state.history.find(h => h.id === id);
+            if (item) triggerBlobDownload(item.blob, item.convertedName);
+        }
+
+        /**
+         * 9. DATEN-PARSER & SERIALIZER HILFSFUNKTIONEN (CSV, XML, YAML, MARKDOWN)
+         */
+        function parseCSV(text) {
+            const lines = text.trim().split(/\r?\n/);
+            if (lines.length < 2) return lines.map(l => ({ value: l }));
+            const sep = lines[0].includes(';') ? ';' : ',';
+            const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
+            return lines.slice(1).map(line => {
+                const vals = line.split(sep).map(v => v.trim().replace(/^"|"$/g, ''));
+                const obj = {};
+                headers.forEach((h, i) => obj[h || `col_${i}`] = vals[i] ?? '');
+                return obj;
+            });
+        }
+
+        function toCSV(arr, delimiter = ',') {
+            if (!arr.length) return '';
+            const keys = Array.from(new Set(arr.flatMap(item => Object.keys(item))));
+            const header = keys.join(delimiter);
+            const rows = arr.map(obj => keys.map(k => {
+                const val = obj[k] === null || obj[k] === undefined ? '' : String(typeof obj[k] === 'object' ? JSON.stringify(obj[k]) : obj[k]);
+                return val.includes(delimiter) || val.includes('"') || val.includes('\n') ? `"${val.replace(/"/g, '""')}"` : val;
+            }).join(delimiter));
+            return [header, ...rows].join('\n');
+        }
+
+        function parseXMLToObject(xmlStr) {
+            const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+            const walk = (node) => {
+                if (node.children.length === 0) return node.textContent;
+                const obj = {};
+                for (const child of node.children) {
+                    const val = walk(child);
+                    if (obj[child.nodeName]) {
+                        if (!Array.isArray(obj[child.nodeName])) obj[child.nodeName] = [obj[child.nodeName]];
+                        obj[child.nodeName].push(val);
+                    } else {
+                        obj[child.nodeName] = val;
+                    }
+                }
+                return obj;
+            };
+            return walk(doc.documentElement);
+        }
+
+        function objectToXML(obj, indent = 1) {
+            const pad = '  '.repeat(indent);
+            if (Array.isArray(obj)) {
+                return obj.map(item => `${pad}<item>\n${objectToXML(item, indent + 1)}\n${pad}</item>`).join('\n');
+            }
+            if (typeof obj === 'object' && obj !== null) {
+                return Object.entries(obj).map(([k, v]) => {
+                    const tag = k.replace(/[^a-zA-Z0-9_-]/g, '_') || 'node';
+                    if (typeof v === 'object' && v !== null) {
+                        return `${pad}<${tag}>\n${objectToXML(v, indent + 1)}\n${pad}</${tag}>`;
+                    }
+                    return `${pad}<${tag}>${escapeHtml(String(v))}</${tag}>`;
+                }).join('\n');
+            }
+            return `${pad}${escapeHtml(String(obj))}`;
+        }
+
+        function parseSimpleYAML(yamlStr) {
+            const result = {};
+            yamlStr.split(/\r?\n/).forEach(line => {
+                const match = line.match(/^\s*([^:#]+):\s*(.+)$/);
+                if (match) result[match[1].trim()] = match[2].trim().replace(/^["']|["']$/g, '');
+            });
+            return Object.keys(result).length ? result : yamlStr;
+        }
+
+        function objectToYAML(obj, indent = 0) {
+            const pad = '  '.repeat(indent);
+            if (Array.isArray(obj)) {
+                return obj.map(item => typeof item === 'object' ? `${pad}-\n${objectToYAML(item, indent + 1)}` : `${pad}- ${item}`).join('\n');
+            }
+            if (typeof obj === 'object' && obj !== null) {
+                return Object.entries(obj).map(([k, v]) => {
+                    if (typeof v === 'object' && v !== null) return `${pad}${k}:\n${objectToYAML(v, indent + 1)}`;
+                    return `${pad}${k}: ${JSON.stringify(v)}`;
+                }).join('\n');
+            }
+            return `${pad}${obj}`;
+        }
+
+        function simpleMarkdownToHTML(md, title) {
+            let html = escapeHtml(md)
+                .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+                .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+                .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/gim, '<em>$1</em>')
+                .replace(/`(.*?)`/gim, '<code>$1</code>')
+                .replace(/\n/gim, '<br>\n');
+            return `<!DOCTYPE html>\n<html lang="de">\n<head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;line-height:1.6}</style></head>\n<body>\n${html}\n</body>\n</html>`;
+        }
+
+        /**
+         * ALLGEMEINE HELFER
+         */
+        function getExtension(filename) {
+            const parts = filename.split('.');
+            return parts.length > 1 ? parts.pop().toLowerCase() : '';
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function getCategoryIcon(ext, category) {
+            ext = ext.toLowerCase();
+            if (['jar', 'war', 'ear'].includes(ext)) return 'ph-duotone ph-coffee text-amber-500';
+            if (['zip', 'apk', 'epub', 'mcpack'].includes(ext) || category === 'archive') return 'ph-duotone ph-file-zip text-amber-500';
+            if (category === 'image') return 'ph-duotone ph-image text-pink-500';
+            if (category === 'audio') return 'ph-duotone ph-waveform text-emerald-500';
+            if (category === 'data') return 'ph-duotone ph-file-code text-cyan-500';
+            return 'ph-duotone ph-file text-indigo-500';
+        }
+
+        function showFlex(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+    </script>
+</body>
+</html>
