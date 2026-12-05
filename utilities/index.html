@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Utilities // ZERO'S TOOL HUB</title>
-    <meta name="description" content="Utilities-Bereich mit ColorForge und Platzhaltern für kommende Tools." />
+    <meta name="description" content="Utilities-Bereich mit ColorForge, Converter und Platzhaltern für kommende Tools." />
 
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -201,7 +201,8 @@
             overflow: hidden;
         }
 
-        .tool-card.colorforge { cursor: pointer; }
+        .tool-card.colorforge,
+        .tool-card.converter { cursor: pointer; }
         .tool-card.placeholder { cursor: default; }
 
         .tool-card::before {
@@ -241,6 +242,8 @@
 
         .tool-card.colorforge h3 i { color: var(--accent-pink); }
         .tool-card.colorforge:hover h3 i { transform: scale(1.15) rotate(-10deg); }
+        .tool-card.converter h3 i { color: var(--primary); }
+        .tool-card.converter:hover h3 i { transform: scale(1.15) rotate(-10deg); }
         .tool-card.placeholder h3 i { color: var(--text-muted); }
         .tool-card.placeholder:hover h3 i { transform: scale(1.1) rotate(-6deg); color: var(--primary); }
 
@@ -310,7 +313,7 @@
         <header>
             <h1>Utilities Bereich</h1>
             <div class="subhead">
-                <span>Hier findest du nützliche Tools – aktuell ist ColorForge verfügbar, weitere folgen.</span>
+                <span>Hier findest du nützliche Tools – aktuell sind ColorForge und Converter verfügbar, weitere folgen.</span>
             </div>
         </header>
 
@@ -322,12 +325,12 @@
                 <span class="badge ready">Jetzt nutzen</span>
             </a>
 
-            <!-- Platzhalter 01 (ersetzt QuickRecipe) -->
-            <div class="tool-card placeholder">
-                <h3><span>Platzhalter 01</span> <i class="fa-solid fa-cube"></i></h3>
-                <p>Hier entsteht ein neues Utility-Tool. Weitere Informationen folgen in Kürze.</p>
-                <span class="badge planning">In Planung</span>
-            </div>
+            <!-- Converter (fertig) -->
+            <a href="converter/" class="tool-card converter">
+                <h3><span>Converter</span> <i class="fa-solid fa-arrows-rotate"></i></h3>
+                <p>Vielseitiger Datei-Converter zum Umwandeln von Archiven, Bildern, Texten und Ordnern.</p>
+                <span class="badge ready">Jetzt nutzen</span>
+            </a>
 
             <!-- Platzhalter 02 -->
             <div class="tool-card placeholder">
