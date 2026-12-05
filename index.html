@@ -6,45 +6,54 @@
     <title>ZERO'S TOOL HUB // Ultimate Edition</title>
     <meta name="description" content="Deine zentrale Anlaufstelle für clevere Tools und Medien." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
     <style>
-        /* ===== THEME-VARIABLEN ===== */
+        /* ===== LIQUID GLASS THEME-VARIABLEN ===== */
         :root {
             /* Dunkel (Standard) */
-            --bg: #0c101f;
-            --bg-card: rgba(18, 28, 50, 0.75);
-            --border-color: rgba(91, 154, 255, 0.15);
+            --bg: #070b16;
+            --glass-bg: rgba(16, 24, 46, 0.56);
+            --glass-bg-strong: rgba(14, 21, 42, 0.78);
+            --glass-border: rgba(125, 178, 255, 0.18);
+            --glass-border-hover: rgba(125, 178, 255, 0.45);
+            --glass-highlight: rgba(255, 255, 255, 0.14);
+            --glass-sheen: rgba(91, 154, 255, 0.14);
             --text-light: #eef2f8;
             --text-muted: #9aa8c7;
             --primary: #5b9aff;
-            --primary-glow: rgba(91, 154, 255, 0.3);
+            --primary-glow: rgba(91, 154, 255, 0.35);
             --accent-gold: #f0c27f;
             --accent-pink: #ff6b6b;
-            --shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-            --shadow-hover: 0 20px 50px rgba(91, 154, 255, 0.15);
-            --card-bg: var(--bg-card);
+            --accent-emerald: #34d399;
+            --shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 1px 1px var(--glass-highlight);
+            --shadow-hover: 0 24px 60px rgba(91, 154, 255, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            --card-bg: var(--glass-bg);
             --text-color: var(--text-light);
-            --input-bg: var(--bg-card);
         }
 
-        /* Helles Theme */
+        /* Helles Liquid Glass Theme */
         html.light {
-            --bg: #f4f6fa;
-            --bg-card: rgba(255, 255, 255, 0.7);
-            --border-color: rgba(0, 0, 0, 0.08);
+            --bg: #eef3fa;
+            --glass-bg: rgba(255, 255, 255, 0.62);
+            --glass-bg-strong: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(37, 99, 235, 0.14);
+            --glass-border-hover: rgba(37, 99, 235, 0.38);
+            --glass-highlight: rgba(255, 255, 255, 0.9);
+            --glass-sheen: rgba(37, 99, 235, 0.08);
             --text-light: #1e293b;
-            --text-muted: #64748b;
+            --text-muted: #5a6b85;
             --primary: #2563eb;
-            --primary-glow: rgba(37, 99, 235, 0.2);
-            --accent-gold: #d4a373;
+            --primary-glow: rgba(37, 99, 235, 0.22);
+            --accent-gold: #d97706;
             --accent-pink: #e11d48;
-            --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
-            --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.08);
-            --card-bg: var(--bg-card);
+            --accent-emerald: #059669;
+            --shadow: 0 14px 36px rgba(31, 45, 80, 0.08), inset 0 1px 1px var(--glass-highlight);
+            --shadow-hover: 0 22px 48px rgba(37, 99, 235, 0.14), inset 0 1px 1px #ffffff;
+            --card-bg: var(--glass-bg);
             --text-color: var(--text-light);
-            --input-bg: rgba(255, 255, 255, 0.8);
         }
 
         * {
@@ -62,11 +71,89 @@
             padding: 30px 20px 60px;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
-            transition: background 0.3s, color 0.3s;
+            transition: background 0.4s ease, color 0.3s ease;
             overflow-x: hidden;
+            position: relative;
         }
 
-        /* ===== HINTERGRUND-PARTIKEL (nur im dunklen Modus sichtbar) ===== */
+        /* ===== GLASS SCROLL-FORTSCHRITTSBALKEN ===== */
+        .scroll-progress-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+        }
+        .scroll-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--accent-pink), var(--accent-gold));
+            box-shadow: 0 0 14px var(--primary-glow);
+            border-radius: 0 4px 4px 0;
+            transition: width 0.08s ease-out;
+        }
+
+        /* ===== AMBIENT LIQUID GLASS ORBS & PARTIKEL ===== */
+        .ambient-orbs {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.55;
+            transition: opacity 0.4s ease;
+        }
+        html.light .orb {
+            opacity: 0.42;
+        }
+
+        .orb-1 {
+            width: 34rem;
+            height: 34rem;
+            top: -10rem;
+            left: -8rem;
+            background: radial-gradient(circle, rgba(91, 154, 255, 0.45), transparent 70%);
+            animation: floatOrb1 22s ease-in-out infinite alternate;
+        }
+        .orb-2 {
+            width: 30rem;
+            height: 30rem;
+            top: 30%;
+            right: -9rem;
+            background: radial-gradient(circle, rgba(255, 107, 107, 0.32), transparent 70%);
+            animation: floatOrb2 26s ease-in-out infinite alternate;
+        }
+        .orb-3 {
+            width: 36rem;
+            height: 36rem;
+            bottom: -12rem;
+            left: 28%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.3), transparent 70%);
+            animation: floatOrb3 24s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatOrb1 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(70px, 60px) scale(1.15); }
+        }
+        @keyframes floatOrb2 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-65px, -50px) scale(1.1); }
+        }
+        @keyframes floatOrb3 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, -60px) scale(0.92); }
+        }
+
         #bg-canvas {
             position: fixed;
             top: 0;
@@ -78,7 +165,38 @@
             transition: opacity 0.5s;
         }
         html.light #bg-canvas {
+            opacity: 0.45;
+        }
+
+        /* ===== LIQUID GLASS BASISKLASSE & SPEKULARER LICHTREFLEX ===== */
+        .liquid-surface {
+            background: var(--glass-bg);
+            backdrop-filter: blur(28px) saturate(185%);
+            -webkit-backdrop-filter: blur(28px) saturate(185%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .liquid-surface::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            background: radial-gradient(
+                550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                var(--glass-sheen),
+                transparent 45%
+            );
             opacity: 0;
+            transition: opacity 0.35s ease;
+            z-index: 0;
+        }
+
+        .liquid-surface:hover::after {
+            opacity: 1;
         }
 
         .container {
@@ -91,14 +209,14 @@
         }
 
         @keyframes fadeUp {
-            to { opacity: 1; transform: translateY(0); }
             from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         /* ===== TOP-BAR ===== */
         .top-bar {
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
             align-items: center;
             gap: 12px;
             margin-bottom: 30px;
@@ -106,11 +224,44 @@
             z-index: 10;
         }
 
-        .menu-toggle,
-        .theme-toggle {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
+        .shortcut-hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            box-shadow: var(--shadow);
+        }
+
+        .kbd-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(91, 154, 255, 0.14);
+            border: 1px solid var(--glass-border);
+            color: var(--primary);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .glass-icon-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid var(--glass-border);
             color: var(--primary);
             width: 50px;
             height: 50px;
@@ -118,69 +269,74 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transition: all 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             box-shadow: var(--shadow);
         }
-        .menu-toggle:hover,
-        .theme-toggle:hover {
-            border-color: var(--primary);
-            box-shadow: 0 0 30px var(--primary-glow);
+        .glass-icon-btn:hover {
+            border-color: var(--glass-border-hover);
+            box-shadow: 0 0 28px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
             transform: translateY(-2px);
         }
-        .menu-toggle:active,
-        .theme-toggle:active {
-            transform: scale(0.96);
+        .glass-icon-btn:active {
+            transform: scale(0.95);
         }
 
         .dropdown-menu {
             position: absolute;
             top: 62px;
             right: 0;
-            width: 230px;
-            background: var(--card-bg);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+            width: 245px;
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(32px) saturate(200%);
+            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
             box-shadow: var(--shadow);
             display: flex;
             flex-direction: column;
             overflow: hidden;
             opacity: 0;
-            transform: translateY(-8px);
+            transform: translateY(-8px) scale(0.98);
             pointer-events: none;
-            transition: all 0.3s ease;
+            transition: all 0.28s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 50;
         }
         .dropdown-menu.active {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(0) scale(1);
             pointer-events: auto;
         }
 
         .dropdown-item {
-            padding: 14px 20px;
+            padding: 14px 18px;
             color: var(--text-color);
             text-decoration: none;
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            border-bottom: 1px solid var(--border-color);
+            font-size: 0.82rem;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+        .dropdown-item-left {
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: all 0.2s ease;
         }
         .dropdown-item:last-child { border-bottom: none; }
         .dropdown-item:hover {
-            background: rgba(91, 154, 255, 0.12);
+            background: rgba(91, 154, 255, 0.14);
             color: var(--primary);
-            padding-left: 26px;
+            padding-left: 24px;
         }
 
         /* ===== HEADER ===== */
         header {
             text-align: center;
-            margin-bottom: 35px;
+            margin-bottom: 32px;
         }
 
         .main-title {
@@ -193,19 +349,21 @@
             border-right: 3px solid var(--primary);
             padding-right: 6px;
             white-space: nowrap;
+            cursor: pointer;
             background: linear-gradient(135deg, var(--primary), var(--accent-pink), var(--accent-gold), var(--primary));
             background-size: 300% 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
             animation: gradientFlow 6s ease-in-out infinite alternate;
-            filter: drop-shadow(0 0 30px rgba(91, 154, 255, 0.2));
+            filter: drop-shadow(0 0 30px rgba(91, 154, 255, 0.22));
+            user-select: none;
         }
 
         @keyframes gradientFlow {
-            0% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(91, 154, 255, 0.15)); }
-            50% { background-position: 100% 50%; filter: drop-shadow(0 0 40px rgba(255, 107, 107, 0.2)); }
-            100% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(240, 194, 127, 0.15)); }
+            0% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(91, 154, 255, 0.18)); }
+            50% { background-position: 100% 50%; filter: drop-shadow(0 0 38px rgba(255, 107, 107, 0.22)); }
+            100% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(240, 194, 127, 0.18)); }
         }
 
         .main-title.typing-done {
@@ -214,65 +372,92 @@
 
         .creator-tag {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             color: var(--accent-gold);
             letter-spacing: 4px;
             text-transform: uppercase;
-            text-shadow: 0 0 20px rgba(240, 194, 127, 0.2);
-            margin-top: 4px;
+            text-shadow: 0 0 20px rgba(240, 194, 127, 0.25);
+            margin-top: 6px;
         }
 
-        /* ===== WILLKOMMENSZEILE ===== */
-        .welcome-mini {
-            text-align: center;
-            margin: 0 auto 40px auto;
-            padding: 14px 28px;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 60px;
-            box-shadow: var(--shadow);
-            display: inline-block;
-            width: auto;
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            transition: all 0.3s;
-        }
-        .welcome-mini:hover {
-            border-color: var(--primary);
-            box-shadow: 0 0 30px var(--primary-glow);
-        }
-        .welcome-mini i {
-            color: var(--primary);
-            margin-right: 10px;
-        }
-        .welcome-mini span {
-            color: var(--text-color);
-            font-weight: 600;
-        }
+        /* ===== WILLKOMMENSZEILE MIT LIVE-STATUS ===== */
         .welcome-center {
             display: flex;
             justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-mini {
+            text-align: center;
+            padding: 13px 26px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            font-size: 1.02rem;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
+        .welcome-mini:hover {
+            border-color: var(--glass-border-hover);
+            box-shadow: 0 0 32px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
+            transform: translateY(-2px);
+        }
+        .welcome-text i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+        .welcome-text span {
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .live-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-color);
+            background: rgba(91, 154, 255, 0.12);
+            border: 1px solid var(--glass-border);
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 10px var(--accent-emerald);
+            animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.65; }
         }
 
         /* ===== SEKTIONEN ===== */
         .section-box {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
+            border-radius: 24px;
             padding: 36px 40px;
             margin-bottom: 50px;
-            box-shadow: var(--shadow);
-            transition: all 0.3s;
+            transition: all 0.35s ease;
         }
         .section-box:hover {
-            border-color: rgba(91, 154, 255, 0.3);
+            border-color: var(--glass-border-hover);
             box-shadow: var(--shadow-hover);
+        }
+        .section-box > * {
+            position: relative;
+            z-index: 1;
         }
         .section-box h2 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 700;
             color: var(--primary);
             margin-bottom: 16px;
@@ -282,9 +467,12 @@
         }
         .section-box p {
             color: var(--text-muted);
-            font-size: 1.05rem;
+            font-size: 1.04rem;
             line-height: 1.8;
             margin-bottom: 12px;
+        }
+        .section-box p:last-child {
+            margin-bottom: 0;
         }
 
         /* ===== TOOL MENU ===== */
@@ -300,10 +488,10 @@
             letter-spacing: 3px;
             text-transform: uppercase;
             transition: font-size 0.2s ease;
-            text-shadow: 0 0 30px rgba(91, 154, 255, 0.15);
+            text-shadow: 0 0 30px rgba(91, 154, 255, 0.2);
         }
 
-        /* ===== KARTEN ===== */
+        /* ===== KARTEN (3D LIQUID GLASS) ===== */
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -312,67 +500,85 @@
         }
 
         .card {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
+            border-radius: 24px;
             padding: 36px 28px;
             text-decoration: none;
             color: var(--text-color);
-            box-shadow: var(--shadow);
-            transition: all 0.3s;
+            transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.35s ease, box-shadow 0.35s ease;
             display: block;
-            position: relative;
-            overflow: hidden;
             transform-style: preserve-3d;
-            perspective: 600px;
+            perspective: 700px;
         }
         .card:hover {
             transform: translateY(-8px);
-            border-color: var(--primary);
+            border-color: var(--glass-border-hover);
             box-shadow: var(--shadow-hover);
         }
+
+        /* Glanz-Streifen beim Hover */
         .card::before {
             content: '';
             position: absolute;
             top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(91, 154, 255, 0.05), transparent);
-            opacity: 0;
-            transition: opacity 0.3s;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+            transform: skewX(-25deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+            z-index: 2;
         }
         .card:hover::before {
-            opacity: 1;
+            left: 150%;
         }
 
         .card-inner {
             transform-style: preserve-3d;
-            transition: transform 0.1s ease-out;
+            transition: transform 0.12s ease-out;
             position: relative;
             z-index: 1;
         }
 
-        .card-icon-container {
-            font-size: 2.8rem;
+        .card-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
             margin-bottom: 18px;
         }
-        .card-icon-container .fa-clapperboard { color: var(--accent-gold); }
-        .card-icon-container .fa-lightbulb { color: var(--accent-gold); transition: all 0.3s; }
+
+        .card-icon-container {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            box-shadow: inset 0 1px 1px var(--glass-highlight);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+        .card:hover .card-icon-container {
+            transform: scale(1.08);
+            box-shadow: 0 8px 24px rgba(91, 154, 255, 0.2), inset 0 1px 1px var(--glass-highlight);
+        }
+
+        .card-icon-container .fa-clapperboard { color: var(--accent-gold); transition: transform 0.3s ease; }
+        .card-icon-container .fa-lightbulb { color: var(--accent-gold); transition: all 0.3s ease; }
         .card-icon-container .fa-gears { color: var(--primary); }
 
         .card:hover .fa-clapperboard {
             transform: rotate(-10deg) scale(1.1);
-            transition: transform 0.3s ease;
         }
         .card:hover .fa-lightbulb {
             color: #ffd93d !important;
-            filter: drop-shadow(0 0 20px #ffd93d);
-            transform: scale(1.15);
+            filter: drop-shadow(0 0 16px #ffd93d);
+            transform: scale(1.12);
         }
         .card:hover .fa-gears {
-            animation: spinGears 1.5s linear infinite;
+            animation: spinGears 2s linear infinite;
         }
 
         @keyframes spinGears {
@@ -380,16 +586,37 @@
             100% { transform: rotate(360deg); }
         }
 
+        .card-shortcut {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--glass-border);
+            transition: all 0.25s ease;
+        }
+        .card:hover .card-shortcut {
+            color: var(--primary);
+            border-color: var(--glass-border-hover);
+        }
+
         .card-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.3rem;
+            font-size: 1.32rem;
             font-weight: 700;
             margin-bottom: 8px;
             color: var(--text-color);
+            transition: color 0.25s ease;
         }
+        .card:hover .card-title {
+            color: var(--primary);
+        }
+
         .card-desc {
             color: var(--text-muted);
-            font-size: 0.95rem;
+            font-size: 0.96rem;
             line-height: 1.7;
         }
 
@@ -397,10 +624,10 @@
         .changelog-list { list-style: none; }
         .changelog-item {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             gap: 16px;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--border-color);
+            padding: 13px 0;
+            border-bottom: 1px solid var(--glass-border);
         }
         .changelog-item:last-child { border-bottom: none; }
         .changelog-date {
@@ -408,15 +635,15 @@
             font-weight: 700;
             font-size: 0.7rem;
             color: var(--accent-pink);
-            background: rgba(255, 107, 107, 0.1);
-            padding: 4px 12px;
-            border-radius: 30px;
-            border: 1px solid rgba(255, 107, 107, 0.2);
+            background: rgba(255, 107, 107, 0.12);
+            padding: 5px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 107, 107, 0.25);
             white-space: nowrap;
         }
         .changelog-text {
             color: var(--text-muted);
-            font-size: 0.95rem;
+            font-size: 0.96rem;
         }
 
         /* ===== BACK-TO-TOP ===== */
@@ -426,9 +653,10 @@
             right: 30px;
             width: 50px;
             height: 50px;
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            border: 1px solid var(--border-color);
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid var(--glass-border);
             color: var(--primary);
             border-radius: 16px;
             display: flex;
@@ -440,7 +668,7 @@
             opacity: 0;
             transform: translateY(20px);
             pointer-events: none;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
             box-shadow: var(--shadow);
             text-decoration: none;
         }
@@ -451,21 +679,19 @@
         }
         .back-to-top:hover {
             background: var(--primary);
-            color: var(--bg);
+            color: #ffffff;
             border-color: var(--primary);
-            box-shadow: 0 0 40px var(--primary-glow);
+            box-shadow: 0 0 36px var(--primary-glow);
             transform: translateY(-4px);
         }
 
-        /* ===== TERMINAL ===== */
+        /* ===== ZERO TERMINAL OVERLAY (LIQUID GLASS) ===== */
         .terminal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(16px);
+            inset: 0;
+            background: rgba(5, 8, 18, 0.65);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -474,47 +700,80 @@
         }
         .terminal-overlay.open { display: flex; }
         .terminal-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(32px) saturate(200%);
+            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            border: 1px solid var(--glass-border-hover);
+            border-radius: 24px;
             width: 100%;
             max-width: 650px;
-            padding: 32px;
-            box-shadow: var(--shadow);
+            padding: 30px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65), inset 0 1px 1px var(--glass-highlight);
             font-family: 'Inter', monospace;
             color: var(--text-color);
+            animation: fadeUp 0.25s ease forwards;
+        }
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
         }
         .terminal-box h3 {
             font-family: 'Orbitron', sans-serif;
             font-weight: 700;
-            font-size: 1.1rem;
-            margin-bottom: 16px;
+            font-size: 1.05rem;
             color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+        .terminal-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
         }
         .terminal-output {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
             padding: 16px;
-            min-height: 100px;
+            min-height: 120px;
             max-height: 260px;
             overflow-y: auto;
-            font-size: 0.95rem;
-            line-height: 1.6;
+            font-size: 0.94rem;
+            line-height: 1.65;
             margin-bottom: 16px;
             color: var(--text-muted);
             font-family: 'Inter', monospace;
+        }
+        html.light .terminal-output {
+            background: rgba(15, 23, 42, 0.06);
         }
         .terminal-output .prompt { color: var(--primary); font-weight: 600; }
         .terminal-input-line {
             display: flex;
             gap: 10px;
             align-items: center;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
             padding: 0 16px;
+            transition: border-color 0.2s;
+        }
+        html.light .terminal-input-line {
+            background: rgba(15, 23, 42, 0.05);
+        }
+        .terminal-input-line:focus-within {
+            border-color: var(--primary);
         }
         .terminal-input-line span {
-            font-weight: 600;
+            font-weight: 700;
             color: var(--primary);
         }
         .terminal-input-line input {
@@ -523,20 +782,31 @@
             border: none;
             padding: 14px 0;
             font-family: 'Inter', monospace;
-            font-size: 1rem;
+            font-size: 0.98rem;
             outline: none;
             color: var(--text-color);
         }
-        .terminal-close {
+        .terminal-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
             margin-top: 16px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
+            gap: 12px;
+        }
+        .terminal-tip {
+            font-size: 0.78rem;
             color: var(--text-muted);
-            padding: 10px 20px;
+        }
+        .terminal-close {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+            padding: 9px 18px;
             border-radius: 12px;
             cursor: pointer;
             font-family: 'Inter', sans-serif;
-            font-weight: 500;
+            font-weight: 600;
+            font-size: 0.85rem;
             transition: all 0.2s;
         }
         .terminal-close:hover {
@@ -549,7 +819,7 @@
         footer {
             margin-top: 50px;
             padding-top: 30px;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid var(--glass-border);
             text-align: center;
             color: var(--text-muted);
             font-size: 0.9rem;
@@ -558,86 +828,147 @@
         /* ===== RESPONSIVE ===== */
         @media (max-width: 768px) {
             .main-title {
-                font-size: 2.2rem;
+                font-size: 2.15rem;
                 white-space: normal;
                 border-right: none;
             }
+            .shortcut-hint-pill {
+                display: none;
+            }
+            .top-bar {
+                justify-content: flex-end;
+            }
             .welcome-mini {
-                font-size: 0.95rem;
+                font-size: 0.94rem;
                 padding: 12px 18px;
                 width: 100%;
+                border-radius: 20px;
             }
             .section-box {
-                padding: 28px 20px;
+                padding: 26px 20px;
             }
             .grid {
                 grid-template-columns: 1fr;
             }
-            .top-bar {
-                gap: 8px;
-            }
-            .menu-toggle,
-            .theme-toggle {
+            .glass-icon-btn {
                 width: 44px;
                 height: 44px;
-                font-size: 1.1rem;
+                font-size: 1.05rem;
+            }
+            .changelog-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- PARTIKEL-HINTERGRUND (nur dark) -->
+    <!-- GLASS SCROLL-FORTSCHRITTSBALKEN -->
+    <div class="scroll-progress-wrap" aria-hidden="true">
+        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+    </div>
+
+    <!-- AMBIENT LIQUID GLASS ORBS -->
+    <div class="ambient-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- PARTIKEL-HINTERGRUND -->
     <canvas id="bg-canvas"></canvas>
 
     <!-- TERMINAL-OVERLAY -->
-    <div class="terminal-overlay" id="terminalOverlay">
+    <div class="terminal-overlay" id="terminalOverlay" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
         <div class="terminal-box">
-            <h3>⬢ ZERO TERMINAL</h3>
+            <div class="terminal-header">
+                <h3 id="terminalTitle"><i class="fa-solid fa-terminal"></i> ZERO TERMINAL</h3>
+                <div class="terminal-dots">
+                    <span style="background: #ff5f56;"></span>
+                    <span style="background: #ffbd2e;"></span>
+                    <span style="background: #27c93f;"></span>
+                </div>
+            </div>
             <div class="terminal-output" id="terminalOutput">
-                <span class="prompt">></span> Willkommen im Zero-Terminal.<br />
-                <span class="prompt">></span> Befehle: help, ls, open [entertainment|school|utilities], clear, exit
+                <div><span class="prompt">&gt;</span> Willkommen im Zero-Terminal.</div>
+                <div><span class="prompt">&gt;</span> Befehle: help, ls, open [entertainment|school|utilities], theme, clear, exit</div>
             </div>
             <div class="terminal-input-line">
                 <span>$</span>
-                <input type="text" id="terminalInput" placeholder="Befehl eingeben..." autofocus />
+                <input type="text" id="terminalInput" placeholder="Befehl eingeben..." autocomplete="off" />
             </div>
-            <button class="terminal-close" id="terminalClose">✕ Schließen</button>
+            <div class="terminal-footer">
+                <span class="terminal-tip">Tipp: <span class="kbd-badge">ESC</span> oder <span class="kbd-badge">/</span> zum Umschalten</span>
+                <button class="terminal-close" id="terminalClose"><i class="fa-solid fa-xmark"></i> Schließen</button>
+            </div>
         </div>
     </div>
 
     <div class="container">
-        <!-- TOP-BAR (Menü + Theme-Toggle) -->
+        <!-- TOP-BAR (Shortcuts-Info + Terminal + Theme + Menü) -->
         <div class="top-bar">
-            <button class="theme-toggle" id="themeToggle" aria-label="Theme umschalten">
-                <i id="themeIcon" class="fa-solid fa-sun"></i>
-            </button>
-            <button class="menu-toggle" id="menuToggle" aria-label="Menü öffnen">
-                <i class="fa-solid fa-bars"></i>
-            </button>
-            <div class="dropdown-menu" id="dropdownMenu" role="menu">
-                <a href="entertainment/" class="dropdown-item" role="menuitem"><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i> Entertainment</a>
-                <a href="school/" class="dropdown-item" role="menuitem"><i class="fa-solid fa-lightbulb" style="color: var(--accent-gold);"></i> School</a>
-                <a href="utilities/" class="dropdown-item" role="menuitem"><i class="fa-solid fa-gears" style="color: var(--primary);"></i> Utilities</a>
+            <div class="shortcut-hint-pill" title="Tastatur-Kurzbefehle nutzen">
+                <span>Quick-Keys:</span>
+                <span><span class="kbd-badge">1</span>–<span class="kbd-badge">3</span> Bereiche</span>
+                <span>&bull;</span>
+                <span><span class="kbd-badge">T</span> Theme</span>
+                <span>&bull;</span>
+                <span><span class="kbd-badge">/</span> Terminal</span>
+            </div>
+
+            <div class="top-actions">
+                <button class="glass-icon-btn" id="terminalToggleBtn" aria-label="Zero Terminal öffnen" title="Zero Terminal öffnen (/ oder Strg+K)">
+                    <i class="fa-solid fa-terminal"></i>
+                </button>
+                <button class="glass-icon-btn" id="themeToggle" aria-label="Theme umschalten" title="Hell/Dunkel-Modus wechseln (Taste T)">
+                    <i id="themeIcon" class="fa-solid fa-sun"></i>
+                </button>
+                <button class="glass-icon-btn" id="menuToggle" aria-label="Menü öffnen" title="Navigation öffnen">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="dropdown-menu" id="dropdownMenu" role="menu">
+                    <a href="entertainment/" class="dropdown-item" role="menuitem">
+                        <span class="dropdown-item-left"><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i> Entertainment</span>
+                        <span class="kbd-badge">1</span>
+                    </a>
+                    <a href="school/" class="dropdown-item" role="menuitem">
+                        <span class="dropdown-item-left"><i class="fa-solid fa-lightbulb" style="color: var(--accent-gold);"></i> School</span>
+                        <span class="kbd-badge">2</span>
+                    </a>
+                    <a href="utilities/" class="dropdown-item" role="menuitem">
+                        <span class="dropdown-item-left"><i class="fa-solid fa-gears" style="color: var(--primary);"></i> Utilities</span>
+                        <span class="kbd-badge">3</span>
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- HEADER -->
         <header>
-            <h1 class="main-title" id="mainTitle">ZERO'S TOOL HUB</h1>
+            <h1 class="main-title" id="mainTitle" title="5x klicken für das geheime Terminal">ZERO'S TOOL HUB</h1>
             <div class="creator-tag">by Zerocoolluis</div>
         </header>
 
-        <!-- WILLKOMMENSZEILE -->
+        <!-- WILLKOMMENSZEILE + LIVE-STATUS-INDIKATOR -->
         <div class="welcome-center">
-            <div class="welcome-mini">
-                <i class="fa-regular fa-hand-peace"></i>
-                Willkommen bei deinem <span>digitalen Werkzeugkasten</span>
+            <div class="welcome-mini liquid-surface">
+                <div class="welcome-text">
+                    <i class="fa-regular fa-hand-peace"></i>
+                    Willkommen bei deinem <span>digitalen Werkzeugkasten</span>
+                </div>
+                <div class="live-status-badge" title="System online & aktuelle Ortszeit">
+                    <span class="status-dot"></span>
+                    <span>ONLINE</span>
+                    <span>&bull;</span>
+                    <span id="liveClock">--:--</span>
+                </div>
             </div>
         </div>
 
         <!-- ÜBER DAS PROJEKT -->
-        <section class="section-box">
+        <section class="section-box liquid-surface">
             <h2><i class="fa-regular fa-compass"></i> // Über das Projekt</h2>
             <p>Hier entsteht eine Sammlung nützlicher Tools, Medien und kleiner Helfer – alle an einem Ort, sauber und mit Liebe zum Detail programmiert.</p>
             <p>Nutze das Menü oben rechts oder die Kacheln unten, um in die Bereiche einzutauchen.</p>
@@ -648,42 +979,51 @@
             <h2 class="tool-menu-title" id="toolMenuTitle">Tool Menu</h2>
         </div>
 
-        <!-- KARTEN -->
+        <!-- KARTEN (Exakt die 3 Hauptbereiche) -->
         <main class="grid" role="main">
-            <a href="entertainment/" class="card">
+            <a href="entertainment/" class="card liquid-surface" id="card-1">
                 <div class="card-inner">
-                    <div class="card-icon-container"><i class="fa-solid fa-clapperboard"></i></div>
+                    <div class="card-top-row">
+                        <div class="card-icon-container"><i class="fa-solid fa-clapperboard"></i></div>
+                        <span class="card-shortcut" title="Taste 1 drücken">KEY 1</span>
+                    </div>
                     <div class="card-title">Entertainment</div>
                     <div class="card-desc">Unterhaltsame Tools und Medien für deine Freizeit.</div>
                 </div>
             </a>
-            <a href="school/" class="card">
+            <a href="school/" class="card liquid-surface" id="card-2">
                 <div class="card-inner">
-                    <div class="card-icon-container"><i class="fa-regular fa-lightbulb"></i></div>
+                    <div class="card-top-row">
+                        <div class="card-icon-container"><i class="fa-regular fa-lightbulb"></i></div>
+                        <span class="card-shortcut" title="Taste 2 drücken">KEY 2</span>
+                    </div>
                     <div class="card-title">School</div>
                     <div class="card-desc">Lernhilfen und praktische Tools für den Schulalltag.</div>
                 </div>
             </a>
-            <a href="utilities/" class="card">
+            <a href="utilities/" class="card liquid-surface" id="card-3">
                 <div class="card-inner">
-                    <div class="card-icon-container"><i class="fa-solid fa-gears"></i></div>
+                    <div class="card-top-row">
+                        <div class="card-icon-container"><i class="fa-solid fa-gears"></i></div>
+                        <span class="card-shortcut" title="Taste 3 drücken">KEY 3</span>
+                    </div>
                     <div class="card-title">Utilities</div>
-                    <div class="card-desc">Nützliche Alltagshelfer – aktuell mit ColorForge.</div>
+                    <div class="card-desc">Nützliche Alltagshelfer – inklusive ColorForge &amp; Converter.</div>
                 </div>
             </a>
         </main>
 
         <!-- CHANGELOG -->
-        <section class="section-box">
+        <section class="section-box liquid-surface">
             <h2><i class="fa-regular fa-clock"></i> // Changelog</h2>
             <ul class="changelog-list">
                 <li class="changelog-item">
                     <span class="changelog-date">HEUTE</span>
-                    <span class="changelog-text">Dark/Light-Modus hinzugefügt – Theme-Toggle in der Top-Bar.</span>
+                    <span class="changelog-text">Liquid-Glass-Upgrade mit dynamischem Lichtreflex, Quick-Keys &amp; Live-Status.</span>
                 </li>
                 <li class="changelog-item">
                     <span class="changelog-date">UPDATE</span>
-                    <span class="changelog-text">Dunkles Design mit leuchtender Überschrift & Typing-Effekt.</span>
+                    <span class="changelog-text">Dark/Light-Modus hinzugefügt – Theme-Toggle in der Top-Bar.</span>
                 </li>
                 <li class="changelog-item">
                     <span class="changelog-date">START</span>
@@ -707,7 +1047,6 @@
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        let animFrameId = null;
         let isTabActive = true;
 
         function resizeCanvas() {
@@ -722,18 +1061,19 @@
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
                 size: Math.random() * 2 + 1,
-                speedX: (Math.random() - 0.5) * 0.3,
-                speedY: (Math.random() - 0.5) * 0.3
+                speedX: (Math.random() - 0.5) * 0.28,
+                speedY: (Math.random() - 0.5) * 0.28
             });
         }
 
         function animateParticles() {
             if (!isTabActive) {
-                animFrameId = requestAnimationFrame(animateParticles);
+                requestAnimationFrame(animateParticles);
                 return;
             }
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = 'rgba(91, 154, 255, 0.08)';
+            const isLight = document.documentElement.classList.contains('light');
+            ctx.fillStyle = isLight ? 'rgba(37, 99, 235, 0.14)' : 'rgba(125, 178, 255, 0.12)';
             particles.forEach(p => {
                 p.x += p.speedX;
                 p.y += p.speedY;
@@ -745,7 +1085,7 @@
                 ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
                 ctx.fill();
             });
-            animFrameId = requestAnimationFrame(animateParticles);
+            requestAnimationFrame(animateParticles);
         }
         animateParticles();
 
@@ -773,18 +1113,31 @@
             }
         }
 
-        // Beim Laden gespeichertes Theme anwenden
+        function toggleTheme() {
+            const isDark = htmlRoot.classList.contains('dark');
+            setTheme(isDark ? 'light' : 'dark');
+        }
+
         const savedTheme = localStorage.getItem('zero_theme') || 'dark';
         setTheme(savedTheme);
 
-        // Toggle-Button
-        document.getElementById('themeToggle').addEventListener('click', () => {
-            const isDark = htmlRoot.classList.contains('dark');
-            setTheme(isDark ? 'light' : 'dark');
-        });
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 
         // ============================================================
-        // 3. DROPDOWN
+        // 3. LIVE-UHR IN DER WILLKOMMENS-PILLE
+        // ============================================================
+        const liveClockEl = document.getElementById('liveClock');
+        function updateLiveClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            liveClockEl.textContent = `${hours}:${minutes}`;
+        }
+        updateLiveClock();
+        setInterval(updateLiveClock, 10000);
+
+        // ============================================================
+        // 4. DROPDOWN
         // ============================================================
         const menuToggle = document.getElementById('menuToggle');
         const dropdownMenu = document.getElementById('dropdownMenu');
@@ -798,7 +1151,7 @@
         });
 
         // ============================================================
-        // 4. TYPING-EFFEKT
+        // 5. TYPING-EFFEKT
         // ============================================================
         const titleElement = document.getElementById('mainTitle');
         const fullText = "ZERO'S TOOL HUB";
@@ -820,8 +1173,18 @@
         });
 
         // ============================================================
-        // 5. 3D-KARTEN
+        // 6. DYNAMISCHER MAUS-LICHTREFLEX & 3D-KARTEN
         // ============================================================
+        document.querySelectorAll('.liquid-surface').forEach(surface => {
+            surface.addEventListener('mousemove', (e) => {
+                const rect = surface.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                surface.style.setProperty('--mouse-x', `${x}px`);
+                surface.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
         const cards = document.querySelectorAll('.card');
         cards.forEach(card => {
             card.addEventListener('mousemove', (e) => {
@@ -830,8 +1193,8 @@
                 const y = e.clientY - rect.top;
                 const centerX = rect.width / 2;
                 const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -8;
-                const rotateY = ((x - centerX) / centerX) * 8;
+                const rotateX = ((y - centerY) / centerY) * -7;
+                const rotateY = ((x - centerX) / centerX) * 7;
                 const inner = card.querySelector('.card-inner');
                 inner.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
             });
@@ -842,13 +1205,18 @@
         });
 
         // ============================================================
-        // 6. SCROLL (Tool Menu Größe + Back-to-Top)
+        // 7. SCROLL (Tool Menu Größe + Back-to-Top + Glass Progress Bar)
         // ============================================================
         const backToTopBtn = document.getElementById('backToTop');
         const toolTitle = document.getElementById('toolMenuTitle');
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
 
         window.addEventListener('scroll', () => {
             const scrollY = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
+            scrollProgressBar.style.width = scrollPercent + '%';
+
             let newSize = 1.5 + (scrollY * 0.015);
             if (newSize > 2.6) newSize = 2.6;
             if (newSize < 1.5) newSize = 1.5;
@@ -867,7 +1235,7 @@
         });
 
         // ============================================================
-        // 7. TERMINAL-EASTER-EGG
+        // 8. ZERO TERMINAL (5x Klick auf Titel, Top-Bar-Button & Shortcuts)
         // ============================================================
         let clickCount = 0;
         let clickTimer = null;
@@ -875,18 +1243,36 @@
         const terminalOutput = document.getElementById('terminalOutput');
         const terminalInput = document.getElementById('terminalInput');
         const terminalClose = document.getElementById('terminalClose');
+        const terminalToggleBtn = document.getElementById('terminalToggleBtn');
+
+        function openTerminal() {
+            terminalOverlay.classList.add('open');
+            if (terminalOutput.children.length === 0) {
+                appendTerminalLine('> Willkommen im Zero-Terminal.', '');
+                appendTerminalLine('> Befehle: help, ls, open [entertainment|school|utilities], theme, clear, exit', '');
+            }
+            setTimeout(() => terminalInput.focus(), 40);
+        }
+
+        function closeTerminal() {
+            terminalOverlay.classList.remove('open');
+            terminalInput.value = '';
+        }
+
+        terminalToggleBtn.addEventListener('click', () => {
+            if (terminalOverlay.classList.contains('open')) {
+                closeTerminal();
+            } else {
+                openTerminal();
+            }
+        });
 
         titleElement.addEventListener('click', () => {
             clearTimeout(clickTimer);
             clickCount++;
             if (clickCount >= 5) {
-                terminalOverlay.classList.add('open');
-                terminalInput.focus();
+                openTerminal();
                 clickCount = 0;
-                if (terminalOutput.children.length === 0) {
-                    appendTerminalLine('> Willkommen im Zero-Terminal.', '');
-                    appendTerminalLine('> Befehle: help, ls, open [entertainment|school|utilities], clear, exit', '');
-                }
             } else {
                 clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
             }
@@ -910,26 +1296,32 @@
             let response = '';
             switch (trimmed) {
                 case 'help':
-                    response = 'Befehle: help, ls, open [entertainment|school|utilities], clear, exit';
+                    response = 'Befehle: help, ls, open [entertainment|school|utilities], theme, clear, exit';
                     break;
                 case 'ls':
                     response = 'Verzeichnisse: entertainment/  school/  utilities/';
                     break;
                 case 'open entertainment':
                     response = 'Öffne Entertainment...';
+                    setTimeout(() => { window.location.href = 'entertainment/'; }, 350);
                     break;
                 case 'open school':
                     response = 'Öffne School...';
+                    setTimeout(() => { window.location.href = 'school/'; }, 350);
                     break;
                 case 'open utilities':
                     response = 'Öffne Utilities...';
+                    setTimeout(() => { window.location.href = 'utilities/'; }, 350);
+                    break;
+                case 'theme':
+                    toggleTheme();
+                    response = `Theme gewechselt zu: ${htmlRoot.classList.contains('dark') ? 'Dark' : 'Light'}`;
                     break;
                 case 'clear':
                     terminalOutput.innerHTML = '';
                     return;
                 case 'exit':
-                    terminalOverlay.classList.remove('open');
-                    terminalInput.value = '';
+                    closeTerminal();
                     return;
                 default:
                     response = `Unbekannt: "${trimmed}". Tippe "help".`;
@@ -950,20 +1342,56 @@
             }
         });
 
-        terminalClose.addEventListener('click', () => {
-            terminalOverlay.classList.remove('open');
-            terminalInput.value = '';
-        });
+        terminalClose.addEventListener('click', closeTerminal);
 
         terminalOverlay.addEventListener('click', (e) => {
             if (e.target === terminalOverlay) {
-                terminalOverlay.classList.remove('open');
-                terminalInput.value = '';
+                closeTerminal();
             }
         });
 
         // ============================================================
-        // 8. COPYRIGHT
+        // 9. TASTATUR-SCHNELLNAVIGATION (1, 2, 3, T, /, Strg+K, ESC)
+        // ============================================================
+        document.addEventListener('keydown', (e) => {
+            const isTerminalOpen = terminalOverlay.classList.contains('open');
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+
+            // Strg+K / Cmd+K öffnet oder schließt das Terminal jederzeit
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                isTerminalOpen ? closeTerminal() : openTerminal();
+                return;
+            }
+
+            // ESC schließt Terminal oder Dropdown
+            if (e.key === 'Escape') {
+                if (isTerminalOpen) closeTerminal();
+                dropdownMenu.classList.remove('active');
+                return;
+            }
+
+            // Keine weiteren Shortcuts auslösen, wenn im Terminal-Input getippt wird
+            if (isTerminalOpen || activeTag === 'input' || activeTag === 'textarea') {
+                return;
+            }
+
+            if (e.key === '/') {
+                e.preventDefault();
+                openTerminal();
+            } else if (e.key.toLowerCase() === 't') {
+                toggleTheme();
+            } else if (e.key === '1') {
+                window.location.href = 'entertainment/';
+            } else if (e.key === '2') {
+                window.location.href = 'school/';
+            } else if (e.key === '3') {
+                window.location.href = 'utilities/';
+            }
+        });
+
+        // ============================================================
+        // 10. COPYRIGHT
         // ============================================================
         document.getElementById('year').textContent = new Date().getFullYear();
     </script>
