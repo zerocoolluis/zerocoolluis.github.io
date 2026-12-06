@@ -3,17 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OmniConvert Liquid // ZERO'S TOOL HUB</title>
+    <title>OmniConvert Liquid // Universal Studio &amp; Mod Builder</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         :root {
-            --bg-1: #070b14;
-            --bg-2: #0f182c;
-            --glass-bg: rgba(16, 23, 42, 0.68);
-            --glass-elevated: rgba(24, 34, 60, 0.78);
-            --glass-border: rgba(91, 154, 255, 0.25);
+            --bg-1: #060912;
+            --bg-2: #0d1528;
+            --glass-bg: rgba(15, 22, 40, 0.72);
+            --glass-border: rgba(91, 154, 255, 0.28);
             --primary: #5b9aff;
             --primary-rgb: 91, 154, 255;
             --accent: #f0c27f;
@@ -21,70 +20,98 @@
             --danger: #ff6b8b;
             --text-main: #eef2f8;
             --text-muted: #9aa8c7;
-            --blur: 28px;
-            --opacity: 0.68;
-            --radius: 22px;
+            --blur: 30px;
+            --radius: 26px;
+            --glass-alpha: 0.72;
         }
         [data-theme="light"] {
-            --bg-1: #e4ecfa;
-            --bg-2: #f4f7fe;
-            --glass-bg: rgba(255, 255, 255, 0.72);
-            --glass-elevated: rgba(255, 255, 255, 0.88);
-            --glass-border: rgba(59, 115, 237, 0.22);
+            --bg-1: #dce7fb;
+            --bg-2: #f1f5fe;
+            --glass-bg: rgba(255, 255, 255, 0.82);
+            --glass-border: rgba(59, 115, 237, 0.28);
             --text-main: #0f172a;
             --text-muted: #475569;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 15% 15%, rgba(var(--primary-rgb), 0.16), transparent 45%),
+            background: radial-gradient(circle at 12% 12%, rgba(var(--primary-rgb), 0.22), transparent 48%),
+                        radial-gradient(circle at 88% 85%, rgba(240, 194, 127, 0.14), transparent 45%),
                         linear-gradient(135deg, var(--bg-1), var(--bg-2));
             color: var(--text-main);
             min-height: 100vh;
-            padding: 24px 16px 60px;
+            padding: 32px 24px 80px;
             overflow-x: hidden;
+            font-size: 16px;
+            transition: background 0.35s ease, color 0.35s ease;
         }
-        .orb {
-            position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0;
-            transition: opacity 0.4s;
-        }
-        .orb-1 { width: 380px; height: 380px; background: rgba(var(--primary-rgb), 0.28); top: -90px; left: -90px; animation: float 11s ease-in-out infinite alternate; }
-        .orb-2 { width: 420px; height: 420px; background: rgba(240, 194, 127, 0.16); bottom: -110px; right: -90px; animation: float 14s ease-in-out infinite alternate-reverse; }
-        @keyframes float { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(25px, 30px) scale(1.07); } }
+        body.no-orbs .orb { display: none !important; }
+        body.no-glow .glass, body.no-glow .pill-btn, body.no-glow .btn-main { box-shadow: none !important; }
 
-        .wrap { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; }
+        .orb { position: fixed; border-radius: 50%; filter: blur(110px); pointer-events: none; z-index: 0; }
+        .orb-1 { width: 500px; height: 500px; background: rgba(var(--primary-rgb), 0.32); top: -110px; left: -110px; animation: float 12s ease-in-out infinite alternate; }
+        .orb-2 { width: 540px; height: 540px; background: rgba(240, 194, 127, 0.18); bottom: -130px; right: -110px; animation: float 15s ease-in-out infinite alternate-reverse; }
+        @keyframes float { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(30px, 35px) scale(1.08); } }
 
-        /* Topbar */
+        .wrap { position: relative; z-index: 1; max-width: 1340px; margin: 0 auto; }
+
         .topbar {
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-            margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+            margin-bottom: 28px; padding: 18px 26px;
+            background: var(--glass-bg); backdrop-filter: blur(var(--blur)) saturate(190%);
+            -webkit-backdrop-filter: blur(var(--blur)) saturate(190%);
+            border: 1px solid var(--glass-border); border-radius: var(--radius);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
         }
-        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 16px; }
         .brand-badge {
-            width: 44px; height: 44px; border-radius: 14px;
+            width: 54px; height: 54px; border-radius: 16px;
             background: linear-gradient(135deg, var(--primary), #3668d4);
-            display: grid; place-items: center; font-family: 'Orbitron', sans-serif; font-weight: 900; color: #fff;
-            box-shadow: 0 8px 24px rgba(var(--primary-rgb), 0.45);
+            display: grid; place-items: center; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.25rem; color: #fff;
+            box-shadow: 0 10px 28px rgba(var(--primary-rgb), 0.48);
         }
         h1 {
-            font-family: 'Orbitron', sans-serif; font-size: 1.55rem; font-weight: 900; letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif; font-size: 1.95rem; font-weight: 900; letter-spacing: 0.6px;
             background: linear-gradient(135deg, var(--primary), var(--accent));
             -webkit-background-clip: text; -webkit-text-fill-color: transparent;
         }
-        .brand-sub { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+        .brand-sub { font-size: 0.85rem; color: var(--text-muted); letter-spacing: 1.2px; text-transform: uppercase; margin-top: 2px; }
 
-        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
         .pill-btn {
-            background: var(--glass-bg); backdrop-filter: blur(var(--blur)) saturate(190%);
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(var(--blur));
             border: 1px solid var(--glass-border); color: var(--text-main);
-            padding: 9px 14px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
-            cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.25s;
+            padding: 11px 18px; border-radius: 14px; font-size: 0.92rem; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.25s;
         }
-        .pill-btn:hover, .pill-btn.active {
-            border-color: var(--primary); box-shadow: 0 0 18px rgba(var(--primary-rgb), 0.35); color: var(--primary);
-        }
+        [data-theme="light"] .pill-btn { background: rgba(15, 23, 42, 0.05); }
+        .pill-btn:hover, .pill-btn.active { border-color: var(--primary); box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.4); color: var(--primary); transform: translateY(-1px); }
 
-        /* Glass Card with Mouse Spotlight */
+        .mode-tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 26px;
+        }
+        @media(max-width:860px) { .mode-tabs { grid-template-columns: 1fr; } }
+        .mode-tab {
+            background: var(--glass-bg); backdrop-filter: blur(var(--blur)) saturate(190%);
+            -webkit-backdrop-filter: blur(var(--blur)) saturate(190%);
+            border: 1px solid var(--glass-border); border-radius: var(--radius); padding: 20px 22px;
+            cursor: pointer; text-align: left; transition: all 0.25s; display: flex; align-items: center; gap: 16px;
+            color: var(--text-main);
+        }
+        .mode-tab:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .mode-tab.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.22), var(--glass-bg));
+            box-shadow: 0 12px 32px rgba(var(--primary-rgb), 0.28);
+        }
+        .mode-icon {
+            width: 50px; height: 50px; border-radius: 15px; display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0;
+            background: rgba(var(--primary-rgb), 0.16); color: var(--primary); border: 1px solid rgba(var(--primary-rgb), 0.35);
+        }
+        .mode-tab.active .mode-icon { background: var(--primary); color: #fff; }
+        .mode-tab-title { font-family: 'Orbitron', sans-serif; font-size: 1.02rem; font-weight: 700; }
+        .mode-tab-desc { font-size: 0.85rem; color: var(--text-muted); margin-top: 3px; }
+
         .glass {
             position: relative;
             background: var(--glass-bg);
@@ -92,258 +119,295 @@
             -webkit-backdrop-filter: blur(var(--blur)) saturate(190%);
             border: 1px solid var(--glass-border);
             border-radius: var(--radius);
-            padding: 26px;
-            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.14);
-            margin-bottom: 20px;
+            padding: 34px;
+            box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+            margin-bottom: 24px;
             overflow: hidden;
+            transition: border-radius 0.2s, background 0.25s;
         }
         .glass::before {
             content: ""; position: absolute; inset: 0; pointer-events: none;
-            background: radial-gradient(450px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--primary-rgb), 0.11), transparent 60%);
+            background: radial-gradient(550px circle at var(--mx, 50%) var(--my, 50%), rgba(var(--primary-rgb), 0.14), transparent 60%);
         }
 
-        /* Lightbulb Help System */
-        .label-row {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px;
-        }
-        .label-row label {
-            font-family: 'Orbitron', sans-serif; font-size: 0.75rem; letter-spacing: 0.9px;
-            text-transform: uppercase; color: var(--text-muted);
-        }
+        .label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+        .label-row label { font-family: 'Orbitron', sans-serif; font-size: 0.82rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); }
+
         .bulb-btn {
-            width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(240, 194, 127, 0.45);
+            width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(240, 194, 127, 0.45);
             background: rgba(240, 194, 127, 0.14); color: var(--accent);
-            display: inline-grid; place-items: center; font-size: 0.75rem; cursor: pointer;
-            transition: all 0.2s; flex-shrink: 0;
+            display: inline-grid; place-items: center; font-size: 0.8rem; cursor: pointer; transition: 0.2s; flex-shrink: 0;
         }
-        .bulb-btn:hover, .bulb-btn.open {
-            background: var(--accent); color: #0b101d; box-shadow: 0 0 14px rgba(240, 194, 127, 0.65); transform: scale(1.08);
-        }
+        .bulb-btn:hover, .bulb-btn.open { background: var(--accent); color: #0b101d; box-shadow: 0 0 16px rgba(240, 194, 127, 0.65); }
         .bulb-tip {
-            display: none; margin-bottom: 10px; padding: 10px 13px; border-radius: 12px;
-            background: rgba(240, 194, 127, 0.1); border-left: 3px solid var(--accent);
-            font-size: 0.83rem; line-height: 1.45; color: var(--text-main);
+            display: none; margin-bottom: 12px; padding: 12px 15px; border-radius: 14px;
+            background: rgba(240, 194, 127, 0.12); border-left: 3px solid var(--accent);
+            font-size: 0.88rem; line-height: 1.5; color: var(--text-main);
         }
-        .bulb-tip.show, body.show-all-tips .bulb-tip { display: block; animation: fadeIn 0.2s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+        .bulb-tip.show, body.show-all-tips .bulb-tip { display: block; }
 
-        /* Dropzone */
         .dropzone {
-            border: 2px dashed var(--glass-border); border-radius: 18px; padding: 34px 20px;
+            border: 2px dashed var(--glass-border); border-radius: 22px; padding: 52px 28px;
             text-align: center; cursor: pointer; transition: all 0.25s; background: rgba(255,255,255,0.02);
         }
-        .dropzone:hover, .dropzone.drag {
-            border-color: var(--primary); background: rgba(var(--primary-rgb), 0.08);
-            box-shadow: 0 0 28px rgba(var(--primary-rgb), 0.28);
-        }
-        .drop-btns { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+        .dropzone:hover, .dropzone.drag { border-color: var(--primary); background: rgba(var(--primary-rgb), 0.08); box-shadow: 0 0 34px rgba(var(--primary-rgb), 0.28); }
+        .drop-btns { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+
         .badge-status {
-            display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 7px 14px;
-            border-radius: 999px; font-size: 0.84rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 9px; margin-top: 18px; padding: 9px 18px;
+            border-radius: 999px; font-size: 0.9rem; font-weight: 600;
             background: rgba(var(--primary-rgb), 0.14); border: 1px solid rgba(var(--primary-rgb), 0.35); color: var(--primary);
         }
         .badge-status.mod-src { background: rgba(240, 194, 127, 0.16); border-color: rgba(240, 194, 127, 0.45); color: var(--accent); }
         .badge-status.mod-jar { background: rgba(127, 227, 168, 0.16); border-color: rgba(127, 227, 168, 0.45); color: var(--success); }
 
-        /* Form Elements */
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        @media (max-width: 720px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+        @media(max-width:820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
-        select, input[type="text"], input[type="password"], textarea {
-            width: 100%; background: rgba(8, 12, 22, 0.72); border: 1px solid var(--glass-border);
-            border-radius: 12px; padding: 11px 14px; color: var(--text-main);
-            font-family: 'Inter', sans-serif; font-size: 0.94rem; outline: none; transition: 0.2s;
+        select, input[type="text"], input[type="password"] {
+            width: 100%; background: rgba(8, 12, 22, 0.76); border: 1px solid var(--glass-border);
+            border-radius: 14px; padding: 14px 16px; color: var(--text-main); font-family: 'Inter', sans-serif; font-size: 0.98rem; outline: none;
         }
-        [data-theme="light"] select, [data-theme="light"] input, [data-theme="light"] textarea {
-            background: rgba(255,255,255,0.85);
-        }
-        select:focus, input:focus, textarea:focus {
-            border-color: var(--primary); box-shadow: 0 0 14px rgba(var(--primary-rgb), 0.35);
-        }
+        [data-theme="light"] select, [data-theme="light"] input { background: rgba(255,255,255,0.92); color: #0f172a; }
+        select:focus, input:focus { border-color: var(--primary); box-shadow: 0 0 16px rgba(var(--primary-rgb), 0.35); }
 
-        /* Minecraft Studio Panel */
+        .code-editor-area {
+            width: 100%; min-height: 320px; resize: vertical;
+            background: rgba(6, 9, 18, 0.88); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 18px; color: #dbeafe;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; line-height: 1.55; outline: none;
+        }
+        [data-theme="light"] .code-editor-area { background: rgba(248, 250, 252, 0.96); color: #0f172a; }
+        .code-editor-area:focus { border-color: var(--primary); box-shadow: 0 0 20px rgba(var(--primary-rgb), 0.3); }
+
+        .code-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .preset-chip {
+            padding: 7px 13px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+            background: rgba(var(--primary-rgb), 0.12); border: 1px solid rgba(var(--primary-rgb), 0.3);
+            color: var(--primary); cursor: pointer; transition: 0.2s;
+        }
+        .preset-chip:hover { background: var(--primary); color: #fff; }
+
         .studio-header {
-            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-            padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+            padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border);
         }
         .studio-title {
-            font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--accent);
-            display: flex; align-items: center; gap: 9px;
+            font-family: 'Orbitron', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--accent);
+            display: flex; align-items: center; gap: 10px;
         }
-        .keybind-list { display: grid; gap: 10px; margin-top: 8px; }
+
+        .keybind-list { display: grid; gap: 12px; margin-top: 10px; }
         .keybind-item {
-            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-            padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,0.03);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+            padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,0.03);
             border: 1px solid var(--glass-border);
         }
+        [data-theme="light"] .keybind-item { background: rgba(15, 23, 42, 0.03); }
         .key-cap {
-            font-family: 'Orbitron', sans-serif; font-weight: 700; padding: 6px 14px; border-radius: 10px;
+            font-family: 'Orbitron', sans-serif; font-weight: 700; padding: 8px 16px; border-radius: 12px;
             background: rgba(var(--primary-rgb), 0.18); border: 1px solid var(--primary); color: var(--primary);
-            min-width: 54px; text-align: center;
+            min-width: 64px; text-align: center;
         }
         .key-rec-btn {
-            padding: 7px 12px; border-radius: 10px; border: 1px solid var(--accent);
-            background: rgba(240, 194, 127, 0.15); color: var(--accent); font-weight: 600; font-size: 0.82rem;
+            padding: 9px 14px; border-radius: 12px; border: 1px solid var(--accent);
+            background: rgba(240, 194, 127, 0.15); color: var(--accent); font-weight: 600; font-size: 0.86rem;
             cursor: pointer; transition: 0.2s;
         }
-        .key-rec-btn.listening {
-            background: var(--accent); color: #090d16; animation: pulse 1s infinite;
-        }
-        @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+        .key-rec-btn.listening { background: var(--accent); color: #090d16; }
 
-        /* Primary CTA Buttons */
-        .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
-        @media (max-width: 680px) { .cta-row { grid-template-columns: 1fr; } }
+        .cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+        @media (max-width: 720px) { .cta-row { grid-template-columns: 1fr; } }
+
         .btn-main {
-            border: none; border-radius: 14px; padding: 15px 18px;
-            font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.25s;
+            border: none; border-radius: 16px; padding: 18px 22px;
+            font-family: 'Orbitron', sans-serif; font-size: 0.96rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 11px; transition: 0.25s; width: 100%;
         }
         .btn-blue {
             background: linear-gradient(135deg, var(--primary), #3668d4); color: #fff;
-            box-shadow: 0 6px 22px rgba(var(--primary-rgb), 0.42);
+            box-shadow: 0 8px 26px rgba(var(--primary-rgb), 0.45);
         }
         .btn-gold {
             background: linear-gradient(135deg, #f0c27f, #d99b43); color: #0b101d;
-            box-shadow: 0 6px 22px rgba(240, 194, 127, 0.35);
+            box-shadow: 0 8px 26px rgba(240, 194, 127, 0.38);
         }
         .btn-main:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
         .btn-main:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        /* Direct GitHub API Box */
-        .gh-direct {
-            margin-top: 18px; padding: 18px; border-radius: 16px;
-            background: rgba(var(--primary-rgb), 0.06); border: 1px solid var(--glass-border);
+        .gh-panel {
+            margin-top: 22px; padding: 24px; border-radius: 18px;
+            background: rgba(240, 194, 127, 0.08); border: 1px solid rgba(240, 194, 127, 0.38);
         }
 
-        /* Progress & Results */
-        .prog-wrap { margin-top: 18px; display: none; }
-        .prog-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+        .prog-wrap { margin-top: 22px; display: none; }
+        .prog-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 8px; }
         .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width 0.25s; }
+
         .result-card {
-            margin-top: 18px; padding: 18px; border-radius: 16px; display: none;
-            background: rgba(127, 227, 168, 0.1); border: 1px solid rgba(127, 227, 168, 0.4);
+            margin-top: 22px; padding: 22px; border-radius: 18px; display: none;
+            background: rgba(127, 227, 168, 0.12); border: 1px solid rgba(127, 227, 168, 0.45);
         }
         .dl-btn {
-            display: inline-flex; align-items: center; gap: 9px; padding: 12px 22px; border-radius: 12px;
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 14px;
             background: var(--success); color: #081018; font-family: 'Orbitron', sans-serif; font-weight: 700;
-            text-decoration: none; font-size: 0.88rem; margin-top: 10px; transition: 0.2s;
+            text-decoration: none; font-size: 0.94rem; margin-top: 12px;
         }
-        .dl-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(127, 227, 168, 0.45); }
+        .dl-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(127, 227, 168, 0.48); }
 
-        /* Design Studio Drawer */
         #designDrawer { display: none; }
-        #designDrawer.open { display: block; animation: fadeIn 0.25s ease; }
-        .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-        .swatch {
-            width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; transition: 0.2s;
-        }
+        #designDrawer.open { display: block; }
+        .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+        .swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; transition: transform 0.2s; }
         .swatch:hover { transform: scale(1.15); }
 
-        /* Inspector */
-        .hex-box {
-            font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; padding: 12px;
-            background: rgba(0,0,0,0.35); border-radius: 12px; max-height: 150px; overflow: auto;
-            color: var(--text-muted); line-height: 1.5; margin-top: 10px;
+        .toggle-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+        .toggle-chip {
+            display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); cursor: pointer; font-size: 0.88rem;
         }
+        .toggle-chip input { width: auto; accent-color: var(--primary); }
+
+        .hex-box {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 14px;
+            background: rgba(0,0,0,0.35); border-radius: 14px; max-height: 170px; overflow: auto; color: var(--text-muted); margin-top: 12px;
+        }
+        [data-theme="light"] .hex-box { background: rgba(15,23,42,0.06); }
+        .step-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+        .step-pill {
+            font-size: 0.84rem; padding: 6px 14px; border-radius: 999px;
+            background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); color: var(--text-muted);
+        }
+        .step-pill b { color: var(--accent); }
     </style>
 </head>
 <body>
-    <div class="orb orb-1" id="orb1"></div>
-    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
 
     <div class="wrap">
-        <!-- Topbar -->
+        <!-- TOPBAR -->
         <div class="topbar">
             <div class="brand">
                 <div class="brand-badge">0'S</div>
                 <div>
-                    <h1>OmniConvert Liquid</h1>
-                    <div class="brand-sub">ZERO'S TOOL HUB // 100% Client-Side &amp; Mod Build Studio</div>
+                    <h1>OmniConvert Liquid Studio</h1>
+                    <div class="brand-sub">Universal File Converter &bull; Code-to-File Generator &bull; Minecraft Mod Builder</div>
                 </div>
             </div>
             <div class="top-actions">
-                <button class="pill-btn" id="toggleAllTipsBtn" title="Alle Glühbirnen-Erklärungen ein-/ausblenden">
-                    <i class="fa-solid fa-lightbulb" style="color:var(--accent)"></i> Hilfe-Tipps
-                </button>
-                <button class="pill-btn" id="themeBtn">
-                    <i class="fa-solid fa-circle-half-stroke"></i> Theme
-                </button>
-                <button class="pill-btn" id="designToggleBtn">
-                    <i class="fa-solid fa-sliders"></i> Design Studio
-                </button>
+                <button type="button" class="pill-btn" id="toggleAllTipsBtn"><i class="fa-solid fa-lightbulb" style="color:var(--accent)"></i> Hilfe-Tipps</button>
+                <button type="button" class="pill-btn" id="themeBtn"><i class="fa-solid fa-sun" id="themeIcon"></i> <span id="themeText">Light Modus</span></button>
+                <button type="button" class="pill-btn" id="designToggleBtn"><i class="fa-solid fa-sliders"></i> Design Studio</button>
             </div>
         </div>
 
-        <!-- Design Studio -->
+        <!-- DESIGN STUDIO -->
         <div class="glass" id="designDrawer">
             <div class="studio-header">
                 <div class="studio-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Liquid Glass Design Studio</div>
-                <button class="pill-btn" id="resetDesignBtn"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                <button type="button" class="pill-btn" id="resetDesignBtn"><i class="fa-solid fa-rotate-left"></i> Zurücksetzen</button>
             </div>
             <div class="grid-3">
                 <div>
                     <div class="label-row"><label>Akzentfarbe</label></div>
                     <div class="swatch-row">
-                        <div class="swatch" style="background:#5b9aff" data-color="#5b9aff" data-rgb="91,154,255"></div>
-                        <div class="swatch" style="background:#f0c27f" data-color="#f0c27f" data-rgb="240,194,127"></div>
-                        <div class="swatch" style="background:#7fe3a8" data-color="#7fe3a8" data-rgb="127,227,168"></div>
-                        <div class="swatch" style="background:#c084fc" data-color="#c084fc" data-rgb="192,132,252"></div>
-                        <div class="swatch" style="background:#fb7185" data-color="#fb7185" data-rgb="251,113,133"></div>
-                        <input type="color" id="customColorPicker" value="#5b9aff" style="width:32px;height:28px;padding:0;border:none;background:none;cursor:pointer;">
+                        <div class="swatch" style="background:#5b9aff" data-color="#5b9aff" data-rgb="91,154,255" title="Liquid Blue"></div>
+                        <div class="swatch" style="background:#f0c27f" data-color="#f0c27f" data-rgb="240,194,127" title="Champagne Gold"></div>
+                        <div class="swatch" style="background:#7fe3a8" data-color="#7fe3a8" data-rgb="127,227,168" title="Emerald"></div>
+                        <div class="swatch" style="background:#c084fc" data-color="#c084fc" data-rgb="192,132,252" title="Amethyst"></div>
+                        <div class="swatch" style="background:#fb7185" data-color="#fb7185" data-rgb="251,113,133" title="Rose"></div>
+                        <input type="color" id="customColorPicker" value="#5b9aff" style="width:36px;height:32px;padding:0;border:none;background:none;cursor:pointer;" title="Eigene Farbe">
                     </div>
                 </div>
                 <div>
-                    <div class="label-row"><label>Glas-Unschärfe (<span id="blurVal">28</span>px)</label></div>
-                    <input type="range" id="blurRange" min="4" max="48" value="28" style="width:100%">
+                    <div class="label-row"><label>Glas-Unschärfe (<span id="blurVal">30</span>px)</label></div>
+                    <input type="range" id="blurRange" min="0" max="48" value="30" style="width:100%">
                 </div>
                 <div>
-                    <div class="label-row"><label>Ecken-Rundung (<span id="radVal">22</span>px)</label></div>
-                    <input type="range" id="radRange" min="8" max="34" value="22" style="width:100%">
+                    <div class="label-row"><label>Ecken-Rundung (<span id="radVal">26</span>px)</label></div>
+                    <input type="range" id="radRange" min="6" max="38" value="26" style="width:100%">
+                </div>
+            </div>
+            <div class="grid-2" style="margin-top:16px;">
+                <div>
+                    <div class="label-row"><label>Glas-Deckkraft (<span id="alphaVal">72</span>%)</label></div>
+                    <input type="range" id="alphaRange" min="25" max="96" value="72" style="width:100%">
+                </div>
+                <div class="toggle-row">
+                    <label class="toggle-chip"><input type="checkbox" id="chkOrbs" checked> Hintergrund-Orbs</label>
+                    <label class="toggle-chip"><input type="checkbox" id="chkGlow" checked> Neon-Glow Schatten</label>
                 </div>
             </div>
         </div>
 
-        <!-- Main Dropzone Card -->
-        <div class="glass">
+        <!-- 3 GROSSE WORKSPACE-TABS -->
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab active" data-tab="files" id="tabFilesBtn">
+                <div class="mode-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+                <div>
+                    <div class="mode-tab-title">1. Datei / ZIP Upload</div>
+                    <div class="mode-tab-desc">ZIP, Ordner, Bilder, Audio &amp; Dokumente umwandeln</div>
+                </div>
+            </button>
+            <button type="button" class="mode-tab" data-tab="code" id="tabCodeBtn">
+                <div class="mode-icon"><i class="fa-solid fa-code"></i></div>
+                <div>
+                    <div class="mode-tab-title">2. Code &rarr; Datei</div>
+                    <div class="mode-tab-desc">Kopierten Code direkt als .html, .java, .py, .json oder .zip speichern</div>
+                </div>
+            </button>
+            <button type="button" class="mode-tab" data-tab="mod" id="tabModBtn">
+                <div class="mode-icon"><i class="fa-solid fa-cube"></i></div>
+                <div>
+                    <div class="mode-tab-title">3. Minecraft Mod Builder</div>
+                    <div class="mode-tab-desc">Tastenbelegung, Version &amp; spielfertige .JAR kompilieren</div>
+                </div>
+            </button>
+        </div>
+
+        <!-- BEREICH A: DATEI / ZIP HOCHLADEN -->
+        <div class="glass" id="sectionFiles">
             <div class="dropzone" id="dropzone">
-                <i class="fa-solid fa-cubes-stacked" style="font-size:2.7rem;color:var(--primary);margin-bottom:10px;"></i>
-                <h2 style="font-size:1.15rem;margin-bottom:6px;">Minecraft Mod (.zip / .jar / Ordner) oder beliebige Datei hierher ziehen</h2>
-                <p style="color:var(--text-muted);font-size:0.88rem;">Erkennt automatisch Mod-Quellcode, Tastenbelegungen, fertig kompilierte JARs, Bilder, Audio &amp; Archive</p>
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size:3.2rem;color:var(--primary);margin-bottom:12px;"></i>
+                <h2 style="font-size:1.3rem;margin-bottom:8px;">ZIP-Datei, Mod-Ordner, Bild, Audio oder Text hierher ziehen</h2>
+                <p style="color:var(--text-muted);font-size:0.95rem;">Deine Mod-ZIP wird automatisch erkannt – inkl. Tastenbelegung &amp; .JAR-Compiler</p>
                 <div class="drop-btns">
-                    <button type="button" class="pill-btn" id="pickFileBtn"><i class="fa-solid fa-file-arrow-up"></i> Datei wählen</button>
-                    <button type="button" class="pill-btn" id="pickFolderBtn"><i class="fa-solid fa-folder-open"></i> Ganzen Mod-Ordner wählen</button>
+                    <button type="button" class="pill-btn" id="pickFileBtn"><i class="fa-solid fa-file-arrow-up"></i> Datei / ZIP wählen</button>
+                    <button type="button" class="pill-btn" id="pickFolderBtn"><i class="fa-solid fa-folder-open"></i> Ganzen Ordner wählen</button>
                 </div>
                 <div id="statusBadge" class="badge-status" style="display:none;"></div>
                 <input type="file" id="fileInput" style="display:none;">
                 <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none;">
             </div>
 
-            <!-- General Format & Filename -->
-            <div class="grid-2" style="margin-top:20px;">
+            <div class="grid-2" style="margin-top:24px;">
                 <div>
                     <div class="label-row">
                         <label for="targetFormat">Ziel-Ausgabeformat</label>
                         <button type="button" class="bulb-btn" data-tip="tip-format"><i class="fa-solid fa-lightbulb"></i></button>
                     </div>
                     <div class="bulb-tip" id="tip-format">
-                        <strong>Was macht das Zielformat?</strong><br>
-                        • <b>GitHub Auto-Build ZIP</b>: Bereitet deinen Mod-Quellcode mit verstecktem GitHub-Compiler (<code>.github/workflows/build.yml</code>), deiner gewählten Taste und Minecraft-Version vor.<br>
-                        • <b>Direktes .JAR-Archiv</b>: Packt bereits kompilierte <code>.class</code>-Mods oder Resourcepacks ohne doppelten Unterordner direkt als <code>.jar</code>.<br>
-                        • Außerdem kannst du Bilder (PNG/WEBP/ICO), Audio (WAV), PDF, JSON oder Base64 umwandeln.
+                        <strong>Alles in einem Studio:</strong><br>
+                        &bull; <b>Minecraft Mod-ZIP &rarr; Spielfertige .JAR</b>: Öffnet den Mod Builder für Tastenbelegung, Minecraft-Version und 1-Klick .JAR-Kompilierung.<br>
+                        &bull; <b>Universal Archive &amp; Medien</b>: PNG, WEBP, ICO, WAV, PDF, JSON oder flaches ZIP/JAR ohne doppelte Unterordner.
                     </div>
                     <select id="targetFormat">
-                        <option value="github-mod">Minecraft Mod → GitHub Auto-Build Paket (.zip für .jar Compiler)</option>
-                        <option value="jar">Java / Minecraft Archiv (.jar – Root-Flattened)</option>
-                        <option value="zip">ZIP-Archiv (.zip – Root-Flattened)</option>
-                        <option value="png">Bild → PNG (.png)</option>
-                        <option value="webp">Bild → WEBP (.webp)</option>
-                        <option value="ico">Bild → Windows Icon (.ico)</option>
-                        <option value="wav">Audio → WAV (.wav)</option>
-                        <option value="pdf">Text / Code → PDF Dokument (.pdf)</option>
-                        <option value="json">Strukturierter JSON Dump (.json)</option>
-                        <option value="base64">Base64 Text (.txt)</option>
+                        <optgroup label="Minecraft Mod &amp; Java">
+                            <option value="github-mod">Minecraft Mod-ZIP &rarr; Spielfertige .JAR bauen</option>
+                            <option value="jar">Java / Minecraft Archiv (.jar &ndash; Root-Flattened)</option>
+                        </optgroup>
+                        <optgroup label="Universal Formate (Bilder, Audio, Dokumente, Archive)">
+                            <option value="zip" selected>Universal ZIP-Archiv (.zip &ndash; Root-Flattened)</option>
+                            <option value="png">Bild &rarr; PNG (.png)</option>
+                            <option value="webp">Bild &rarr; WEBP (.webp)</option>
+                            <option value="ico">Bild &rarr; Windows Icon (.ico)</option>
+                            <option value="wav">Audio &rarr; PCM WAV (.wav)</option>
+                            <option value="pdf">Text / Code &rarr; PDF Dokument (.pdf)</option>
+                            <option value="json">Strukturierter JSON Dump (.json)</option>
+                            <option value="base64">Base64 Text (.txt)</option>
+                        </optgroup>
                     </select>
                 </div>
                 <div>
@@ -352,204 +416,441 @@
                         <button type="button" class="bulb-btn" data-tip="tip-name"><i class="fa-solid fa-lightbulb"></i></button>
                     </div>
                     <div class="bulb-tip" id="tip-name">
-                        <strong>Kein extra Ordner mehr:</strong> Slashes (<code>/</code> oder <code>\</code>) werden automatisch entfernt und überflüssige äußere Wrapper-Ordner (wie <code>zeroshub/</code>) werden beim Packen automatisch auf die oberste Ebene gezogen (<em>Root-Flattening</em>).
+                        Slashes werden automatisch bereinigt, damit kein unerwünschter Unterordner entsteht.
                     </div>
-                    <input type="text" id="outName" placeholder="z.B. zeroshub-1.21.2">
+                    <input type="text" id="outName" placeholder="z.B. zeroshub-mod">
                 </div>
+            </div>
+
+            <div class="cta-row">
+                <button type="button" class="btn-main btn-blue" id="convertBtn" disabled>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Datei konvertieren &amp; herunterladen
+                </button>
+                <button type="button" class="btn-main btn-gold" id="jumpToModBtn" style="display:none;">
+                    <i class="fa-solid fa-cube"></i> Weiter zu Tastenbelegung &amp; .JAR-Compiler
+                </button>
             </div>
         </div>
 
-        <!-- Minecraft Mod & GitHub Auto-Build Studio -->
-        <div class="glass" id="mcStudio">
+        <!-- BEREICH B: CODE DIREKT IN DATEI UMWANDELN -->
+        <div class="glass" id="sectionCode" style="display:none;">
             <div class="studio-header">
-                <div class="studio-title"><i class="fa-solid fa-cube"></i> Minecraft Fabric &amp; No Risk Client Studio</div>
-                <span style="font-size:0.8rem;color:var(--text-muted);" id="modSummaryText">Mod-Quellcode bereit zum Konfigurieren</span>
+                <div class="studio-title"><i class="fa-solid fa-file-code"></i> Code &rarr; Datei Generator</div>
+                <button type="button" class="bulb-btn" data-tip="tip-code2file"><i class="fa-solid fa-lightbulb"></i></button>
+            </div>
+            <div class="bulb-tip" id="tip-code2file">
+                Füge hier beliebigen Code (HTML, Java, Python, JSON, Minecraft-Code) ein, wähle die Dateiendung und lade die fertige Datei sofort herunter – oder übernimm sie direkt in den Mod-Workspace!
+            </div>
+
+            <div class="label-row"><label>Schnell-Auswahl für Dateiendung:</label></div>
+            <div class="code-presets">
+                <button type="button" class="preset-chip" data-ext="html" data-fn="index">HTML Website (.html)</button>
+                <button type="button" class="preset-chip" data-ext="java" data-fn="ZerosHubMod">Java Code (.java)</button>
+                <button type="button" class="preset-chip" data-ext="json" data-fn="fabric.mod">JSON Config (.json)</button>
+                <button type="button" class="preset-chip" data-ext="py" data-fn="script">Python Script (.py)</button>
+                <button type="button" class="preset-chip" data-ext="js" data-fn="app">JavaScript (.js)</button>
+                <button type="button" class="preset-chip" data-ext="txt" data-fn="notizen">Textdatei (.txt)</button>
+                <button type="button" class="preset-chip" data-ext="zip" data-fn="code-paket">Als ZIP-Archiv (.zip)</button>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px;">
+                <div>
+                    <div class="label-row"><label for="codeFileName">Dateiname (ohne Endung)</label></div>
+                    <input type="text" id="codeFileName" value="index" placeholder="z.B. index oder ZerosHub">
+                </div>
+                <div>
+                    <div class="label-row"><label for="codeFileExt">Dateiendung / Format</label></div>
+                    <select id="codeFileExt">
+                        <option value="html" selected>.html (Website)</option>
+                        <option value="java">.java (Minecraft / Java Quellcode)</option>
+                        <option value="json">.json (Konfiguration / Daten)</option>
+                        <option value="py">.py (Python)</option>
+                        <option value="js">.js (JavaScript)</option>
+                        <option value="css">.css (Stylesheet)</option>
+                        <option value="gradle">.gradle (Gradle Build)</option>
+                        <option value="yml">.yml (YAML Workflow)</option>
+                        <option value="md">.md (Markdown)</option>
+                        <option value="txt">.txt (Klartext)</option>
+                        <option value="zip">.zip (Datei direkt in ZIP verpacken)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="label-row">
+                <label for="codeInputArea">Code hier einfügen:</label>
+                <button type="button" class="pill-btn" id="pasteClipboardBtn" style="padding:5px 12px;font-size:0.8rem;"><i class="fa-solid fa-paste"></i> Aus Zwischenablage einfügen</button>
+            </div>
+            <textarea id="codeInputArea" class="code-editor-area" placeholder="Füge hier deinen gesamten Code ein..."></textarea>
+
+            <div class="cta-row">
+                <button type="button" class="btn-main btn-blue" id="saveCodeFileBtn">
+                    <i class="fa-solid fa-download"></i> Code jetzt als fertige Datei herunterladen
+                </button>
+                <button type="button" class="btn-main btn-gold" id="sendCodeToProjectBtn">
+                    <i class="fa-solid fa-folder-plus"></i> Als Datei in den ZIP/Mod-Workspace übernehmen
+                </button>
+            </div>
+        </div>
+
+        <!-- BEREICH C: MINECRAFT MOD STUDIO & .JAR COMPILER -->
+        <div class="glass" id="sectionMod" style="display:none;">
+            <div class="studio-header">
+                <div class="studio-title"><i class="fa-solid fa-cube"></i> Minecraft Mod Studio (Tastenbelegung, Version &amp; .JAR-Compiler)</div>
+                <span style="font-size:0.86rem;color:var(--text-muted);" id="modStatusLabel">Lade deine Mod-ZIP hoch, um sie hier anzupassen</span>
             </div>
 
             <div class="grid-3">
-                <!-- Minecraft Version -->
                 <div>
                     <div class="label-row">
-                        <label for="mcVersion">Minecraft Ziel-Version</label>
+                        <label for="mcVersion">Minecraft Version</label>
                         <button type="button" class="bulb-btn" data-tip="tip-mcver"><i class="fa-solid fa-lightbulb"></i></button>
                     </div>
                     <div class="bulb-tip" id="tip-mcver">
-                        <strong>Für welches Minecraft ist die Mod?</strong><br>
-                        Wähle hier die Version deines Launchers (z. B. <b>1.21.2</b> für No Risk Client). Das Tool passt <code>gradle.properties</code>, <code>fabric.mod.json</code> sowie <b>Java 21</b> (ab 1.20.5) bzw. <b>Java 17</b> (bis 1.20.4) automatisch an.
+                        Wähle die Minecraft-Version deines Launchers (z. B. <b>1.21.2</b> für No Risk Client). Java 21 / Java 17 und Fabric API werden automatisch passend gesetzt.
                     </div>
                     <select id="mcVersion">
                         <option value="1.21.4">Minecraft 1.21.4 (Java 21)</option>
                         <option value="1.21.3">Minecraft 1.21.3 (Java 21)</option>
-                        <option value="1.21.2" selected>Minecraft 1.21.2 – No Risk Client (Java 21)</option>
+                        <option value="1.21.2" selected>Minecraft 1.21.2 &ndash; No Risk Client (Java 21)</option>
                         <option value="1.21.1">Minecraft 1.21.1 (Java 21)</option>
                         <option value="1.21">Minecraft 1.21 (Java 21)</option>
                         <option value="1.20.4">Minecraft 1.20.4 (Java 17)</option>
                         <option value="1.20.1">Minecraft 1.20.1 (Java 17)</option>
                     </select>
                 </div>
-
-                <!-- Mod Version (1.0.0 explanation) -->
                 <div>
                     <div class="label-row">
                         <label for="modVersion">Eigene Mod-Version</label>
                         <button type="button" class="bulb-btn" data-tip="tip-modver"><i class="fa-solid fa-lightbulb"></i></button>
                     </div>
                     <div class="bulb-tip" id="tip-modver">
-                        <strong>Was bedeutet <code>1.0.0</code>?</strong><br>
-                        Das ist <b>nicht</b> die Minecraft-Version, sondern deine eigene Versionsnummer für dein Projekt (z. B. <code>1.0.0</code> = erste fertige Version, <code>1.1.0</code> = erstes Update). So erkennst du später im <code>mods</code>-Ordner, welche Version du gebaut hast.
+                        Deine eigene Versionsnummer (z. B. <code>1.0.0</code> = erste Version). Nicht die Minecraft-Version!
                     </div>
                     <input type="text" id="modVersion" value="1.0.0" placeholder="1.0.0">
                 </div>
-
-                <!-- Mod Display Name -->
                 <div>
                     <div class="label-row">
-                        <label for="modName">Mod-Anzeigename</label>
+                        <label for="modName">Mod-Name</label>
                         <button type="button" class="bulb-btn" data-tip="tip-modname"><i class="fa-solid fa-lightbulb"></i></button>
                     </div>
                     <div class="bulb-tip" id="tip-modname">
-                        Dieser Name erscheint im Minecraft-Mod-Menü (ModMenu) und in der Log-Ausgabe beim Starten deines Launchers.
+                        Anzeigename deiner Mod im Minecraft-Menü.
                     </div>
                     <input type="text" id="modName" value="Zeros Hub" placeholder="Zeros Hub">
                 </div>
             </div>
 
-            <!-- Interactive Keybind Editor -->
-            <div style="margin-top:20px;">
+            <!-- TASTENBELEGUNG -->
+            <div style="margin-top:22px;">
                 <div class="label-row">
-                    <label><i class="fa-solid fa-keyboard"></i> Erkannte Tastenbelegungen (Live im Java-Code ändern)</label>
-                    <button type="button" class="bulb-btn" data-tip="tip-keys"><i class="fa-solid fa-lightbulb"></i></button>
+                    <label><i class="fa-solid fa-keyboard"></i> Tastenbelegung anpassen (wird direkt in deinen Java-Code geschrieben)</label>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <button type="button" class="pill-btn" id="addManualKeyBtn" style="padding:5px 12px;font-size:0.8rem;"><i class="fa-solid fa-plus"></i> Eigene Taste hinzufügen</button>
+                        <button type="button" class="bulb-btn" data-tip="tip-keys"><i class="fa-solid fa-lightbulb"></i></button>
+                    </div>
                 </div>
                 <div class="bulb-tip" id="tip-keys">
-                    <strong>So funktioniert der Tasten-Patcher:</strong><br>
-                    Das Tool durchsucht alle <code>.java</code>-Dateien nach <code>GLFW.GLFW_KEY_...</code> (z. B. <b>J</b> zum Öffnen des Hubs, <b>Z</b> für Zoom). Klicke auf <b>„Taste drücken“</b> und drücke eine Taste auf deiner Tastatur – der Java-Quellcode wird beim Export automatisch auf diese neue Standard-Taste umgeschrieben!
+                    Alle Tastenbelegungen aus deiner Mod werden automatisch erkannt! Klicke auf <b>&bdquo;Taste drücken&ldquo;</b> (z. B. <code>RightShift</code>, <code>R</code>, <code>G</code>, <code>M</code>) oder wähle sie im Dropdown aus. Beim Kompilieren oder ZIP-Download wird der Java-Quellcode automatisch gepatcht.
                 </div>
                 <div id="keybindContainer" class="keybind-list">
-                    <div style="font-size:0.86rem;color:var(--text-muted);padding:10px;border:1px dashed var(--glass-border);border-radius:12px;">
-                        Lade deine Mod-ZIP oder deinen Mod-Ordner hoch, um alle Tastenbelegungen automatisch auszulesen und anzupassen.
+                    <div style="font-size:0.88rem;color:var(--text-muted);padding:14px;border:1px dashed var(--glass-border);border-radius:14px;">
+                        Noch keine Mod-ZIP geladen. Gehe auf Tab <b>„1. Datei / ZIP Upload“</b> und wähle deine Mod-ZIP aus – dann erscheinen hier sofort alle Tastenbelegungen deiner Mod!
                     </div>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="cta-row">
-                <button type="button" class="btn-main btn-blue" id="convertBtn" disabled>
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Datei / GitHub-Paket erstellen
-                </button>
-                <button type="button" class="btn-main btn-gold" id="toggleGhDirectBtn" disabled>
-                    <i class="fa-brands fa-github"></i> Direkt auf GitHub hochladen &amp; .JAR bauen
-                </button>
-            </div>
-
-            <!-- Direct GitHub API Push Panel -->
-            <div class="gh-direct" id="ghDirectPanel" style="display:none;">
+            <!-- GITHUB .JAR COMPILER -->
+            <div class="gh-panel">
                 <div class="label-row">
-                    <label><i class="fa-brands fa-github"></i> 1-Klick GitHub Cloud-Compiler (erstellt Repository &amp; startet .JAR-Build)</label>
+                    <label><i class="fa-brands fa-github"></i> Automatischer .JAR-Compiler (erstellt deine spielfertige Mod-Datei)</label>
                     <button type="button" class="bulb-btn" data-tip="tip-gh"><i class="fa-solid fa-lightbulb"></i></button>
                 </div>
                 <div class="bulb-tip" id="tip-gh">
-                    <strong>Warum GitHub?</strong> Browser können keinen Java-Compiler ausführen. Mit einem kostenlosen GitHub Personal Access Token (Berechtigung: <code>repo</code> &amp; <code>workflow</code>) lädt OmniConvert alle Dateien inklusive verstecktem <code>.github/workflows/build.yml</code> hoch – nach ca. 60 Sekunden kannst du unter <b>Actions → Artifacts</b> die fertige <code>.jar</code> für deinen Launcher herunterladen!
+                    <strong>So wird aus deiner ZIP eine spielfertige .JAR:</strong><br>
+                    Um aus Java-Quellcode eine echte <code>.jar</code> für Minecraft zu kompilieren, wird Gradle + Java 21 benötigt. Gib deinen kostenlosen GitHub Token (Berechtigung: <code>repo</code> &amp; <code>workflow</code>) ein und klicke auf <b>„Spielfertige .JAR kompilieren“</b>. Danach kannst du die fertige <code>.jar</code> unter GitHub Actions herunterladen und direkt in deinen <code>mods</code>-Ordner schieben!
                 </div>
-                <div class="grid-2" style="margin-top:10px;">
+                <div class="step-pills">
+                    <span class="step-pill"><b>1.</b> Mod-ZIP hochladen</span>
+                    <span class="step-pill"><b>2.</b> Tasten &amp; Version einstellen</span>
+                    <span class="step-pill"><b>3.</b> GitHub Token einfügen &amp; auf &bdquo;Spielfertige .JAR kompilieren&ldquo; klicken</span>
+                </div>
+                <div class="grid-2" style="margin-top:14px;">
                     <input type="password" id="ghToken" placeholder="GitHub Token (ghp_...)">
-                    <input type="text" id="ghRepo" value="zeroshub-mod" placeholder="Repository-Name (z.B. zeroshub-mod)">
+                    <input type="text" id="ghRepo" value="zeroshub-mod" placeholder="Projekt-Name (z.B. zeroshub-mod)">
                 </div>
-                <button type="button" class="btn-main btn-gold" id="pushGhBtn" style="width:100%;margin-top:12px;">
-                    <i class="fa-solid fa-rocket"></i> Jetzt auf GitHub pushen &amp; Build starten
-                </button>
-                <div id="ghResultLink" style="margin-top:10px;font-size:0.88rem;"></div>
+                <div class="cta-row" style="margin-top:14px;">
+                    <button type="button" class="btn-main btn-blue" id="downloadPatchedZipBtn" disabled>
+                        <i class="fa-solid fa-file-zipper"></i> Gepatchtes GitHub-Paket (.zip) laden
+                    </button>
+                    <button type="button" class="btn-main btn-gold" id="pushGhBtn" disabled>
+                        <i class="fa-solid fa-rocket"></i> Spielfertige .JAR kompilieren (1-Klick Build)
+                    </button>
+                </div>
+                <div id="ghResultLink" style="margin-top:14px;font-size:0.92rem;line-height:1.55;"></div>
             </div>
+        </div>
 
-            <!-- Progress & Result -->
-            <div class="prog-wrap" id="progWrap">
-                <div style="display:flex;justify-content:space-between;font-size:0.85rem;">
+        <!-- FORTSCHRITT & ERGEBNIS-KARTE -->
+        <div class="glass" id="outputBox" style="display:none;">
+            <div class="prog-wrap" id="progWrap" style="margin-top:0;">
+                <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
                     <span id="progText">Verarbeite...</span>
                     <span id="progPct">0%</span>
                 </div>
                 <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
             </div>
 
-            <div class="result-card" id="resultCard">
-                <div style="font-weight:700;color:var(--success);font-size:0.98rem;" id="resultTitle">Fertig!</div>
-                <div style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;" id="resultDesc"></div>
+            <div class="result-card" id="resultCard" style="margin-top:0;">
+                <div style="font-weight:700;color:var(--success);font-size:1.05rem;" id="resultTitle">Fertig!</div>
+                <div style="font-size:0.9rem;color:var(--text-muted);margin-top:6px;line-height:1.5;" id="resultDesc"></div>
                 <a id="downloadLink" class="dl-btn" download><i class="fa-solid fa-download"></i> Datei herunterladen</a>
             </div>
         </div>
 
-        <!-- Inspector -->
+        <!-- UNIVERSAL DATEI-INSPEKTOR -->
         <div class="glass" id="inspectorCard" style="display:none;">
             <div class="studio-header" style="margin-bottom:10px;">
-                <div class="studio-title" style="color:var(--primary);font-size:0.95rem;"><i class="fa-solid fa-microscope"></i> Datei- &amp; Mod-Inspektor</div>
-                <span id="shaText" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--text-muted);"></span>
+                <div class="studio-title" style="color:var(--primary);font-size:0.98rem;"><i class="fa-solid fa-microscope"></i> Universal Datei-Inspektor &amp; Magic Bytes</div>
+                <span id="shaText" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--text-muted);"></span>
             </div>
-            <div id="inspectorSummary" style="font-size:0.86rem;line-height:1.5;"></div>
+            <div id="inspectorSummary" style="font-size:0.9rem;line-height:1.5;"></div>
             <div class="hex-box" id="hexBox"></div>
         </div>
     </div>
 
     <script>
-        // --- 1. Spotlight & Design Studio ---
-        document.querySelectorAll('.glass').forEach(card => {
-            card.addEventListener('mousemove', e => {
-                const r = card.getBoundingClientRect();
+    (function() {
+        var root = document.documentElement;
+
+        /* Maus-Spotlight auf allen Karten */
+        document.querySelectorAll('.glass').forEach(function(card) {
+            card.addEventListener('mousemove', function(e) {
+                var r = card.getBoundingClientRect();
                 card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
                 card.style.setProperty('--my', (e.clientY - r.top) + 'px');
             });
         });
 
-        const root = document.documentElement;
-        document.getElementById('themeBtn').onclick = () => {
-            const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            root.setAttribute('data-theme', next);
-        };
-        document.getElementById('designToggleBtn').onclick = () => {
-            document.getElementById('designDrawer').classList.toggle('open');
-        };
-        document.querySelectorAll('.swatch').forEach(s => {
-            s.onclick = () => applyAccent(s.dataset.color, s.dataset.rgb);
+        /* Dark / Light Theme + LocalStorage Speicherung */
+        function setTheme(theme) {
+            root.setAttribute('data-theme', theme);
+            localStorage.setItem('omni_theme', theme);
+            var icon = document.getElementById('themeIcon');
+            var text = document.getElementById('themeText');
+            if (theme === 'light') {
+                icon.className = 'fa-solid fa-moon';
+                text.textContent = 'Dark Modus';
+            } else {
+                icon.className = 'fa-solid fa-sun';
+                text.textContent = 'Light Modus';
+            }
+            updateGlassAlpha(document.getElementById('alphaRange').value);
+        }
+
+        document.getElementById('themeBtn').addEventListener('click', function() {
+            var current = root.getAttribute('data-theme') || 'dark';
+            setTheme(current === 'dark' ? 'light' : 'dark');
         });
-        document.getElementById('customColorPicker').oninput = e => {
-            const hex = e.target.value;
-            const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
-            applyAccent(hex, `${r},${g},${b}`);
-        };
+
+        /* Design Studio komplett & live funktionsfähig */
+        document.getElementById('designToggleBtn').addEventListener('click', function() {
+            var drawer = document.getElementById('designDrawer');
+            drawer.classList.toggle('open');
+            this.classList.toggle('active');
+        });
+
         function applyAccent(hex, rgb) {
             root.style.setProperty('--primary', hex);
             root.style.setProperty('--primary-rgb', rgb);
+            document.getElementById('customColorPicker').value = hex;
+            localStorage.setItem('omni_accent_hex', hex);
+            localStorage.setItem('omni_accent_rgb', rgb);
         }
-        document.getElementById('blurRange').oninput = e => {
+
+        function updateGlassAlpha(pct) {
+            var a = (parseInt(pct, 10) / 100).toFixed(2);
+            document.getElementById('alphaVal').textContent = pct;
+            var isLight = root.getAttribute('data-theme') === 'light';
+            var bg = isLight ? 'rgba(255, 255, 255, ' + a + ')' : 'rgba(15, 22, 40, ' + a + ')';
+            root.style.setProperty('--glass-bg', bg);
+            localStorage.setItem('omni_alpha', pct);
+        }
+
+        document.querySelectorAll('.swatch').forEach(function(s) {
+            s.addEventListener('click', function() {
+                applyAccent(s.dataset.color, s.dataset.rgb);
+            });
+        });
+
+        document.getElementById('customColorPicker').addEventListener('input', function(e) {
+            var hex = e.target.value;
+            var r = parseInt(hex.slice(1,3),16);
+            var g = parseInt(hex.slice(3,5),16);
+            var b = parseInt(hex.slice(5,7),16);
+            applyAccent(hex, r + ',' + g + ',' + b);
+        });
+
+        document.getElementById('blurRange').addEventListener('input', function(e) {
             document.getElementById('blurVal').textContent = e.target.value;
             root.style.setProperty('--blur', e.target.value + 'px');
-        };
-        document.getElementById('radRange').oninput = e => {
+            localStorage.setItem('omni_blur', e.target.value);
+        });
+
+        document.getElementById('radRange').addEventListener('input', function(e) {
             document.getElementById('radVal').textContent = e.target.value;
             root.style.setProperty('--radius', e.target.value + 'px');
-        };
-        document.getElementById('resetDesignBtn').onclick = () => {
-            applyAccent('#5b9aff', '91,154,255');
-            root.style.setProperty('--blur', '28px');
-            root.style.setProperty('--radius', '22px');
-            document.getElementById('blurRange').value = 28;
-            document.getElementById('radRange').value = 22;
-            document.getElementById('blurVal').textContent = '28';
-            document.getElementById('radVal').textContent = '22';
-        };
+            localStorage.setItem('omni_radius', e.target.value);
+        });
 
-        // --- 2. Lightbulb Help System ---
-        document.querySelectorAll('.bulb-btn').forEach(btn => {
-            btn.onclick = () => {
-                const tip = document.getElementById(btn.dataset.tip);
+        document.getElementById('alphaRange').addEventListener('input', function(e) {
+            updateGlassAlpha(e.target.value);
+        });
+
+        document.getElementById('chkOrbs').addEventListener('change', function(e) {
+            document.body.classList.toggle('no-orbs', !e.target.checked);
+        });
+
+        document.getElementById('chkGlow').addEventListener('change', function(e) {
+            document.body.classList.toggle('no-glow', !e.target.checked);
+        });
+
+        document.getElementById('resetDesignBtn').addEventListener('click', function() {
+            applyAccent('#5b9aff', '91,154,255');
+            root.style.setProperty('--blur', '30px');
+            root.style.setProperty('--radius', '26px');
+            document.getElementById('blurRange').value = 30;
+            document.getElementById('radRange').value = 26;
+            document.getElementById('alphaRange').value = 72;
+            document.getElementById('blurVal').textContent = '30';
+            document.getElementById('radVal').textContent = '26';
+            document.getElementById('chkOrbs').checked = true;
+            document.getElementById('chkGlow').checked = true;
+            document.body.classList.remove('no-orbs', 'no-glow');
+            setTheme('dark');
+        });
+
+        /* Gespeicherte Design-Werte beim Start laden */
+        (function restoreDesign() {
+            var savedTheme = localStorage.getItem('omni_theme') || 'dark';
+            var savedHex = localStorage.getItem('omni_accent_hex');
+            var savedRgb = localStorage.getItem('omni_accent_rgb');
+            var savedBlur = localStorage.getItem('omni_blur');
+            var savedRad = localStorage.getItem('omni_radius');
+            var savedAlpha = localStorage.getItem('omni_alpha');
+            if (savedHex && savedRgb) applyAccent(savedHex, savedRgb);
+            if (savedBlur) {
+                document.getElementById('blurRange').value = savedBlur;
+                document.getElementById('blurVal').textContent = savedBlur;
+                root.style.setProperty('--blur', savedBlur + 'px');
+            }
+            if (savedRad) {
+                document.getElementById('radRange').value = savedRad;
+                document.getElementById('radVal').textContent = savedRad;
+                root.style.setProperty('--radius', savedRad + 'px');
+            }
+            if (savedAlpha) {
+                document.getElementById('alphaRange').value = savedAlpha;
+            }
+            setTheme(savedTheme);
+        })();
+
+        /* Glühbirnen-Tipps */
+        document.querySelectorAll('.bulb-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var tip = document.getElementById(btn.dataset.tip);
                 btn.classList.toggle('open');
                 tip.classList.toggle('show');
-            };
+            });
         });
-        document.getElementById('toggleAllTipsBtn').onclick = function() {
+        document.getElementById('toggleAllTipsBtn').addEventListener('click', function() {
             document.body.classList.toggle('show-all-tips');
             this.classList.toggle('active');
-        };
+        });
 
-        // --- 3. Minecraft Version Matrix ---
-        const MC_VERSIONS = {
+        /* Tab-Umschaltung */
+        function switchTab(tabName) {
+            document.querySelectorAll('.mode-tab').forEach(function(t) {
+                t.classList.toggle('active', t.dataset.tab === tabName);
+            });
+            document.getElementById('sectionFiles').style.display = (tabName === 'files') ? 'block' : 'none';
+            document.getElementById('sectionCode').style.display  = (tabName === 'code')  ? 'block' : 'none';
+            document.getElementById('sectionMod').style.display   = (tabName === 'mod')   ? 'block' : 'none';
+        }
+        document.getElementById('tabFilesBtn').addEventListener('click', function() { switchTab('files'); });
+        document.getElementById('tabCodeBtn').addEventListener('click', function() { switchTab('code'); });
+        document.getElementById('tabModBtn').addEventListener('click', function() { switchTab('mod'); });
+        document.getElementById('jumpToModBtn').addEventListener('click', function() { switchTab('mod'); });
+
+        /* Code-zu-Datei Generator */
+        document.querySelectorAll('.preset-chip').forEach(function(chip) {
+            chip.addEventListener('click', function() {
+                document.getElementById('codeFileExt').value = chip.dataset.ext;
+                document.getElementById('codeFileName').value = chip.dataset.fn;
+            });
+        });
+
+        document.getElementById('pasteClipboardBtn').addEventListener('click', async function() {
+            try {
+                var text = await navigator.clipboard.readText();
+                document.getElementById('codeInputArea').value = text;
+            } catch (e) {
+                alert('Bitte füge den Code mit Strg+V in das Textfeld ein.');
+            }
+        });
+
+        document.getElementById('saveCodeFileBtn').addEventListener('click', async function() {
+            var codeText = document.getElementById('codeInputArea').value;
+            if (!codeText.trim()) {
+                alert('Bitte füge zuerst deinen Code in das Textfeld ein.');
+                return;
+            }
+            var baseName = sanitizeFilename(document.getElementById('codeFileName').value || 'code-datei');
+            var ext = document.getElementById('codeFileExt').value;
+            var blob, outName;
+
+            if (ext === 'zip') {
+                var zip = new JSZip();
+                zip.file(baseName + '.txt', codeText);
+                blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+                outName = baseName + '.zip';
+            } else {
+                var mimeMap = {
+                    html: 'text/html;charset=utf-8',
+                    json: 'application/json;charset=utf-8',
+                    js: 'application/javascript;charset=utf-8',
+                    css: 'text/css;charset=utf-8'
+                };
+                blob = new Blob([codeText], { type: mimeMap[ext] || 'text/plain;charset=utf-8' });
+                outName = baseName + '.' + ext;
+            }
+
+            showResult(
+                'Datei „' + outName + '“ wurde aus deinem Code erstellt!',
+                'Du kannst die fertige Datei jetzt direkt herunterladen und verwenden.',
+                blob,
+                outName
+            );
+        });
+
+        document.getElementById('sendCodeToProjectBtn').addEventListener('click', async function() {
+            var codeText = document.getElementById('codeInputArea').value;
+            if (!codeText.trim()) {
+                alert('Bitte füge zuerst deinen Code in das Textfeld ein.');
+                return;
+            }
+            var baseName = sanitizeFilename(document.getElementById('codeFileName').value || 'code-datei');
+            var ext = document.getElementById('codeFileExt').value;
+            var fullName = baseName + '.' + (ext === 'zip' ? 'txt' : ext);
+
+            virtualFiles[fullName] = new TextEncoder().encode(codeText);
+            rawSingleFile = null;
+            document.getElementById('outName').value = baseName;
+            await analyzeVirtualTree(fullName);
+            switchTab('files');
+        });
+
+        /* Minecraft Versions & GLFW Keys */
+        var MC_VERSIONS = {
             "1.21.4": { yarn: "1.21.4+build.8", loader: "0.16.10", fabric: "0.115.0+1.21.4", java: "21" },
             "1.21.3": { yarn: "1.21.3+build.2", loader: "0.16.9",  fabric: "0.110.0+1.21.3", java: "21" },
             "1.21.2": { yarn: "1.21.2+build.1", loader: "0.16.7",  fabric: "0.106.1+1.21.2", java: "21" },
@@ -559,7 +860,7 @@
             "1.20.1": { yarn: "1.20.1+build.10",loader: "0.15.7",  fabric: "0.92.0+1.20.1",  java: "17" }
         };
 
-        const GLFW_KEYS = [
+        var GLFW_KEYS = [
             "A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",
             "0","1","2","3","4","5","6","7","8","9",
             "F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12",
@@ -569,10 +870,10 @@
         ];
 
         function browserCodeToGlfw(e) {
-            if (e.code.startsWith('Key')) return e.code.slice(3).toUpperCase();
-            if (e.code.startsWith('Digit')) return e.code.slice(5);
+            if (e.code.indexOf('Key') === 0) return e.code.slice(3).toUpperCase();
+            if (e.code.indexOf('Digit') === 0) return e.code.slice(5);
             if (/^F\d{1,2}$/.test(e.code)) return e.code;
-            const map = {
+            var map = {
                 Tab: 'TAB', CapsLock: 'CAPS_LOCK', ShiftLeft: 'LEFT_SHIFT', ShiftRight: 'RIGHT_SHIFT',
                 ControlLeft: 'LEFT_CONTROL', ControlRight: 'RIGHT_CONTROL', AltLeft: 'LEFT_ALT', AltRight: 'RIGHT_ALT',
                 Space: 'SPACE', Enter: 'ENTER', Backspace: 'BACKSPACE', Insert: 'INSERT', Delete: 'DELETE',
@@ -582,51 +883,49 @@
             return map[e.code] || null;
         }
 
-        // --- 4. State & File / Folder Ingestion (with Root Flattening) ---
-        let virtualFiles = {}; // relPath -> Uint8Array
-        let rawSingleFile = null;
-        let detectedType = 'generic'; // 'mod-source' | 'mod-compiled' | 'archive' | 'generic'
-        let detectedKeybinds = []; // { id, label, file, origKey, currentKey }
+        var virtualFiles = {};
+        var rawSingleFile = null;
+        var detectedType = 'generic';
+        var detectedKeybinds = [];
 
-        const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('fileInput');
-        const folderInput = document.getElementById('folderInput');
+        var dropzone = document.getElementById('dropzone');
+        var fileInput = document.getElementById('fileInput');
+        var folderInput = document.getElementById('folderInput');
+        var targetFormatEl = document.getElementById('targetFormat');
 
-        document.getElementById('pickFileBtn').onclick = e => { e.stopPropagation(); fileInput.click(); };
-        document.getElementById('pickFolderBtn').onclick = e => { e.stopPropagation(); folderInput.click(); };
-        dropzone.onclick = () => fileInput.click();
+        document.getElementById('pickFileBtn').addEventListener('click', function(e) { e.stopPropagation(); fileInput.click(); });
+        document.getElementById('pickFolderBtn').addEventListener('click', function(e) { e.stopPropagation(); folderInput.click(); });
+        dropzone.addEventListener('click', function() { fileInput.click(); });
 
-        dropzone.ondragover = e => { e.preventDefault(); dropzone.classList.add('drag'); };
-        dropzone.ondragleave = () => dropzone.classList.remove('drag');
-        dropzone.ondrop = async e => {
+        dropzone.addEventListener('dragover', function(e) { e.preventDefault(); dropzone.classList.add('drag'); });
+        dropzone.addEventListener('dragleave', function() { dropzone.classList.remove('drag'); });
+        dropzone.addEventListener('drop', async function(e) {
             e.preventDefault();
             dropzone.classList.remove('drag');
             if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                if (e.dataTransfer.files.length > 1) {
-                    await ingestFileList(Array.from(e.dataTransfer.files));
-                } else {
-                    await ingestSingleFile(e.dataTransfer.files[0]);
-                }
+                if (e.dataTransfer.files.length > 1) await ingestFileList(Array.from(e.dataTransfer.files));
+                else await ingestSingleFile(e.dataTransfer.files[0]);
             }
-        };
-        fileInput.onchange = async e => {
-            if (e.target.files[0]) await ingestSingleFile(e.target.files[0]);
-        };
-        folderInput.onchange = async e => {
-            if (e.target.files.length > 0) await ingestFileList(Array.from(e.target.files));
-        };
+        });
+        fileInput.addEventListener('change', async function(e) { if (e.target.files[0]) await ingestSingleFile(e.target.files[0]); });
+        folderInput.addEventListener('change', async function(e) { if (e.target.files.length > 0) await ingestFileList(Array.from(e.target.files)); });
+
+        function normalizeSlash(str) { return str.split('\\').join('/'); }
 
         function flattenPaths(fileMap) {
-            const keys = Object.keys(fileMap).filter(k => !k.endsWith('/'));
+            var keys = Object.keys(fileMap).filter(function(k) { return k.slice(-1) !== '/'; });
             if (keys.length === 0) return fileMap;
-            const firstSegments = new Set(keys.map(k => k.includes('/') ? k.split('/')[0] : ''));
-            if (firstSegments.size === 1) {
-                const top = [...firstSegments][0];
+            var firstSegments = {};
+            keys.forEach(function(k) {
+                var seg = k.indexOf('/') !== -1 ? k.split('/')[0] : '';
+                firstSegments[seg] = true;
+            });
+            var uniqueTop = Object.keys(firstSegments);
+            if (uniqueTop.length === 1) {
+                var top = uniqueTop[0];
                 if (top && top !== 'src' && top !== '.github' && top !== 'META-INF' && top !== 'assets' && top !== 'data') {
-                    const out = {};
-                    for (const k of keys) {
-                        out[k.slice(top.length + 1)] = fileMap[k];
-                    }
+                    var out = {};
+                    keys.forEach(function(k) { out[k.slice(top.length + 1)] = fileMap[k]; });
                     return out;
                 }
             }
@@ -636,12 +935,12 @@
         async function ingestFileList(files) {
             virtualFiles = {};
             rawSingleFile = null;
-            for (const f of files) {
-                const rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/');
-                virtualFiles[rel] = new Uint8Array(await f.arrayBuffer());
+            for (var i = 0; i < files.length; i++) {
+                var f = files[i];
+                virtualFiles[normalizeSlash(f.webkitRelativePath || f.name)] = new Uint8Array(await f.arrayBuffer());
             }
             virtualFiles = flattenPaths(virtualFiles);
-            const folderName = (files[0].webkitRelativePath || 'mod-project').split('/')[0];
+            var folderName = (files[0].webkitRelativePath || 'projekt').split('/')[0];
             document.getElementById('outName').value = sanitizeFilename(folderName);
             await analyzeVirtualTree(folderName);
         }
@@ -649,139 +948,166 @@
         async function ingestSingleFile(file) {
             rawSingleFile = file;
             virtualFiles = {};
-            const base = file.name.replace(/\.[^/.]+$/, '');
+            var base = file.name.replace(/\.[^/.]+$/, '');
             document.getElementById('outName').value = sanitizeFilename(base);
 
-            const ext = file.name.split('.').pop().toLowerCase();
-            if (['zip', 'jar', 'mcpack', 'war', 'apk'].includes(ext)) {
-                const zip = await JSZip.loadAsync(await file.arrayBuffer());
-                const temp = {};
-                for (const [path, entry] of Object.entries(zip.files)) {
-                    if (!entry.dir) {
-                        temp[path.replace(/\\/g, '/')] = new Uint8Array(await entry.async('uint8array'));
-                    }
+            var ext = file.name.split('.').pop().toLowerCase();
+            if (['zip', 'jar', 'mcpack', 'war', 'apk'].indexOf(ext) !== -1) {
+                var zip = await JSZip.loadAsync(await file.arrayBuffer());
+                var temp = {};
+                var entries = Object.entries(zip.files);
+                for (var i = 0; i < entries.length; i++) {
+                    if (!entries[i][1].dir) temp[normalizeSlash(entries[i][0])] = new Uint8Array(await entries[i][1].async('uint8array'));
                 }
                 virtualFiles = flattenPaths(temp);
                 await analyzeVirtualTree(file.name);
             } else {
                 detectedType = 'generic';
-                updateBadge(`Datei geladen: ${file.name} (${(file.size/1024).toFixed(1)} KB)`, '');
-                if (file.type.startsWith('image/')) document.getElementById('targetFormat').value = 'png';
-                else if (file.type.startsWith('audio/')) document.getElementById('targetFormat').value = 'wav';
-                else document.getElementById('targetFormat').value = 'zip';
+                updateBadge('Datei geladen: ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)', '');
+                if (file.type.indexOf('image/') === 0) targetFormatEl.value = 'png';
+                else if (file.type.indexOf('audio/') === 0) targetFormatEl.value = 'wav';
+                else if (file.type.indexOf('text/') === 0 || ['txt','md','json','js','py','java','html','css'].indexOf(ext) !== -1) targetFormatEl.value = 'pdf';
+                else targetFormatEl.value = 'zip';
                 document.getElementById('convertBtn').disabled = false;
-                document.getElementById('toggleGhDirectBtn').disabled = true;
+                document.getElementById('jumpToModBtn').style.display = 'none';
             }
             await runInspector(file);
         }
 
+        /* Erweiterte Keybind-Erkennung für ALLE Minecraft Fabric / GLFW Schreibweisen */
+        function extractKeybindsFromTree(paths, langMap) {
+            var found = [];
+            var dec = new TextDecoder();
+
+            paths.forEach(function(p) {
+                if (!p.endsWith('.java')) return;
+                var src = dec.decode(virtualFiles[p]);
+
+                /* Muster 1: new KeyBinding("key.xxx", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "cat") */
+                var rx1 = /new\s+KeyBinding\s*\(\s*"([^"]+)"\s*,\s*[^,]+,\s*GLFW\.GLFW_KEY_([A-Z0-9_]+)/g;
+                var m;
+                while ((m = rx1.exec(src)) !== null) {
+                    found.push({
+                        id: m[1],
+                        label: langMap[m[1]] || m[1],
+                        file: p,
+                        origKey: m[2],
+                        currentKey: m[2],
+                        mode: 'keybinding'
+                    });
+                }
+
+                /* Muster 2: Jede direkte GLFW.GLFW_KEY_XXX Konstante im Code (falls kein KeyBinding-Wrapper genutzt wurde) */
+                if (found.filter(function(x) { return x.file === p; }).length === 0) {
+                    var rx2 = /GLFW\.GLFW_KEY_([A-Z0-9_]+)/g;
+                    var seenInFile = {};
+                    while ((m = rx2.exec(src)) !== null) {
+                        var keyName = m[1];
+                        if (!seenInFile[keyName]) {
+                            seenInFile[keyName] = true;
+                            var shortFile = p.split('/').pop();
+                            found.push({
+                                id: 'GLFW.GLFW_KEY_' + keyName + ' (' + shortFile + ')',
+                                label: 'Taste in ' + shortFile,
+                                file: p,
+                                origKey: keyName,
+                                currentKey: keyName,
+                                mode: 'direct-glfw'
+                            });
+                        }
+                    }
+                }
+            });
+            return found;
+        }
+
         async function analyzeVirtualTree(displayName) {
-            const paths = Object.keys(virtualFiles);
-            const hasJava = paths.some(p => p.endsWith('.java'));
-            const hasClass = paths.some(p => p.endsWith('.class'));
-            const hasGradle = paths.some(p => p.endsWith('build.gradle') || p.endsWith('build.gradle.kts'));
-            const fabricModPath = paths.find(p => p.endsWith('fabric.mod.json'));
+            var paths = Object.keys(virtualFiles);
+            var hasJava = paths.some(function(p) { return p.endsWith('.java'); });
+            var hasClass = paths.some(function(p) { return p.endsWith('.class'); });
+            var hasGradle = paths.some(function(p) { return p.endsWith('build.gradle') || p.endsWith('build.gradle.kts'); });
+            var fabricModPath = paths.find(function(p) { return p.endsWith('fabric.mod.json'); });
 
             if (hasJava || hasGradle) {
                 detectedType = 'mod-source';
-                updateBadge(`Fabric Mod-Quellcode erkannt (${paths.length} Dateien, Root-Flattened)`, 'mod-src');
-                document.getElementById('targetFormat').value = 'github-mod';
+                updateBadge('Minecraft Mod-ZIP erkannt (' + paths.length + ' Dateien) – Tastenbelegung & .JAR Build bereit!', 'mod-src');
+                targetFormatEl.value = 'github-mod';
+                document.getElementById('jumpToModBtn').style.display = 'flex';
+                document.getElementById('downloadPatchedZipBtn').disabled = false;
+                document.getElementById('pushGhBtn').disabled = false;
+                document.getElementById('modStatusLabel').textContent = 'Mod geladen: ' + displayName + ' (' + paths.length + ' Dateien)';
             } else if (hasClass && fabricModPath) {
                 detectedType = 'mod-compiled';
-                updateBadge(`Bereits kompilierte Minecraft-Mod erkannt (.class + fabric.mod.json)`, 'mod-jar');
-                document.getElementById('targetFormat').value = 'jar';
+                updateBadge('Spielfertige Minecraft-Mod erkannt (.class + fabric.mod.json)', 'mod-jar');
+                targetFormatEl.value = 'jar';
+                document.getElementById('jumpToModBtn').style.display = 'none';
             } else {
                 detectedType = 'archive';
-                updateBadge(`Archiv / Ordner bereit (${paths.length} Dateien, Root-Flattened)`, '');
-                document.getElementById('targetFormat').value = 'zip';
+                updateBadge('Ordner / ZIP bereit (' + paths.length + ' Dateien, Root-Flattened)', '');
+                targetFormatEl.value = 'zip';
+                document.getElementById('jumpToModBtn').style.display = 'none';
             }
 
             if (fabricModPath) {
                 try {
-                    const fm = JSON.parse(new TextDecoder().decode(virtualFiles[fabricModPath]));
+                    var fm = JSON.parse(new TextDecoder().decode(virtualFiles[fabricModPath]));
                     if (fm.name) document.getElementById('modName').value = fm.name;
                     if (fm.version) document.getElementById('modVersion').value = fm.version;
                     if (fm.depends && fm.depends.minecraft) {
-                        const mc = String(fm.depends.minecraft).replace(/[^0-9.]/g, '');
+                        var mc = String(fm.depends.minecraft).replace(/[^0-9.]/g, '');
                         if (MC_VERSIONS[mc]) document.getElementById('mcVersion').value = mc;
                     }
-                } catch (_) {}
+                } catch (e) {}
             }
 
-            const langMap = {};
-            for (const p of paths) {
+            var langMap = {};
+            paths.forEach(function(p) {
                 if (p.endsWith('de_de.json') || p.endsWith('en_us.json')) {
-                    try {
-                        Object.assign(langMap, JSON.parse(new TextDecoder().decode(virtualFiles[p])));
-                    } catch (_) {}
+                    try { Object.assign(langMap, JSON.parse(new TextDecoder().decode(virtualFiles[p]))); } catch (e) {}
                 }
-            }
+            });
 
-            detectedKeybinds = [];
-            for (const p of paths) {
-                if (!p.endsWith('.java')) continue;
-                const src = new TextDecoder().decode(virtualFiles[p]);
-                const rx = /new\s+KeyBinding\s*\(\s*"([^"]+)"\s*,\s*[^,]+,\s*GLFW\.GLFW_KEY_([A-Z0-9_]+)/g;
-                let m;
-                while ((m = rx.exec(src)) !== null) {
-                    const keyId = m[1];
-                    const glfwKey = m[2];
-                    detectedKeybinds.push({
-                        id: keyId,
-                        label: langMap[keyId] || keyId,
-                        file: p,
-                        origKey: glfwKey,
-                        currentKey: glfwKey
-                    });
-                }
-            }
+            detectedKeybinds = extractKeybindsFromTree(paths, langMap);
             renderKeybinds();
-
             document.getElementById('convertBtn').disabled = false;
-            document.getElementById('toggleGhDirectBtn').disabled = (detectedType !== 'mod-source');
         }
 
         function renderKeybinds() {
-            const box = document.getElementById('keybindContainer');
+            var box = document.getElementById('keybindContainer');
             if (detectedKeybinds.length === 0) {
-                box.innerHTML = `<div style="font-size:0.85rem;color:var(--text-muted);padding:10px;border:1px dashed var(--glass-border);border-radius:12px;">
-                    Keine direkten <code>GLFW.GLFW_KEY_*</code>-Definitionen gefunden (oder Archiv enthält bereits kompilierte <code>.class</code>-Dateien).
-                </div>`;
+                box.innerHTML = '<div style="font-size:0.86rem;color:var(--text-muted);padding:14px;border:1px dashed var(--glass-border);border-radius:14px;">Keine GLFW-Tastenbelegungen gefunden (oder noch keine Mod-ZIP geladen). Du kannst oben auf <b>„+ Eigene Taste hinzufügen“</b> klicken.</div>';
                 return;
             }
             box.innerHTML = '';
-            detectedKeybinds.forEach((kb, idx) => {
-                const row = document.createElement('div');
+            detectedKeybinds.forEach(function(kb, idx) {
+                var row = document.createElement('div');
                 row.className = 'keybind-item';
-                const opts = GLFW_KEYS.map(k => `<option value="${k}" ${k === kb.currentKey ? 'selected' : ''}>${k}</option>`).join('');
-                row.innerHTML = `
-                    <div>
-                        <div style="font-weight:700;font-size:0.92rem;">${kb.label}</div>
-                        <div style="font-size:0.76rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">${kb.id} (${kb.file.split('/').pop()})</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <span class="key-cap" id="cap-${idx}">${kb.currentKey}</span>
-                        <button type="button" class="key-rec-btn" id="rec-${idx}"><i class="fa-solid fa-keyboard"></i> Taste drücken</button>
-                        <select style="width:auto;padding:7px 10px;font-size:0.84rem;" id="sel-${idx}">${opts}</select>
-                    </div>
-                `;
+                var opts = GLFW_KEYS.map(function(k) {
+                    return '<option value="' + k + '"' + (k === kb.currentKey ? ' selected' : '') + '>' + k + '</option>';
+                }).join('');
+                row.innerHTML =
+                    '<div><div style="font-weight:700;font-size:0.95rem;">' + kb.label + '</div><div style="font-size:0.78rem;color:var(--text-muted);font-family:\'JetBrains Mono\',monospace;">' + kb.id + '</div></div>' +
+                    '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+                        '<span class="key-cap" id="cap-' + idx + '">' + kb.currentKey + '</span>' +
+                        '<button type="button" class="key-rec-btn" id="rec-' + idx + '"><i class="fa-solid fa-keyboard"></i> Taste drücken</button>' +
+                        '<select style="width:auto;padding:8px 12px;font-size:0.86rem;" id="sel-' + idx + '">' + opts + '</select>' +
+                    '</div>';
                 box.appendChild(row);
+                var sel = document.getElementById('sel-' + idx);
+                var cap = document.getElementById('cap-' + idx);
+                var rec = document.getElementById('rec-' + idx);
 
-                const sel = document.getElementById(`sel-${idx}`);
-                const cap = document.getElementById(`cap-${idx}`);
-                const rec = document.getElementById(`rec-${idx}`);
-
-                sel.onchange = () => {
+                sel.addEventListener('change', function() {
                     kb.currentKey = sel.value;
                     cap.textContent = kb.currentKey;
-                };
+                });
 
-                rec.onclick = () => {
+                rec.addEventListener('click', function() {
                     rec.classList.add('listening');
-                    rec.textContent = 'Drücke eine Taste...';
-                    const handler = ev => {
+                    rec.textContent = 'Drücke Taste...';
+                    var handler = function(ev) {
                         ev.preventDefault();
-                        const mapped = browserCodeToGlfw(ev);
+                        var mapped = browserCodeToGlfw(ev);
                         if (mapped) {
                             kb.currentKey = mapped;
                             cap.textContent = mapped;
@@ -792,298 +1118,290 @@
                         window.removeEventListener('keydown', handler, true);
                     };
                     window.addEventListener('keydown', handler, true);
-                };
+                });
             });
         }
 
+        document.getElementById('addManualKeyBtn').addEventListener('click', function() {
+            var javaPaths = Object.keys(virtualFiles).filter(function(p) { return p.endsWith('.java'); });
+            if (javaPaths.length === 0) {
+                alert('Bitte lade zuerst eine Mod-ZIP im Tab „1. Datei / ZIP Upload“ hoch.');
+                return;
+            }
+            var oldKey = prompt('Welche alte GLFW-Taste im Code soll ersetzt werden? (z. B. R oder RIGHT_SHIFT)', 'RIGHT_SHIFT');
+            if (!oldKey) return;
+            oldKey = oldKey.trim().toUpperCase();
+            detectedKeybinds.push({
+                id: 'Manueller Keybind (' + oldKey + ')',
+                label: 'Eigene Taste (' + oldKey + ')',
+                file: javaPaths[0],
+                origKey: oldKey,
+                currentKey: oldKey,
+                mode: 'global-glfw'
+            });
+            renderKeybinds();
+        });
+
         function updateBadge(text, cls) {
-            const b = document.getElementById('statusBadge');
+            var b = document.getElementById('statusBadge');
             b.style.display = 'inline-flex';
             b.className = 'badge-status ' + cls;
-            b.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${text}`;
+            b.innerHTML = '<i class="fa-solid fa-circle-check"></i> ' + text;
         }
 
         function sanitizeFilename(name) {
-            return (name || 'zeroshub-output').replace(/[\/\\:*?"<>|]/g, '-').replace(/^\.+/, '') || 'zeroshub-output';
+            return (name || 'output').replace(/[\/\\:*?"<>|]/g, '-').replace(/^\.+/, '') || 'output';
         }
 
-        // --- 5. Build Patched Virtual File Tree (Java Keybinds, MC Version, Hidden GitHub Files) ---
+        function escapeRegex(str) {
+            return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
         function buildPatchedTree() {
-            const out = {};
-            const enc = new TextEncoder();
-            const dec = new TextDecoder();
+            var out = {};
+            var enc = new TextEncoder(), dec = new TextDecoder();
+            Object.entries(virtualFiles).forEach(function(pair) { out[pair[0]] = pair[1]; });
 
-            for (const [p, bytes] of Object.entries(virtualFiles)) {
-                out[p] = bytes;
-            }
+            var mcVer = document.getElementById('mcVersion').value;
+            var mcSpec = MC_VERSIONS[mcVer] || MC_VERSIONS["1.21.2"];
+            var modVer = document.getElementById('modVersion').value.trim() || "1.0.0";
+            var modName = document.getElementById('modName').value.trim() || "Zeros Hub";
 
-            const mcVer = document.getElementById('mcVersion').value;
-            const mcSpec = MC_VERSIONS[mcVer] || MC_VERSIONS["1.21.2"];
-            const modVer = document.getElementById('modVersion').value.trim() || "1.0.0";
-            const modName = document.getElementById('modName').value.trim() || "Zeros Hub";
-
-            for (const kb of detectedKeybinds) {
-                if (kb.currentKey !== kb.origKey && out[kb.file]) {
-                    let javaSrc = dec.decode(out[kb.file]);
-                    const escapedId = kb.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                    const patchRx = new RegExp(`(new\\s+KeyBinding\\s*\\(\\s*"${escapedId}"\\s*,\\s*[^,]+,\\s*GLFW\\.GLFW_KEY_)${kb.origKey}`, 'g');
-                    javaSrc = javaSrc.replace(patchRx, `$1${kb.currentKey}`);
-                    out[kb.file] = enc.encode(javaSrc);
+            /* Alle geänderten Tastenbelegungen in den Java-Dateien patchen */
+            detectedKeybinds.forEach(function(kb) {
+                if (kb.currentKey !== kb.origKey) {
+                    if (kb.mode === 'global-glfw') {
+                        Object.keys(out).forEach(function(fp) {
+                            if (fp.endsWith('.java')) {
+                                var s = dec.decode(out[fp]);
+                                var rxG = new RegExp('GLFW\\.GLFW_KEY_' + escapeRegex(kb.origKey) + '\\b', 'g');
+                                out[fp] = enc.encode(s.replace(rxG, 'GLFW.GLFW_KEY_' + kb.currentKey));
+                            }
+                        });
+                    } else if (out[kb.file]) {
+                        var javaSrc = dec.decode(out[kb.file]);
+                        if (kb.mode === 'keybinding') {
+                            var patchRx = new RegExp('(new\\s+KeyBinding\\s*\\(\\s*"' + escapeRegex(kb.id) + '"\\s*,\\s*[^,]+,\\s*GLFW\\.GLFW_KEY_)' + escapeRegex(kb.origKey) + '\\b', 'g');
+                            out[kb.file] = enc.encode(javaSrc.replace(patchRx, '$1' + kb.currentKey));
+                        } else {
+                            var directRx = new RegExp('GLFW\\.GLFW_KEY_' + escapeRegex(kb.origKey) + '\\b', 'g');
+                            out[kb.file] = enc.encode(javaSrc.replace(directRx, 'GLFW.GLFW_KEY_' + kb.currentKey));
+                        }
+                    }
                 }
-            }
+            });
 
             if (out['gradle.properties']) {
-                let gp = dec.decode(out['gradle.properties']);
-                gp = gp.replace(/minecraft_version\s*=.*/g, `minecraft_version=${mcVer}`)
-                       .replace(/yarn_mappings\s*=.*/g, `yarn_mappings=${mcSpec.yarn}`)
-                       .replace(/loader_version\s*=.*/g, `loader_version=${mcSpec.loader}`)
-                       .replace(/fabric_version\s*=.*/g, `fabric_version=${mcSpec.fabric}`)
-                       .replace(/mod_version\s*=.*/g, `mod_version=${modVer}`);
+                var gp = dec.decode(out['gradle.properties']);
+                gp = gp.replace(/minecraft_version\s*=.*/g, 'minecraft_version=' + mcVer)
+                       .replace(/yarn_mappings\s*=.*/g, 'yarn_mappings=' + mcSpec.yarn)
+                       .replace(/loader_version\s*=.*/g, 'loader_version=' + mcSpec.loader)
+                       .replace(/fabric_version\s*=.*/g, 'fabric_version=' + mcSpec.fabric)
+                       .replace(/mod_version\s*=.*/g, 'mod_version=' + modVer);
                 out['gradle.properties'] = enc.encode(gp);
             }
 
-            const fmKey = Object.keys(out).find(k => k.endsWith('fabric.mod.json'));
+            var fmKey = Object.keys(out).find(function(k) { return k.endsWith('fabric.mod.json'); });
             if (fmKey) {
                 try {
-                    const fm = JSON.parse(dec.decode(out[fmKey]));
+                    var fm = JSON.parse(dec.decode(out[fmKey]));
                     fm.name = modName;
                     fm.version = modVer;
                     if (!fm.depends) fm.depends = {};
-                    fm.depends.minecraft = `~${mcVer}`;
-                    fm.depends.java = `>=${mcSpec.java}`;
+                    fm.depends.minecraft = '~' + mcVer;
+                    fm.depends.java = '>=' + mcSpec.java;
                     out[fmKey] = enc.encode(JSON.stringify(fm, null, 2));
-                } catch (_) {}
+                } catch (e) {}
             }
 
-            out['.gitignore'] = enc.encode(`.gradle/\nbuild/\n.idea/\n*.iml\n.vscode/\nrun/\nlogs/\n.fabric/\n.DS_Store\n`);
-            out['.gitattributes'] = enc.encode(`* text=auto\n*.sh text eol=lf\ngradlew text eol=lf\n*.bat text eol=crlf\n`);
-            out['.github/workflows/build.yml'] = enc.encode(`name: Build ${modName} (${mcVer})
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          java-version: '${mcSpec.java}'
-          distribution: 'temurin'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.10.2'
-      - name: Kompilieren
-        run: gradle build --no-daemon
-      - name: Fertige Mod-JAR hochladen
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${sanitizeFilename(modName.toLowerCase())}-${mcVer}-mod
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
-          if-no-files-found: error
-`);
+            out['.gitignore'] = enc.encode('.gradle/\nbuild/\n.idea/\n*.iml\n.vscode/\nrun/\nlogs/\n.fabric/\n.DS_Store\n');
+            out['.gitattributes'] = enc.encode('* text=auto\n*.sh text eol=lf\ngradlew text eol=lf\n*.bat text eol=crlf\n');
+            out['.github/workflows/build.yml'] = enc.encode(
+                'name: Build ' + modName + ' (' + mcVer + ')\n\non:\n  push:\n    branches: [ main, master ]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with:\n          java-version: \'' + mcSpec.java + '\'\n          distribution: \'temurin\'\n      - uses: gradle/actions/setup-gradle@v4\n        with:\n          gradle-version: \'8.10.2\'\n      - name: Kompilieren\n        run: gradle build --no-daemon\n      - name: Fertige Mod-JAR hochladen\n        uses: actions/upload-artifact@v4\n        with:\n          name: ' + sanitizeFilename(modName.toLowerCase()) + '-' + mcVer + '-mod\n          path: |\n            build/libs/*.jar\n            !build/libs/*-sources.jar\n          if-no-files-found: error\n'
+            );
             return out;
         }
 
-        // --- 6. Convert & Download Execution ---
-        document.getElementById('convertBtn').onclick = async () => {
-            const fmt = document.getElementById('targetFormat').value;
-            const baseName = sanitizeFilename(document.getElementById('outName').value);
-            const progWrap = document.getElementById('progWrap');
-            const resultCard = document.getElementById('resultCard');
-
-            progWrap.style.display = 'block';
-            resultCard.style.display = 'none';
-            setProgress(25, 'Lese komplette Daten ein...');
-
-            try {
-                let blob, outFilename, title, desc;
-
-                if (fmt === 'github-mod' || fmt === 'jar' || fmt === 'zip') {
-                    const zip = new JSZip();
-                    if (Object.keys(virtualFiles).length > 0) {
-                        const tree = (fmt === 'github-mod') ? buildPatchedTree() : virtualFiles;
-                        if (fmt === 'jar' && !tree['META-INF/MANIFEST.MF']) {
-                            zip.file('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\nCreated-By: OmniConvert Liquid\n');
-                        }
-                        for (const [p, bytes] of Object.entries(tree)) {
-                            zip.file(p, bytes);
-                        }
-                    } else if (rawSingleFile) {
-                        zip.file(rawSingleFile.name, await rawSingleFile.arrayBuffer());
-                    }
-                    setProgress(75, 'Erstelle flaches Archiv ohne Extra-Ordner...');
-                    blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-                    const ext = (fmt === 'github-mod') ? 'zip' : fmt;
-                    outFilename = `${baseName}.${ext}`;
-                    title = (fmt === 'github-mod')
-                        ? 'GitHub Auto-Build Paket bereit!'
-                        : `${ext.toUpperCase()}-Archiv ohne Extra-Ordner erstellt!`;
-                    desc = (fmt === 'github-mod')
-                        ? 'Enthält alle gepatchten Tastenbelegungen, deine Minecraft-Version sowie den versteckten Ordner .github/workflows/build.yml. Lade den Inhalt auf GitHub hoch und lade unter Actions → Artifacts die spielfertige .jar herunter.'
-                        : 'Alle Dateien liegen direkt auf der obersten Ebene (Root-Flattened).';
-                } else if (['png', 'webp', 'ico'].includes(fmt) && rawSingleFile) {
-                    setProgress(65, 'Rendere Bild...');
-                    blob = await convertImage(rawSingleFile, fmt);
-                    outFilename = `${baseName}.${fmt}`;
-                    title = `Bild als .${fmt.toUpperCase()} konvertiert!`;
-                    desc = 'Verlustfrei im Browser verarbeitet.';
-                } else if (fmt === 'wav' && rawSingleFile) {
-                    setProgress(65, 'Dekodiere Audio zu PCM WAV...');
-                    blob = await convertAudioToWav(rawSingleFile);
-                    outFilename = `${baseName}.wav`;
-                    title = 'Audio als .WAV konvertiert!';
-                    desc = '16-Bit Stereo PCM WAV erstellt.';
-                } else if (fmt === 'pdf' && rawSingleFile) {
-                    setProgress(65, 'Erzeuge PDF...');
-                    const txt = await rawSingleFile.text();
-                    blob = createSimplePdf(txt);
-                    outFilename = `${baseName}.pdf`;
-                    title = 'PDF-Dokument erstellt!';
-                    desc = 'Direkt im Browser generiert.';
-                } else if (fmt === 'base64' && rawSingleFile) {
-                    const bytes = new Uint8Array(await rawSingleFile.arrayBuffer());
-                    let bin = '';
-                    for (let i = 0; i < bytes.length; i += 32768) {
-                        bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
-                    }
-                    blob = new Blob([btoa(bin)], { type: 'text/plain' });
-                    outFilename = `${baseName}-base64.txt`;
-                    title = 'Base64-Kodierung abgeschlossen!';
-                    desc = 'Komplette Datei in Base64 umgewandelt.';
-                } else {
-                    const text = rawSingleFile ? await rawSingleFile.text() : JSON.stringify(Object.keys(virtualFiles));
-                    blob = new Blob([JSON.stringify({ name: baseName, content: text }, null, 2)], { type: 'application/json' });
-                    outFilename = `${baseName}.json`;
-                    title = 'JSON-Datei erstellt!';
-                    desc = 'Vollständiger Inhalt exportiert.';
-                }
-
-                setProgress(100, 'Abgeschlossen!');
-                const dl = document.getElementById('downloadLink');
-                dl.href = URL.createObjectURL(blob);
-                dl.download = outFilename;
-                dl.innerHTML = `<i class="fa-solid fa-download"></i> ${outFilename} herunterladen`;
-                document.getElementById('resultTitle').textContent = title;
-                document.getElementById('resultDesc').textContent = desc;
-                resultCard.style.display = 'block';
-            } catch (err) {
-                setProgress(0, 'Fehler: ' + err.message);
-            }
-        };
+        function showResult(title, desc, blob, filename) {
+            var outBox = document.getElementById('outputBox');
+            var progWrap = document.getElementById('progWrap');
+            var resultCard = document.getElementById('resultCard');
+            outBox.style.display = 'block';
+            progWrap.style.display = 'none';
+            resultCard.style.display = 'block';
+            var dl = document.getElementById('downloadLink');
+            dl.href = URL.createObjectURL(blob);
+            dl.download = filename;
+            dl.innerHTML = '<i class="fa-solid fa-download"></i> ' + filename + ' herunterladen';
+            document.getElementById('resultTitle').textContent = title;
+            document.getElementById('resultDesc').textContent = desc;
+            outBox.scrollIntoView({ behavior: 'smooth' });
+        }
 
         function setProgress(pct, txt) {
+            document.getElementById('outputBox').style.display = 'block';
+            document.getElementById('progWrap').style.display = 'block';
+            document.getElementById('resultCard').style.display = 'none';
             document.getElementById('progFill').style.width = pct + '%';
             document.getElementById('progPct').textContent = pct + '%';
             document.getElementById('progText').textContent = txt;
         }
 
-        // --- 7. Direct GitHub REST API Push ---
-        document.getElementById('toggleGhDirectBtn').onclick = () => {
-            const p = document.getElementById('ghDirectPanel');
-            p.style.display = p.style.display === 'none' ? 'block' : 'none';
-        };
+        document.getElementById('downloadPatchedZipBtn').addEventListener('click', async function() {
+            var baseName = sanitizeFilename(document.getElementById('outName').value || 'zeroshub-mod');
+            setProgress(40, 'Erstelle gepatchtes Mod-Paket...');
+            var zip = new JSZip();
+            var tree = buildPatchedTree();
+            Object.entries(tree).forEach(function(pair) { zip.file(pair[0], pair[1]); });
+            var blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+            showResult(
+                'Gepatchtes GitHub-Mod-Paket (.zip) bereit!',
+                'Alle Einstellungen, Tastenbelegungen und die GitHub-Build-Action wurden in den Quellcode geschrieben.',
+                blob,
+                baseName + '-github-ready.zip'
+            );
+        });
 
-        document.getElementById('pushGhBtn').onclick = async () => {
-            const token = document.getElementById('ghToken').value.trim();
-            const repo = sanitizeFilename(document.getElementById('ghRepo').value.trim() || 'zeroshub-mod');
-            const outEl = document.getElementById('ghResultLink');
-            if (!token) { outEl.innerHTML = '<span style="color:var(--danger)">Bitte gib deinen GitHub Token ein.</span>'; return; }
-
-            document.getElementById('progWrap').style.display = 'block';
-            setProgress(15, 'Authentifiziere bei GitHub...');
-            const headers = {
-                'Authorization': `Bearer ${token}`,
-                'Accept': 'application/vnd.github+json',
-                'Content-Type': 'application/json'
-            };
+        document.getElementById('convertBtn').addEventListener('click', async function() {
+            var fmt = targetFormatEl.value;
+            if (fmt === 'github-mod' && detectedType === 'mod-source') {
+                switchTab('mod');
+                return;
+            }
+            var baseName = sanitizeFilename(document.getElementById('outName').value);
+            setProgress(25, 'Verarbeite komplette Datei...');
 
             try {
-                const userRes = await fetch('https://api.github.com/user', { headers });
-                if (!userRes.ok) throw new Error('GitHub Token ungültig.');
-                const user = await userRes.json();
-                const owner = user.login;
+                var blob, outFilename, title, desc;
 
-                setProgress(30, `Prüfe/Erstelle Repository ${owner}/${repo}...`);
-                const repoCheck = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers });
+                if (fmt === 'github-mod' || fmt === 'jar' || fmt === 'zip') {
+                    var zip = new JSZip();
+                    if (Object.keys(virtualFiles).length > 0) {
+                        var tree = (fmt === 'github-mod') ? buildPatchedTree() : virtualFiles;
+                        if (fmt === 'jar' && !tree['META-INF/MANIFEST.MF']) {
+                            zip.file('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\nCreated-By: OmniConvert Liquid\n');
+                        }
+                        Object.entries(tree).forEach(function(pair) { zip.file(pair[0], pair[1]); });
+                    } else if (rawSingleFile) {
+                        zip.file(rawSingleFile.name, await rawSingleFile.arrayBuffer());
+                    }
+                    setProgress(75, 'Erstelle flaches Archiv ohne Extra-Ordner...');
+                    blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+                    var ext = (fmt === 'github-mod') ? 'zip' : fmt;
+                    outFilename = baseName + '.' + ext;
+                    title = ext.toUpperCase() + '-Archiv erstellt!';
+                    desc = 'Alle Dateien wurden ohne doppelte Unterordner gepackt (Root-Flattened).';
+                } else if ((fmt === 'png' || fmt === 'webp' || fmt === 'ico') && rawSingleFile) {
+                    blob = await convertImage(rawSingleFile, fmt);
+                    outFilename = baseName + '.' + fmt;
+                    title = 'Bild als .' + fmt.toUpperCase() + ' konvertiert!';
+                    desc = 'Verlustfrei im Browser verarbeitet.';
+                } else if (fmt === 'wav' && rawSingleFile) {
+                    blob = await convertAudioToWav(rawSingleFile);
+                    outFilename = baseName + '.wav';
+                    title = 'Audio als .WAV konvertiert!';
+                    desc = '16-Bit Stereo PCM WAV erstellt.';
+                } else if (fmt === 'pdf' && rawSingleFile) {
+                    blob = createSimplePdf(await rawSingleFile.text());
+                    outFilename = baseName + '.pdf';
+                    title = 'PDF-Dokument erstellt!';
+                    desc = 'Direkt im Browser generiert.';
+                } else if (fmt === 'base64' && rawSingleFile) {
+                    var bytes = new Uint8Array(await rawSingleFile.arrayBuffer()), bin = '';
+                    for (var i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+                    blob = new Blob([btoa(bin)], { type: 'text/plain' });
+                    outFilename = baseName + '-base64.txt';
+                    title = 'Base64-Text erstellt!';
+                    desc = 'Vollständige Datei kodiert.';
+                } else {
+                    var text = rawSingleFile ? await rawSingleFile.text() : JSON.stringify(Object.keys(virtualFiles));
+                    blob = new Blob([JSON.stringify({ name: baseName, content: text }, null, 2)], { type: 'application/json' });
+                    outFilename = baseName + '.json';
+                    title = 'JSON-Datei erstellt!';
+                    desc = 'Vollständiger Inhalt exportiert.';
+                }
+
+                showResult(title, desc, blob, outFilename);
+            } catch (err) {
+                setProgress(0, 'Fehler: ' + err.message);
+            }
+        });
+
+        document.getElementById('pushGhBtn').addEventListener('click', async function() {
+            var token = document.getElementById('ghToken').value.trim();
+            var repo = sanitizeFilename(document.getElementById('ghRepo').value.trim() || 'zeroshub-mod');
+            var outEl = document.getElementById('ghResultLink');
+            if (!token) { outEl.innerHTML = '<span style="color:var(--danger)">Bitte gib deinen GitHub Token ein.</span>'; return; }
+
+            setProgress(15, 'Verbinde mit GitHub...');
+            var headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+
+            try {
+                var userRes = await fetch('https://api.github.com/user', { headers: headers });
+                if (!userRes.ok) throw new Error('GitHub Token ungültig.');
+                var user = await userRes.json(), owner = user.login;
+
+                setProgress(30, 'Bereite Repository ' + owner + '/' + repo + ' vor...');
+                var repoCheck = await fetch('https://api.github.com/repos/' + owner + '/' + repo, { headers: headers });
                 if (repoCheck.status === 404) {
-                    const createRes = await fetch('https://api.github.com/user/repos', {
-                        method: 'POST', headers,
-                        body: JSON.stringify({ name: repo, private: false, auto_init: true })
+                    var createRes = await fetch('https://api.github.com/user/repos', {
+                        method: 'POST', headers: headers, body: JSON.stringify({ name: repo, private: false, auto_init: true })
                     });
                     if (!createRes.ok) throw new Error('Repository konnte nicht erstellt werden.');
-                    await new Promise(r => setTimeout(r, 1500));
+                    await new Promise(function(r) { setTimeout(r, 1500); });
                 }
 
-                const treeFiles = buildPatchedTree();
-                const entries = Object.entries(treeFiles);
-                let done = 0;
-
-                for (const [path, bytes] of entries) {
+                var treeFiles = buildPatchedTree(), entries = Object.entries(treeFiles), done = 0;
+                for (var idx = 0; idx < entries.length; idx++) {
+                    var path = entries[idx][0], bytes = entries[idx][1];
                     done++;
-                    setProgress(35 + Math.round((done / entries.length) * 60), `Lade hoch (${done}/${entries.length}): ${path}`);
-                    let bin = '';
-                    for (let i = 0; i < bytes.length; i += 32768) {
-                        bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
-                    }
-                    const b64 = btoa(bin);
-                    let sha = undefined;
-                    const existing = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, { headers });
-                    if (existing.ok) {
-                        const exJson = await existing.json();
-                        sha = exJson.sha;
-                    }
-                    await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-                        method: 'PUT', headers,
-                        body: JSON.stringify({
-                            message: `Update ${path} via OmniConvert Liquid`,
-                            content: b64,
-                            sha
-                        })
+                    setProgress(35 + Math.round((done / entries.length) * 60), 'Lade hoch (' + done + '/' + entries.length + '): ' + path);
+                    var bin = '';
+                    for (var i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+                    var b64 = btoa(bin), sha = undefined;
+                    var existing = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path, { headers: headers });
+                    if (existing.ok) sha = (await existing.json()).sha;
+                    await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/contents/' + path, {
+                        method: 'PUT', headers: headers,
+                        body: JSON.stringify({ message: 'Build ' + path, content: b64, sha: sha })
                     });
                 }
 
-                setProgress(100, 'Fertig! GitHub baut jetzt deine .JAR!');
-                outEl.innerHTML = `<span style="color:var(--success);font-weight:700;">Erfolgreich hochgeladen!</span> Öffne jetzt <a href="https://github.com/${owner}/${repo}/actions" target="_blank" style="color:var(--accent);text-decoration:underline;">github.com/${owner}/${repo}/actions</a> und lade nach ~60 Sek. unter <b>Artifacts</b> deine fertige <code>.jar</code> herunter.`;
+                setProgress(100, 'Fertig! GitHub kompiliert jetzt deine spielfertige .JAR!');
+                outEl.innerHTML =
+                    '<div style="padding:16px;border-radius:14px;background:rgba(127,227,168,0.12);border:1px solid rgba(127,227,168,0.4);">' +
+                    '<b style="color:var(--success);font-size:1rem;">Erfolgreich hochgeladen!</b><br>' +
+                    'Öffne jetzt <a href="https://github.com/' + owner + '/' + repo + '/actions" target="_blank" style="color:var(--accent);font-weight:700;text-decoration:underline;">github.com/' + owner + '/' + repo + '/actions</a> ' +
+                    'und lade nach ca. 60 Sekunden unten unter <b>Artifacts</b> deine spielfertige <code>.jar</code> herunter &ndash; dann einfach in deinen <code>mods</code>-Ordner legen und spielen!' +
+                    '</div>';
             } catch (err) {
-                setProgress(0, 'GitHub Fehler: ' + err.message);
+                setProgress(0, 'Fehler: ' + err.message);
             }
-        };
+        });
 
-        // --- 8. Helpers (Image, Audio WAV, PDF, Inspector) ---
         async function convertImage(file, fmt) {
-            const img = await createImageBitmap(file);
-            const canvas = document.createElement('canvas');
+            var img = await createImageBitmap(file);
+            var canvas = document.createElement('canvas');
             canvas.width = fmt === 'ico' ? 64 : img.width;
             canvas.height = fmt === 'ico' ? 64 : img.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            return await new Promise(res => canvas.toBlob(res, fmt === 'webp' ? 'image/webp' : 'image/png', 0.92));
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            return await new Promise(function(res) { canvas.toBlob(res, fmt === 'webp' ? 'image/webp' : 'image/png', 0.92); });
         }
 
         async function convertAudioToWav(file) {
-            const actx = new (window.AudioContext || window.webkitAudioContext)();
-            const buf = await actx.decodeAudioData(await file.arrayBuffer());
-            const numCh = buf.numberOfChannels, len = buf.length * numCh * 2 + 44;
-            const ab = new ArrayBuffer(len), view = new DataView(ab);
-            const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+            var actx = new (window.AudioContext || window.webkitAudioContext)();
+            var buf = await actx.decodeAudioData(await file.arrayBuffer());
+            var numCh = buf.numberOfChannels, len = buf.length * numCh * 2 + 44, ab = new ArrayBuffer(len), view = new DataView(ab);
+            function writeStr(o, s) { for (var i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }
             writeStr(0, 'RIFF'); view.setUint32(4, len - 8, true); writeStr(8, 'WAVE');
             writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
             view.setUint16(22, numCh, true); view.setUint32(24, buf.sampleRate, true);
             view.setUint32(28, buf.sampleRate * numCh * 2, true); view.setUint16(32, numCh * 2, true);
             view.setUint16(34, 16, true); writeStr(36, 'data'); view.setUint32(40, len - 44, true);
-            let offset = 44;
-            for (let i = 0; i < buf.length; i++) {
-                for (let ch = 0; ch < numCh; ch++) {
-                    const s = Math.max(-1, Math.min(1, buf.getChannelData(ch)[i]));
+            var offset = 44;
+            for (var i = 0; i < buf.length; i++) {
+                for (var ch = 0; ch < numCh; ch++) {
+                    var s = Math.max(-1, Math.min(1, buf.getChannelData(ch)[i]));
                     view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
                     offset += 2;
                 }
@@ -1092,29 +1410,27 @@ jobs:
         }
 
         function createSimplePdf(text) {
-            const safe = text.replace(/[()\\]/g, '\\$&').split(/\r?\n/).slice(0, 45);
-            let stream = 'BT /F1 10 Tf 40 780 Td 14 TL ';
-            for (const line of safe) stream += `(${line.slice(0, 90)}) Tj T* `;
+            var safe = text.replace(/[()\\]/g, '\\$&').split(/\r?\n/).slice(0, 45);
+            var stream = 'BT /F1 10 Tf 40 780 Td 14 TL ';
+            safe.forEach(function(line) { stream += '(' + line.slice(0, 90) + ') Tj T* '; });
             stream += 'ET';
-            const pdf = `%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj\n4 0 obj<< /Length ${stream.length} >>stream\n${stream}\nendstream endobj\n5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000340 00000 n \ntrailer<< /Size 6 /Root 1 0 R >>\nstartxref\n410\n%%EOF`;
+            var pdf = '%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj\n4 0 obj<< /Length ' + stream.length + ' >>stream\n' + stream + '\nendstream endobj\n5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000340 00000 n \ntrailer<< /Size 6 /Root 1 0 R >>\nstartxref\n410\n%%EOF';
             return new Blob([pdf], { type: 'application/pdf' });
         }
 
         async function runInspector(file) {
-            const card = document.getElementById('inspectorCard');
+            var card = document.getElementById('inspectorCard');
             card.style.display = 'block';
-            const buf = await file.arrayBuffer();
-            const bytes = new Uint8Array(buf);
-            const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-            const hashHex = [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, '0')).join('');
+            var buf = await file.arrayBuffer(), bytes = new Uint8Array(buf);
+            var hashBuf = await crypto.subtle.digest('SHA-256', buf);
+            var hashHex = Array.from(new Uint8Array(hashBuf)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
             document.getElementById('shaText').textContent = 'SHA-256: ' + hashHex.slice(0, 24) + '...';
-            document.getElementById('inspectorSummary').innerHTML = `
-                <b>Datei:</b> ${file.name} &nbsp;|&nbsp; <b>Größe:</b> ${file.size.toLocaleString()} Bytes &nbsp;|&nbsp;
-                <b>Typ:</b> ${detectedType}
-            `;
-            const slice = [...bytes.slice(0, 128)].map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
-            document.getElementById('hexBox').textContent = slice;
+            document.getElementById('inspectorSummary').innerHTML =
+                '<b>Datei:</b> ' + file.name + ' &nbsp;|&nbsp; <b>Größe:</b> ' + file.size.toLocaleString() + ' Bytes &nbsp;|&nbsp; <b>Erkannter Typ:</b> ' + detectedType;
+            document.getElementById('hexBox').textContent =
+                Array.from(bytes.slice(0, 128)).map(function(b) { return b.toString(16).padStart(2, '0').toUpperCase(); }).join(' ');
         }
+    })();
     </script>
 </body>
 </html>
