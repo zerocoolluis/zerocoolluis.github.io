@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" class="dark" id="html-root">
+<html lang="de" class="dark" id="html-root" style="--user-primary: #5b9aff; --user-glow: rgba(91, 154, 255, 0.35);">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZERO'S TOOL HUB // Ultimate Edition</title>
+    <title>ZERO'S TOOL HUB // Cybernetic Edition</title>
     <meta name="description" content="Deine zentrale Anlaufstelle für clevere Tools und Medien." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,47 +11,45 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
     <style>
-        /* ===== LIQUID GLASS THEME-VARIABLEN ===== */
+        /* ===== LIQUID GLASS & CYBERNETIC THEME-VARIABLEN ===== */
         :root {
-            /* Dunkel (Standard) */
-            --bg: #070b16;
-            --glass-bg: rgba(16, 24, 46, 0.56);
-            --glass-bg-strong: rgba(14, 21, 42, 0.78);
-            --glass-border: rgba(125, 178, 255, 0.18);
-            --glass-border-hover: rgba(125, 178, 255, 0.45);
-            --glass-highlight: rgba(255, 255, 255, 0.14);
-            --glass-sheen: rgba(91, 154, 255, 0.14);
-            --text-light: #eef2f8;
-            --text-muted: #9aa8c7;
-            --primary: #5b9aff;
-            --primary-glow: rgba(91, 154, 255, 0.35);
-            --accent-gold: #f0c27f;
-            --accent-pink: #ff6b6b;
-            --accent-emerald: #34d399;
-            --shadow: 0 18px 45px rgba(0, 0, 0, 0.45), inset 0 1px 1px var(--glass-highlight);
-            --shadow-hover: 0 24px 60px rgba(91, 154, 255, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+            --bg: #030712;
+            --glass-bg: rgba(13, 20, 38, 0.65);
+            --glass-bg-strong: rgba(10, 15, 30, 0.88);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-border-hover: var(--user-primary);
+            --glass-highlight: rgba(255, 255, 255, 0.18);
+            --glass-sheen: color-mix(in srgb, var(--user-primary) 20%, transparent);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: var(--user-primary, #5b9aff);
+            --primary-glow: var(--user-glow, rgba(91, 154, 255, 0.4));
+            --accent-gold: #fbbf24;
+            --accent-pink: #f43f5e;
+            --accent-emerald: #10b981;
+            --shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 1px var(--glass-highlight);
+            --shadow-hover: 0 25px 60px var(--primary-glow), inset 0 1px 2px rgba(255, 255, 255, 0.3);
             --card-bg: var(--glass-bg);
             --text-color: var(--text-light);
         }
 
-        /* Helles Liquid Glass Theme */
         html.light {
-            --bg: #eef3fa;
-            --glass-bg: rgba(255, 255, 255, 0.62);
-            --glass-bg-strong: rgba(255, 255, 255, 0.85);
-            --glass-border: rgba(37, 99, 235, 0.14);
-            --glass-border-hover: rgba(37, 99, 235, 0.38);
-            --glass-highlight: rgba(255, 255, 255, 0.9);
-            --glass-sheen: rgba(37, 99, 235, 0.08);
-            --text-light: #1e293b;
-            --text-muted: #5a6b85;
-            --primary: #2563eb;
-            --primary-glow: rgba(37, 99, 235, 0.22);
+            --bg: #f1f5f9;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-bg-strong: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --glass-border-hover: var(--user-primary);
+            --glass-highlight: rgba(255, 255, 255, 1);
+            --glass-sheen: color-mix(in srgb, var(--user-primary) 12%, transparent);
+            --text-light: #0f172a;
+            --text-muted: #64748b;
+            --primary: var(--user-primary, #2563eb);
+            --primary-glow: var(--user-glow, rgba(37, 99, 235, 0.25));
             --accent-gold: #d97706;
             --accent-pink: #e11d48;
             --accent-emerald: #059669;
-            --shadow: 0 14px 36px rgba(31, 45, 80, 0.08), inset 0 1px 1px var(--glass-highlight);
-            --shadow-hover: 0 22px 48px rgba(37, 99, 235, 0.14), inset 0 1px 1px #ffffff;
+            --shadow: 0 15px 35px rgba(0, 0, 0, 0.06), inset 0 1px 1px var(--glass-highlight);
+            --shadow-hover: 0 20px 45px var(--primary-glow), inset 0 1px 2px #ffffff;
             --card-bg: var(--glass-bg);
             --text-color: var(--text-light);
         }
@@ -76,7 +74,7 @@
             position: relative;
         }
 
-        /* ===== GLASS SCROLL-FORTSCHRITTSBALKEN ===== */
+        /* ===== SCROLL-BAR ===== */
         .scroll-progress-wrap {
             position: fixed;
             top: 0;
@@ -84,19 +82,18 @@
             width: 100%;
             height: 4px;
             z-index: 1000;
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(8px);
         }
         .scroll-progress-bar {
             height: 100%;
             width: 0%;
             background: linear-gradient(90deg, var(--primary), var(--accent-pink), var(--accent-gold));
-            box-shadow: 0 0 14px var(--primary-glow);
-            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 15px var(--primary-glow);
             transition: width 0.08s ease-out;
         }
 
-        /* ===== AMBIENT LIQUID GLASS ORBS & PARTIKEL ===== */
+        /* ===== ORBS & BACKGROUND ===== */
         .ambient-orbs {
             position: fixed;
             inset: 0;
@@ -108,50 +105,35 @@
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(110px);
-            opacity: 0.55;
-            transition: opacity 0.4s ease;
-        }
-        html.light .orb {
-            opacity: 0.42;
+            filter: blur(130px);
+            opacity: 0.5;
+            transition: background 0.5s ease;
         }
 
         .orb-1 {
-            width: 34rem;
-            height: 34rem;
-            top: -10rem;
-            left: -8rem;
-            background: radial-gradient(circle, rgba(91, 154, 255, 0.45), transparent 70%);
-            animation: floatOrb1 22s ease-in-out infinite alternate;
+            width: 38rem;
+            height: 38rem;
+            top: -12rem;
+            left: -10rem;
+            background: radial-gradient(circle, var(--primary), transparent 70%);
+            animation: floatOrb1 20s ease-in-out infinite alternate;
         }
         .orb-2 {
-            width: 30rem;
-            height: 30rem;
-            top: 30%;
-            right: -9rem;
-            background: radial-gradient(circle, rgba(255, 107, 107, 0.32), transparent 70%);
-            animation: floatOrb2 26s ease-in-out infinite alternate;
-        }
-        .orb-3 {
-            width: 36rem;
-            height: 36rem;
-            bottom: -12rem;
-            left: 28%;
-            background: radial-gradient(circle, rgba(168, 85, 247, 0.3), transparent 70%);
-            animation: floatOrb3 24s ease-in-out infinite alternate;
+            width: 32rem;
+            height: 32rem;
+            top: 35%;
+            right: -10rem;
+            background: radial-gradient(circle, var(--accent-pink), transparent 70%);
+            animation: floatOrb2 25s ease-in-out infinite alternate;
         }
 
         @keyframes floatOrb1 {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(70px, 60px) scale(1.15); }
+            100% { transform: translate(50px, 40px) scale(1.1); }
         }
         @keyframes floatOrb2 {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(-65px, -50px) scale(1.1); }
-        }
-        @keyframes floatOrb3 {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(50px, -60px) scale(0.92); }
+            100% { transform: translate(-40px, -60px) scale(1.15); }
         }
 
         #bg-canvas {
@@ -162,17 +144,14 @@
             height: 100%;
             pointer-events: none;
             z-index: 0;
-            transition: opacity 0.5s;
-        }
-        html.light #bg-canvas {
-            opacity: 0.45;
+            opacity: 0.6;
         }
 
-        /* ===== LIQUID GLASS BASISKLASSE & SPEKULARER LICHTREFLEX ===== */
+        /* ===== LIQUID SURFACE BASIS ===== */
         .liquid-surface {
             background: var(--glass-bg);
-            backdrop-filter: blur(28px) saturate(185%);
-            -webkit-backdrop-filter: blur(28px) saturate(185%);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--shadow);
             position: relative;
@@ -186,34 +165,30 @@
             pointer-events: none;
             border-radius: inherit;
             background: radial-gradient(
-                550px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
                 var(--glass-sheen),
-                transparent 45%
+                transparent 50%
             );
             opacity: 0;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.3s ease;
             z-index: 0;
         }
-
-        .liquid-surface:hover::after {
-            opacity: 1;
-        }
+        .liquid-surface:hover::after { opacity: 1; }
 
         .container {
             position: relative;
             z-index: 1;
             max-width: 1200px;
             margin: 0 auto;
-            opacity: 0;
-            animation: fadeUp 0.8s ease forwards;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(25px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ===== TOP-BAR ===== */
+        /* ===== TOP BAR & ACTIONS ===== */
         .top-bar {
             display: flex;
             justify-content: space-between;
@@ -228,15 +203,13 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 8px 16px;
+            padding: 8px 18px;
             border-radius: 999px;
             font-size: 0.78rem;
             color: var(--text-muted);
             border: 1px solid var(--glass-border);
             background: var(--glass-bg);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
         }
 
         .kbd-badge {
@@ -245,7 +218,7 @@
             font-weight: 700;
             padding: 2px 7px;
             border-radius: 6px;
-            background: rgba(91, 154, 255, 0.14);
+            background: color-mix(in srgb, var(--primary) 15%, transparent);
             border: 1px solid var(--glass-border);
             color: var(--primary);
         }
@@ -259,38 +232,68 @@
 
         .glass-icon-btn {
             background: var(--glass-bg);
-            backdrop-filter: blur(24px) saturate(185%);
-            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            backdrop-filter: blur(25px);
             border: 1px solid var(--glass-border);
             color: var(--primary);
-            width: 50px;
-            height: 50px;
-            border-radius: 16px;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             cursor: pointer;
-            transition: all 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             box-shadow: var(--shadow);
         }
         .glass-icon-btn:hover {
-            border-color: var(--glass-border-hover);
-            box-shadow: 0 0 28px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
+            border-color: var(--primary);
+            box-shadow: 0 0 25px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
             transform: translateY(-2px);
         }
-        .glass-icon-btn:active {
-            transform: scale(0.95);
-        }
 
+        /* NEUES FEATURE: Farb-Palette Popup */
+        .color-palette-menu {
+            position: absolute;
+            top: 60px;
+            right: 120px;
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(-10px) scale(0.95);
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 60;
+        }
+        .color-palette-menu.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .color-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: transform 0.2s;
+        }
+        .color-dot:hover { transform: scale(1.2); }
+
+        /* Dropdown Menu */
         .dropdown-menu {
             position: absolute;
-            top: 62px;
+            top: 60px;
             right: 0;
-            width: 245px;
+            width: 240px;
             background: var(--glass-bg-strong);
-            backdrop-filter: blur(32px) saturate(200%);
-            -webkit-backdrop-filter: blur(32px) saturate(200%);
+            backdrop-filter: blur(30px);
             border: 1px solid var(--glass-border);
             border-radius: 18px;
             box-shadow: var(--shadow);
@@ -300,7 +303,7 @@
             opacity: 0;
             transform: translateY(-8px) scale(0.98);
             pointer-events: none;
-            transition: all 0.28s cubic-bezier(0.165, 0.84, 0.44, 1);
+            transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
             z-index: 50;
         }
         .dropdown-menu.active {
@@ -314,73 +317,59 @@
             color: var(--text-color);
             text-decoration: none;
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             border-bottom: 1px solid var(--glass-border);
             display: flex;
             align-items: center;
             justify-content: space-between;
             transition: all 0.2s ease;
         }
-        .dropdown-item-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
         .dropdown-item:last-child { border-bottom: none; }
         .dropdown-item:hover {
-            background: rgba(91, 154, 255, 0.14);
+            background: color-mix(in srgb, var(--primary) 15%, transparent);
             color: var(--primary);
-            padding-left: 24px;
+            padding-left: 22px;
         }
 
         /* ===== HEADER ===== */
         header {
             text-align: center;
-            margin-bottom: 32px;
+            margin-bottom: 35px;
         }
 
         .main-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 4.2rem;
+            font-size: 4rem;
             font-weight: 900;
             letter-spacing: 2px;
             display: inline-block;
-            overflow: hidden;
-            border-right: 3px solid var(--primary);
-            padding-right: 6px;
-            white-space: nowrap;
-            cursor: pointer;
             background: linear-gradient(135deg, var(--primary), var(--accent-pink), var(--accent-gold), var(--primary));
             background-size: 300% 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            background-clip: text;
             animation: gradientFlow 6s ease-in-out infinite alternate;
-            filter: drop-shadow(0 0 30px rgba(91, 154, 255, 0.22));
+            filter: drop-shadow(0 0 30px var(--primary-glow));
             user-select: none;
+            cursor: pointer;
         }
 
         @keyframes gradientFlow {
-            0% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(91, 154, 255, 0.18)); }
-            50% { background-position: 100% 50%; filter: drop-shadow(0 0 38px rgba(255, 107, 107, 0.22)); }
-            100% { background-position: 0% 50%; filter: drop-shadow(0 0 20px rgba(240, 194, 127, 0.18)); }
-        }
-
-        .main-title.typing-done {
-            border-right: none;
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
         }
 
         .creator-tag {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.05rem;
+            font-size: 1rem;
             color: var(--accent-gold);
-            letter-spacing: 4px;
+            letter-spacing: 5px;
             text-transform: uppercase;
-            text-shadow: 0 0 20px rgba(240, 194, 127, 0.25);
-            margin-top: 6px;
+            text-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+            margin-top: 8px;
         }
 
-        /* ===== WILLKOMMENSZEILE MIT LIVE-STATUS ===== */
+        /* ===== WELCOME & LIVE STATUS ===== */
         .welcome-center {
             display: flex;
             justify-content: center;
@@ -389,30 +378,21 @@
 
         .welcome-mini {
             text-align: center;
-            padding: 13px 26px;
+            padding: 12px 28px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 14px;
-            font-size: 1.02rem;
+            gap: 16px;
+            font-size: 1rem;
             color: var(--text-muted);
             transition: all 0.3s ease;
         }
         .welcome-mini:hover {
-            border-color: var(--glass-border-hover);
-            box-shadow: 0 0 32px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
-            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px var(--primary-glow);
         }
-        .welcome-text i {
-            color: var(--primary);
-            margin-right: 8px;
-        }
-        .welcome-text span {
-            color: var(--text-color);
-            font-weight: 600;
-        }
+        .welcome-text i { color: var(--primary); margin-right: 6px; }
+        .welcome-text span { color: var(--text-color); font-weight: 600; }
 
         .live-status-badge {
             display: inline-flex;
@@ -424,7 +404,7 @@
             font-size: 0.72rem;
             font-weight: 700;
             color: var(--text-color);
-            background: rgba(91, 154, 255, 0.12);
+            background: color-mix(in srgb, var(--primary) 10%, transparent);
             border: 1px solid var(--glass-border);
         }
         .status-dot {
@@ -437,48 +417,39 @@
         }
         @keyframes pulseDot {
             0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.3); opacity: 0.65; }
+            50% { transform: scale(1.3); opacity: 0.6; }
         }
 
-        /* ===== SEKTIONEN ===== */
+        /* ===== SECTIONS & CARDS ===== */
         .section-box {
             border-radius: 24px;
-            padding: 36px 40px;
-            margin-bottom: 50px;
+            padding: 35px 40px;
+            margin-bottom: 45px;
             transition: all 0.35s ease;
         }
         .section-box:hover {
-            border-color: var(--glass-border-hover);
+            border-color: var(--primary);
             box-shadow: var(--shadow-hover);
-        }
-        .section-box > * {
-            position: relative;
-            z-index: 1;
         }
         .section-box h2 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.45rem;
+            font-size: 1.4rem;
             font-weight: 700;
             color: var(--primary);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             display: flex;
             align-items: center;
             gap: 12px;
         }
         .section-box p {
             color: var(--text-muted);
-            font-size: 1.04rem;
-            line-height: 1.8;
-            margin-bottom: 12px;
-        }
-        .section-box p:last-child {
-            margin-bottom: 0;
+            font-size: 1rem;
+            line-height: 1.7;
         }
 
-        /* ===== TOOL MENU ===== */
         .tool-menu-section {
             text-align: center;
-            margin: 40px 0 30px 0;
+            margin: 40px 0 25px 0;
         }
         .tool-menu-title {
             font-family: 'Orbitron', sans-serif;
@@ -487,35 +458,31 @@
             color: var(--primary);
             letter-spacing: 3px;
             text-transform: uppercase;
-            transition: font-size 0.2s ease;
-            text-shadow: 0 0 30px rgba(91, 154, 255, 0.2);
+            text-shadow: 0 0 25px var(--primary-glow);
         }
 
-        /* ===== KARTEN (3D LIQUID GLASS) ===== */
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 30px;
-            margin-bottom: 60px;
+            margin-bottom: 50px;
         }
 
         .card {
             border-radius: 24px;
-            padding: 36px 28px;
+            padding: 35px 28px;
             text-decoration: none;
             color: var(--text-color);
             transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.35s ease, box-shadow 0.35s ease;
             display: block;
-            transform-style: preserve-3d;
-            perspective: 700px;
+            position: relative;
         }
         .card:hover {
             transform: translateY(-8px);
-            border-color: var(--glass-border-hover);
+            border-color: var(--primary);
             box-shadow: var(--shadow-hover);
         }
 
-        /* Glanz-Streifen beim Hover */
         .card::before {
             content: '';
             position: absolute;
@@ -523,22 +490,12 @@
             left: -120%;
             width: 60%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
             transform: skewX(-25deg);
-            transition: left 0.65s ease;
+            transition: left 0.6s ease;
             pointer-events: none;
-            z-index: 2;
         }
-        .card:hover::before {
-            left: 150%;
-        }
-
-        .card-inner {
-            transform-style: preserve-3d;
-            transition: transform 0.12s ease-out;
-            position: relative;
-            z-index: 1;
-        }
+        .card:hover::before { left: 150%; }
 
         .card-top-row {
             display: flex;
@@ -548,43 +505,19 @@
         }
 
         .card-icon-container {
-            width: 60px;
-            height: 60px;
-            border-radius: 18px;
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
-            background: rgba(255, 255, 255, 0.05);
+            font-size: 1.7rem;
+            background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--glass-border);
             box-shadow: inset 0 1px 1px var(--glass-highlight);
-            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            transition: transform 0.3s ease;
         }
-        .card:hover .card-icon-container {
-            transform: scale(1.08);
-            box-shadow: 0 8px 24px rgba(91, 154, 255, 0.2), inset 0 1px 1px var(--glass-highlight);
-        }
-
-        .card-icon-container .fa-clapperboard { color: var(--accent-gold); transition: transform 0.3s ease; }
-        .card-icon-container .fa-lightbulb { color: var(--accent-gold); transition: all 0.3s ease; }
-        .card-icon-container .fa-gears { color: var(--primary); }
-
-        .card:hover .fa-clapperboard {
-            transform: rotate(-10deg) scale(1.1);
-        }
-        .card:hover .fa-lightbulb {
-            color: #ffd93d !important;
-            filter: drop-shadow(0 0 16px #ffd93d);
-            transform: scale(1.12);
-        }
-        .card:hover .fa-gears {
-            animation: spinGears 2s linear infinite;
-        }
-
-        @keyframes spinGears {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        .card:hover .card-icon-container { transform: scale(1.1) rotate(5deg); }
 
         .card-shortcut {
             font-family: 'Orbitron', sans-serif;
@@ -593,32 +526,20 @@
             color: var(--text-muted);
             padding: 4px 10px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--glass-border);
-            transition: all 0.25s ease;
-        }
-        .card:hover .card-shortcut {
-            color: var(--primary);
-            border-color: var(--glass-border-hover);
         }
 
         .card-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.32rem;
+            font-size: 1.3rem;
             font-weight: 700;
             margin-bottom: 8px;
             color: var(--text-color);
-            transition: color 0.25s ease;
+            transition: color 0.2s;
         }
-        .card:hover .card-title {
-            color: var(--primary);
-        }
-
-        .card-desc {
-            color: var(--text-muted);
-            font-size: 0.96rem;
-            line-height: 1.7;
-        }
+        .card:hover .card-title { color: var(--primary); }
+        .card-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
 
         /* ===== CHANGELOG ===== */
         .changelog-list { list-style: none; }
@@ -626,7 +547,7 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            padding: 13px 0;
+            padding: 12px 0;
             border-bottom: 1px solid var(--glass-border);
         }
         .changelog-item:last-child { border-bottom: none; }
@@ -635,34 +556,30 @@
             font-weight: 700;
             font-size: 0.7rem;
             color: var(--accent-pink);
-            background: rgba(255, 107, 107, 0.12);
-            padding: 5px 13px;
+            background: color-mix(in srgb, var(--accent-pink) 15%, transparent);
+            padding: 4px 12px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 107, 107, 0.25);
+            border: 1px solid rgba(244, 63, 94, 0.3);
             white-space: nowrap;
         }
-        .changelog-text {
-            color: var(--text-muted);
-            font-size: 0.96rem;
-        }
+        .changelog-text { color: var(--text-muted); font-size: 0.95rem; }
 
-        /* ===== BACK-TO-TOP ===== */
+        /* ===== BACK TO TOP & TERMINAL ===== */
         .back-to-top {
             position: fixed;
             bottom: 30px;
             right: 30px;
-            width: 50px;
-            height: 50px;
+            width: 48px;
+            height: 48px;
             background: var(--glass-bg-strong);
-            backdrop-filter: blur(24px) saturate(185%);
-            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            backdrop-filter: blur(25px);
             border: 1px solid var(--glass-border);
             color: var(--primary);
-            border-radius: 16px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             cursor: pointer;
             z-index: 999;
             opacity: 0;
@@ -672,26 +589,14 @@
             box-shadow: var(--shadow);
             text-decoration: none;
         }
-        .back-to-top.visible {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-        .back-to-top:hover {
-            background: var(--primary);
-            color: #ffffff;
-            border-color: var(--primary);
-            box-shadow: 0 0 36px var(--primary-glow);
-            transform: translateY(-4px);
-        }
+        .back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .back-to-top:hover { background: var(--primary); color: #fff; box-shadow: 0 0 30px var(--primary-glow); }
 
-        /* ===== ZERO TERMINAL OVERLAY (LIQUID GLASS) ===== */
         .terminal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(5, 8, 18, 0.65);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
+            background: rgba(3, 7, 18, 0.7);
+            backdrop-filter: blur(20px);
             display: none;
             align-items: center;
             justify-content: center;
@@ -701,217 +606,101 @@
         .terminal-overlay.open { display: flex; }
         .terminal-box {
             background: var(--glass-bg-strong);
-            backdrop-filter: blur(32px) saturate(200%);
-            -webkit-backdrop-filter: blur(32px) saturate(200%);
-            border: 1px solid var(--glass-border-hover);
-            border-radius: 24px;
+            backdrop-filter: blur(35px);
+            border: 1px solid var(--primary);
+            border-radius: 22px;
             width: 100%;
             max-width: 650px;
             padding: 30px;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.65), inset 0 1px 1px var(--glass-highlight);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), inset 0 1px 1px var(--glass-highlight);
             font-family: 'Inter', monospace;
             color: var(--text-color);
-            animation: fadeUp 0.25s ease forwards;
         }
-        .terminal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-        }
-        .terminal-box h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-weight: 700;
-            font-size: 1.05rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .terminal-dots {
-            display: flex;
-            gap: 6px;
-        }
-        .terminal-dots span {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            display: inline-block;
-        }
+        .terminal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .terminal-box h3 { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--primary); display: flex; gap: 10px; align-items: center; }
         .terminal-output {
-            background: rgba(0, 0, 0, 0.32);
+            background: rgba(0, 0, 0, 0.35);
             border: 1px solid var(--glass-border);
-            border-radius: 14px;
+            border-radius: 12px;
             padding: 16px;
             min-height: 120px;
-            max-height: 260px;
+            max-height: 250px;
             overflow-y: auto;
-            font-size: 0.94rem;
-            line-height: 1.65;
-            margin-bottom: 16px;
+            font-size: 0.9rem;
             color: var(--text-muted);
-            font-family: 'Inter', monospace;
+            margin-bottom: 16px;
         }
-        html.light .terminal-output {
-            background: rgba(15, 23, 42, 0.06);
-        }
-        .terminal-output .prompt { color: var(--primary); font-weight: 600; }
         .terminal-input-line {
             display: flex;
             gap: 10px;
             align-items: center;
-            background: rgba(0, 0, 0, 0.28);
+            background: rgba(0, 0, 0, 0.3);
             border: 1px solid var(--glass-border);
-            border-radius: 14px;
+            border-radius: 12px;
             padding: 0 16px;
-            transition: border-color 0.2s;
-        }
-        html.light .terminal-input-line {
-            background: rgba(15, 23, 42, 0.05);
-        }
-        .terminal-input-line:focus-within {
-            border-color: var(--primary);
-        }
-        .terminal-input-line span {
-            font-weight: 700;
-            color: var(--primary);
         }
         .terminal-input-line input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            padding: 14px 0;
-            font-family: 'Inter', monospace;
-            font-size: 0.98rem;
-            outline: none;
-            color: var(--text-color);
+            flex: 1; background: transparent; border: none; padding: 14px 0; font-family: 'Inter', monospace; color: var(--text-color); outline: none;
         }
-        .terminal-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 16px;
-            gap: 12px;
-        }
-        .terminal-tip {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
-        .terminal-close {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--glass-border);
-            color: var(--text-muted);
-            padding: 9px 18px;
-            border-radius: 12px;
-            cursor: pointer;
-            font-family: 'Inter', sans-serif;
-            font-weight: 600;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-        .terminal-close:hover {
-            background: var(--accent-pink);
-            color: #fff;
-            border-color: var(--accent-pink);
-        }
+        .terminal-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
+        .terminal-close { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+        .terminal-close:hover { background: var(--accent-pink); color: #fff; }
 
-        /* ===== FOOTER ===== */
         footer {
             margin-top: 50px;
-            padding-top: 30px;
+            padding-top: 25px;
             border-top: 1px solid var(--glass-border);
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.9rem;
+            font-size: 0.88rem;
         }
 
-        /* ===== RESPONSIVE ===== */
         @media (max-width: 768px) {
-            .main-title {
-                font-size: 2.15rem;
-                white-space: normal;
-                border-right: none;
-            }
-            .shortcut-hint-pill {
-                display: none;
-            }
-            .top-bar {
-                justify-content: flex-end;
-            }
-            .welcome-mini {
-                font-size: 0.94rem;
-                padding: 12px 18px;
-                width: 100%;
-                border-radius: 20px;
-            }
-            .section-box {
-                padding: 26px 20px;
-            }
-            .grid {
-                grid-template-columns: 1fr;
-            }
-            .glass-icon-btn {
-                width: 44px;
-                height: 44px;
-                font-size: 1.05rem;
-            }
-            .changelog-item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
-            }
+            .main-title { font-size: 2.2rem; }
+            .shortcut-hint-pill { display: none; }
+            .grid { grid-template-columns: 1fr; }
+            .section-box { padding: 25px 20px; }
         }
     </style>
 </head>
 <body>
 
-    <!-- GLASS SCROLL-FORTSCHRITTSBALKEN -->
-    <div class="scroll-progress-wrap" aria-hidden="true">
+    <div class="scroll-progress-wrap">
         <div class="scroll-progress-bar" id="scrollProgressBar"></div>
     </div>
 
-    <!-- AMBIENT LIQUID GLASS ORBS -->
-    <div class="ambient-orbs" aria-hidden="true">
+    <div class="ambient-orbs">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
     </div>
 
-    <!-- PARTIKEL-HINTERGRUND -->
     <canvas id="bg-canvas"></canvas>
 
-    <!-- TERMINAL-OVERLAY -->
-    <div class="terminal-overlay" id="terminalOverlay" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
+    <div class="terminal-overlay" id="terminalOverlay">
         <div class="terminal-box">
             <div class="terminal-header">
-                <h3 id="terminalTitle"><i class="fa-solid fa-terminal"></i> ZERO TERMINAL</h3>
-                <div class="terminal-dots">
-                    <span style="background: #ff5f56;"></span>
-                    <span style="background: #ffbd2e;"></span>
-                    <span style="background: #27c93f;"></span>
-                </div>
+                <h3><i class="fa-solid fa-terminal"></i> ZERO TERMINAL // CYBERNETIC</h3>
+                <div style="display:flex; gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#ff5f56;"></span><span style="width:10px;height:10px;border-radius:50%;background:#ffbd2e;"></span><span style="width:10px;height:10px;border-radius:50%;background:#27c93f;"></span></div>
             </div>
             <div class="terminal-output" id="terminalOutput">
-                <div><span class="prompt">&gt;</span> Willkommen im Zero-Terminal.</div>
-                <div><span class="prompt">&gt;</span> Befehle: help, ls, open [entertainment|school|utilities], theme, clear, exit</div>
+                <div>> System bereit. Tippe "help" für Befehle.</div>
             </div>
             <div class="terminal-input-line">
-                <span>$</span>
+                <span style="color:var(--primary)">$</span>
                 <input type="text" id="terminalInput" placeholder="Befehl eingeben..." autocomplete="off" />
             </div>
             <div class="terminal-footer">
-                <span class="terminal-tip">Tipp: <span class="kbd-badge">ESC</span> oder <span class="kbd-badge">/</span> zum Umschalten</span>
-                <button class="terminal-close" id="terminalClose"><i class="fa-solid fa-xmark"></i> Schließen</button>
+                <span style="font-size:0.75rem;color:var(--text-muted);">Tipp: ESC zum Schließen</span>
+                <button class="terminal-close" id="terminalClose">Schließen</button>
             </div>
         </div>
     </div>
 
     <div class="container">
-        <!-- TOP-BAR (Shortcuts-Info + Terminal + Theme + Menü) -->
         <div class="top-bar">
-            <div class="shortcut-hint-pill" title="Tastatur-Kurzbefehle nutzen">
+            <div class="shortcut-hint-pill">
                 <span>Quick-Keys:</span>
-                <span><span class="kbd-badge">1</span>–<span class="kbd-badge">3</span> Bereiche</span>
+                <span><span class="kbd-badge">1</span>-<span class="kbd-badge">3</span> Bereiche</span>
                 <span>&bull;</span>
                 <span><span class="kbd-badge">T</span> Theme</span>
                 <span>&bull;</span>
@@ -919,46 +708,56 @@
             </div>
 
             <div class="top-actions">
-                <button class="glass-icon-btn" id="terminalToggleBtn" aria-label="Zero Terminal öffnen" title="Zero Terminal öffnen (/ oder Strg+K)">
+                <!-- NEUES FEATURE: Farb-Palette Button -->
+                <button class="glass-icon-btn" id="paletteToggle" title="Akzentfarbe anpassen">
+                    <i class="fa-solid fa-palette"></i>
+                </button>
+                <div class="color-palette-menu" id="colorPaletteMenu">
+                    <div class="color-dot" style="background: #5b9aff;" onclick="setAccentColor('#5b9aff', 'rgba(91, 154, 255, 0.4)')" title="Cyber Blue"></div>
+                    <div class="color-dot" style="background: #a855f7;" onclick="setAccentColor('#a855f7', 'rgba(168, 85, 247, 0.4)')" title="Neon Purple"></div>
+                    <div class="color-dot" style="background: #34d399;" onclick="setAccentColor('#34d399', 'rgba(52, 211, 153, 0.4)')" title="Matrix Green"></div>
+                    <div class="color-dot" style="background: #fbbf24;" onclick="setAccentColor('#fbbf24', 'rgba(251, 191, 36, 0.4)')" title="Cyber Gold"></div>
+                    <div class="color-dot" style="background: #f43f5e;" onclick="setAccentColor('#f43f5e', 'rgba(244, 63, 94, 0.4)')" title="Laser Pink"></div>
+                </div>
+
+                <button class="glass-icon-btn" id="terminalToggleBtn" title="Zero Terminal öffnen">
                     <i class="fa-solid fa-terminal"></i>
                 </button>
-                <button class="glass-icon-btn" id="themeToggle" aria-label="Theme umschalten" title="Hell/Dunkel-Modus wechseln (Taste T)">
+                <button class="glass-icon-btn" id="themeToggle" title="Theme umschalten">
                     <i id="themeIcon" class="fa-solid fa-sun"></i>
                 </button>
-                <button class="glass-icon-btn" id="menuToggle" aria-label="Menü öffnen" title="Navigation öffnen">
+                <button class="glass-icon-btn" id="menuToggle" title="Navigation öffnen">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <div class="dropdown-menu" id="dropdownMenu" role="menu">
-                    <a href="entertainment/" class="dropdown-item" role="menuitem">
-                        <span class="dropdown-item-left"><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i> Entertainment</span>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <a href="entertainment/" class="dropdown-item">
+                        <span><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i> Entertainment</span>
                         <span class="kbd-badge">1</span>
                     </a>
-                    <a href="school/" class="dropdown-item" role="menuitem">
-                        <span class="dropdown-item-left"><i class="fa-solid fa-lightbulb" style="color: var(--accent-gold);"></i> School</span>
+                    <a href="school/" class="dropdown-item">
+                        <span><i class="fa-solid fa-lightbulb" style="color: var(--accent-gold);"></i> School</span>
                         <span class="kbd-badge">2</span>
                     </a>
-                    <a href="utilities/" class="dropdown-item" role="menuitem">
-                        <span class="dropdown-item-left"><i class="fa-solid fa-gears" style="color: var(--primary);"></i> Utilities</span>
+                    <a href="utilities/" class="dropdown-item">
+                        <span><i class="fa-solid fa-gears" style="color: var(--primary);"></i> Utilities</span>
                         <span class="kbd-badge">3</span>
                     </a>
                 </div>
             </div>
         </div>
 
-        <!-- HEADER -->
         <header>
-            <h1 class="main-title" id="mainTitle" title="5x klicken für das geheime Terminal">ZERO'S TOOL HUB</h1>
+            <h1 class="main-title" id="mainTitle" title="5x klicken für das Terminal">ZERO'S TOOL HUB</h1>
             <div class="creator-tag">by Zerocoolluis</div>
         </header>
 
-        <!-- WILLKOMMENSZEILE + LIVE-STATUS-INDIKATOR -->
         <div class="welcome-center">
             <div class="welcome-mini liquid-surface">
                 <div class="welcome-text">
                     <i class="fa-regular fa-hand-peace"></i>
-                    Willkommen bei deinem <span>digitalen Werkzeugkasten</span>
+                    Dein <span>cybernetischer Werkzeugkasten</span>
                 </div>
-                <div class="live-status-badge" title="System online & aktuelle Ortszeit">
+                <div class="live-status-badge">
                     <span class="status-dot"></span>
                     <span>ONLINE</span>
                     <span>&bull;</span>
@@ -967,67 +766,52 @@
             </div>
         </div>
 
-        <!-- ÜBER DAS PROJEKT -->
         <section class="section-box liquid-surface">
             <h2><i class="fa-regular fa-compass"></i> // Über das Projekt</h2>
-            <p>Hier entsteht eine Sammlung nützlicher Tools, Medien und kleiner Helfer – alle an einem Ort, sauber und mit Liebe zum Detail programmiert.</p>
-            <p>Nutze das Menü oben rechts oder die Kacheln unten, um in die Bereiche einzutauchen.</p>
+            <p>Sämtliche Tools, Medien und kreative Helfer gebündelt auf einer hochmodernen, flüssigen Glass-Oberfläche. Wähle oben rechts deine persönliche Akzentfarbe und tauche ein.</p>
         </section>
 
-        <!-- TOOL MENU -->
         <div class="tool-menu-section">
             <h2 class="tool-menu-title" id="toolMenuTitle">Tool Menu</h2>
         </div>
 
-        <!-- KARTEN (Exakt die 3 Hauptbereiche) -->
-        <main class="grid" role="main">
-            <a href="entertainment/" class="card liquid-surface" id="card-1">
-                <div class="card-inner">
-                    <div class="card-top-row">
-                        <div class="card-icon-container"><i class="fa-solid fa-clapperboard"></i></div>
-                        <span class="card-shortcut" title="Taste 1 drücken">KEY 1</span>
-                    </div>
-                    <div class="card-title">Entertainment</div>
-                    <div class="card-desc">Unterhaltsame Tools und Medien für deine Freizeit.</div>
+        <main class="grid">
+            <a href="entertainment/" class="card liquid-surface">
+                <div class="card-top-row">
+                    <div class="card-icon-container"><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i></div>
+                    <span class="card-shortcut">KEY 1</span>
                 </div>
+                <div class="card-title">Entertainment</div>
+                <div class="card-desc">Unterhaltsame Tools und Medien für deine Freizeit.</div>
             </a>
-            <a href="school/" class="card liquid-surface" id="card-2">
-                <div class="card-inner">
-                    <div class="card-top-row">
-                        <div class="card-icon-container"><i class="fa-regular fa-lightbulb"></i></div>
-                        <span class="card-shortcut" title="Taste 2 drücken">KEY 2</span>
-                    </div>
-                    <div class="card-title">School</div>
-                    <div class="card-desc">Lernhilfen und praktische Tools für den Schulalltag.</div>
+            <a href="school/" class="card liquid-surface">
+                <div class="card-top-row">
+                    <div class="card-icon-container"><i class="fa-regular fa-lightbulb" style="color: var(--accent-gold);"></i></div>
+                    <span class="card-shortcut">KEY 2</span>
                 </div>
+                <div class="card-title">School</div>
+                <div class="card-desc">Lernhilfen und praktische Tools für den Schulalltag.</div>
             </a>
-            <a href="utilities/" class="card liquid-surface" id="card-3">
-                <div class="card-inner">
-                    <div class="card-top-row">
-                        <div class="card-icon-container"><i class="fa-solid fa-gears"></i></div>
-                        <span class="card-shortcut" title="Taste 3 drücken">KEY 3</span>
-                    </div>
-                    <div class="card-title">Utilities</div>
-                    <div class="card-desc">Nützliche Alltagshelfer – inklusive ColorForge &amp; Converter.</div>
+            <a href="utilities/" class="card liquid-surface">
+                <div class="card-top-row">
+                    <div class="card-icon-container"><i class="fa-solid fa-gears" style="color: var(--primary);"></i></div>
+                    <span class="card-shortcut">KEY 3</span>
                 </div>
+                <div class="card-title">Utilities</div>
+                <div class="card-desc">Nützliche Alltagshelfer – inklusive ColorForge &amp; Converter.</div>
             </a>
         </main>
 
-        <!-- CHANGELOG -->
         <section class="section-box liquid-surface">
             <h2><i class="fa-regular fa-clock"></i> // Changelog</h2>
             <ul class="changelog-list">
                 <li class="changelog-item">
-                    <span class="changelog-date">HEUTE</span>
-                    <span class="changelog-text">Liquid-Glass-Upgrade mit dynamischem Lichtreflex, Quick-Keys &amp; Live-Status.</span>
+                    <span class="changelog-date">NEU</span>
+                    <span class="changelog-text">Live-Farbpaletten-Auswahl integriert (wähle deine Accent-Farbe).</span>
                 </li>
                 <li class="changelog-item">
-                    <span class="changelog-date">UPDATE</span>
-                    <span class="changelog-text">Dark/Light-Modus hinzugefügt – Theme-Toggle in der Top-Bar.</span>
-                </li>
-                <li class="changelog-item">
-                    <span class="changelog-date">START</span>
-                    <span class="changelog-text">Launch der Landing Page von Zero's Tool Hub.</span>
+                    <span class="changelog-date">UPGRADE</span>
+                    <span class="changelog-text">Cybernetic Liquid Glass Theme mit noch schärferen Reflexen.</span>
                 </li>
             </ul>
         </section>
@@ -1037,362 +821,143 @@
         </footer>
     </div>
 
-    <!-- BACK-TO-TOP -->
-    <a href="#" class="back-to-top" id="backToTop" aria-label="Nach oben scrollen"><i class="fa-solid fa-arrow-up"></i></a>
+    <a href="#" class="back-to-top" id="backToTop"><i class="fa-solid fa-arrow-up"></i></a>
 
     <script>
-        // ============================================================
-        // 1. PARTIKEL-HINTERGRUND
-        // ============================================================
+        // Farb-Palette Logik
+        const paletteToggle = document.getElementById('paletteToggle');
+        const colorPaletteMenu = document.getElementById('colorPaletteMenu');
+
+        paletteToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            colorPaletteMenu.classList.toggle('active');
+        });
+
+        function setAccentColor(color, glow) {
+            document.documentElement.style.setProperty('--user-primary', color);
+            document.documentElement.style.setProperty('--user-glow', glow);
+            localStorage.setItem('zero_accent_color', color);
+            localStorage.setItem('zero_accent_glow', glow);
+            colorPaletteMenu.classList.remove('active');
+        }
+
+        const savedColor = localStorage.getItem('zero_accent_color');
+        const savedGlow = localStorage.getItem('zero_accent_glow');
+        if (savedColor && savedGlow) {
+            document.documentElement.style.setProperty('--user-primary', savedColor);
+            document.documentElement.style.setProperty('--user-glow', savedGlow);
+        }
+
+        // Partikel
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
-        let isTabActive = true;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        for (let i = 0; i < 55; i++) {
+        for (let i = 0; i < 45; i++) {
             particles.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                size: Math.random() * 2 + 1,
-                speedX: (Math.random() - 0.5) * 0.28,
-                speedY: (Math.random() - 0.5) * 0.28
+                x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 0.8,
+                speedX: (Math.random() - 0.5) * 0.25, speedY: (Math.random() - 0.5) * 0.25
             });
         }
 
-        function animateParticles() {
-            if (!isTabActive) {
-                requestAnimationFrame(animateParticles);
-                return;
-            }
+        function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const isLight = document.documentElement.classList.contains('light');
-            ctx.fillStyle = isLight ? 'rgba(37, 99, 235, 0.14)' : 'rgba(125, 178, 255, 0.12)';
+            ctx.fillStyle = document.documentElement.classList.contains('light') ? 'rgba(37, 99, 235, 0.12)' : 'rgba(255, 255, 255, 0.1)';
             particles.forEach(p => {
-                p.x += p.speedX;
-                p.y += p.speedY;
-                if (p.x < 0) p.x = canvas.width;
-                if (p.x > canvas.width) p.x = 0;
-                if (p.y < 0) p.y = canvas.height;
-                if (p.y > canvas.height) p.y = 0;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fill();
+                p.x += p.speedX; p.y += p.speedY;
+                if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
             });
-            requestAnimationFrame(animateParticles);
+            requestAnimationFrame(animate);
         }
-        animateParticles();
+        animate();
 
-        document.addEventListener('visibilitychange', () => {
-            isTabActive = !document.hidden;
-        });
-
-        // ============================================================
-        // 2. THEME (Dark/Light)
-        // ============================================================
+        // Theme & Dropdown
         const htmlRoot = document.documentElement;
         const themeIcon = document.getElementById('themeIcon');
-
         function setTheme(mode) {
             if (mode === 'light') {
-                htmlRoot.classList.remove('dark');
-                htmlRoot.classList.add('light');
-                localStorage.setItem('zero_theme', 'light');
-                themeIcon.className = 'fa-solid fa-moon';
+                htmlRoot.classList.remove('dark'); htmlRoot.classList.add('light');
+                localStorage.setItem('zero_theme', 'light'); themeIcon.className = 'fa-solid fa-moon';
             } else {
-                htmlRoot.classList.remove('light');
-                htmlRoot.classList.add('dark');
-                localStorage.setItem('zero_theme', 'dark');
-                themeIcon.className = 'fa-solid fa-sun';
+                htmlRoot.classList.remove('light'); htmlRoot.classList.add('dark');
+                localStorage.setItem('zero_theme', 'dark'); themeIcon.className = 'fa-solid fa-sun';
             }
         }
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            setTheme(htmlRoot.classList.contains('dark') ? 'light' : 'dark');
+        });
+        setTheme(localStorage.getItem('zero_theme') || 'dark');
 
-        function toggleTheme() {
-            const isDark = htmlRoot.classList.contains('dark');
-            setTheme(isDark ? 'light' : 'dark');
-        }
-
-        const savedTheme = localStorage.getItem('zero_theme') || 'dark';
-        setTheme(savedTheme);
-
-        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-
-        // ============================================================
-        // 3. LIVE-UHR IN DER WILLKOMMENS-PILLE
-        // ============================================================
-        const liveClockEl = document.getElementById('liveClock');
-        function updateLiveClock() {
-            const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            liveClockEl.textContent = `${hours}:${minutes}`;
-        }
-        updateLiveClock();
-        setInterval(updateLiveClock, 10000);
-
-        // ============================================================
-        // 4. DROPDOWN
-        // ============================================================
         const menuToggle = document.getElementById('menuToggle');
         const dropdownMenu = document.getElementById('dropdownMenu');
+        menuToggle.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('active'); colorPaletteMenu.classList.remove('active'); });
 
-        menuToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            dropdownMenu.classList.toggle('active');
-        });
         window.addEventListener('click', () => {
             dropdownMenu.classList.remove('active');
+            colorPaletteMenu.classList.remove('active');
         });
 
-        // ============================================================
-        // 5. TYPING-EFFEKT
-        // ============================================================
-        const titleElement = document.getElementById('mainTitle');
-        const fullText = "ZERO'S TOOL HUB";
-        let charIndex = 0;
+        // Uhr
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }, 1000);
 
-        function typeTitle() {
-            if (charIndex < fullText.length) {
-                titleElement.textContent = fullText.substring(0, charIndex + 1) + '|';
-                charIndex++;
-                setTimeout(typeTitle, 70);
-            } else {
-                titleElement.textContent = fullText;
-                titleElement.classList.add('typing-done');
-            }
-        }
-
-        window.addEventListener('load', () => {
-            setTimeout(typeTitle, 300);
-        });
-
-        // ============================================================
-        // 6. DYNAMISCHER MAUS-LICHTREFLEX & 3D-KARTEN
-        // ============================================================
+        // Maus-Lichtreflex
         document.querySelectorAll('.liquid-surface').forEach(surface => {
             surface.addEventListener('mousemove', (e) => {
                 const rect = surface.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                surface.style.setProperty('--mouse-x', `${x}px`);
-                surface.style.setProperty('--mouse-y', `${y}px`);
+                surface.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                surface.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
             });
         });
 
-        const cards = document.querySelectorAll('.card');
-        cards.forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -7;
-                const rotateY = ((x - centerX) / centerX) * 7;
-                const inner = card.querySelector('.card-inner');
-                inner.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-            });
-            card.addEventListener('mouseleave', () => {
-                const inner = card.querySelector('.card-inner');
-                inner.style.transform = 'rotateX(0deg) rotateY(0deg)';
-            });
-        });
-
-        // ============================================================
-        // 7. SCROLL (Tool Menu Größe + Back-to-Top + Glass Progress Bar)
-        // ============================================================
+        // Scroll & Back to top
         const backToTopBtn = document.getElementById('backToTop');
-        const toolTitle = document.getElementById('toolMenuTitle');
-        const scrollProgressBar = document.getElementById('scrollProgressBar');
-
         window.addEventListener('scroll', () => {
             const scrollY = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            const scrollPercent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollY / docHeight) * 100)) : 0;
-            scrollProgressBar.style.width = scrollPercent + '%';
-
-            let newSize = 1.5 + (scrollY * 0.015);
-            if (newSize > 2.6) newSize = 2.6;
-            if (newSize < 1.5) newSize = 1.5;
-            toolTitle.style.fontSize = newSize + 'rem';
-
-            if (scrollY > 400) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
-            }
+            document.getElementById('scrollProgressBar').style.width = (scrollY / docHeight) * 100 + '%';
+            if (scrollY > 300) backToTopBtn.classList.add('visible'); else backToTopBtn.classList.remove('visible');
         });
+        backToTopBtn.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-        backToTopBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // ============================================================
-        // 8. ZERO TERMINAL (5x Klick auf Titel, Top-Bar-Button & Shortcuts)
-        // ============================================================
-        let clickCount = 0;
-        let clickTimer = null;
+        // Terminal
+        let clickCount = 0, clickTimer = null;
         const terminalOverlay = document.getElementById('terminalOverlay');
         const terminalOutput = document.getElementById('terminalOutput');
         const terminalInput = document.getElementById('terminalInput');
-        const terminalClose = document.getElementById('terminalClose');
-        const terminalToggleBtn = document.getElementById('terminalToggleBtn');
 
-        function openTerminal() {
-            terminalOverlay.classList.add('open');
-            if (terminalOutput.children.length === 0) {
-                appendTerminalLine('> Willkommen im Zero-Terminal.', '');
-                appendTerminalLine('> Befehle: help, ls, open [entertainment|school|utilities], theme, clear, exit', '');
-            }
-            setTimeout(() => terminalInput.focus(), 40);
-        }
+        function openTerm() { terminalOverlay.classList.add('open'); terminalInput.focus(); }
+        function closeTerm() { terminalOverlay.classList.remove('open'); }
 
-        function closeTerminal() {
-            terminalOverlay.classList.remove('open');
-            terminalInput.value = '';
-        }
-
-        terminalToggleBtn.addEventListener('click', () => {
-            if (terminalOverlay.classList.contains('open')) {
-                closeTerminal();
-            } else {
-                openTerminal();
-            }
-        });
-
-        titleElement.addEventListener('click', () => {
+        document.getElementById('terminalToggleBtn').addEventListener('click', openTerm);
+        document.getElementById('terminalClose').addEventListener('click', closeTerm);
+        document.getElementById('mainTitle').addEventListener('click', () => {
             clearTimeout(clickTimer);
-            clickCount++;
-            if (clickCount >= 5) {
-                openTerminal();
-                clickCount = 0;
-            } else {
-                clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-            }
+            if (++clickCount >= 5) { openTerm(); clickCount = 0; }
+            else clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
         });
-
-        function appendTerminalLine(text, type = '') {
-            const line = document.createElement('div');
-            if (type === 'input') {
-                line.innerHTML = `<span class="prompt">$</span> ${text}`;
-            } else {
-                line.textContent = text;
-            }
-            terminalOutput.appendChild(line);
-            terminalOutput.scrollTop = terminalOutput.scrollHeight;
-        }
-
-        function processCommand(cmd) {
-            const trimmed = cmd.trim().toLowerCase();
-            if (trimmed === '') return;
-            appendTerminalLine(trimmed, 'input');
-            let response = '';
-            switch (trimmed) {
-                case 'help':
-                    response = 'Befehle: help, ls, open [entertainment|school|utilities], theme, clear, exit';
-                    break;
-                case 'ls':
-                    response = 'Verzeichnisse: entertainment/  school/  utilities/';
-                    break;
-                case 'open entertainment':
-                    response = 'Öffne Entertainment...';
-                    setTimeout(() => { window.location.href = 'entertainment/'; }, 350);
-                    break;
-                case 'open school':
-                    response = 'Öffne School...';
-                    setTimeout(() => { window.location.href = 'school/'; }, 350);
-                    break;
-                case 'open utilities':
-                    response = 'Öffne Utilities...';
-                    setTimeout(() => { window.location.href = 'utilities/'; }, 350);
-                    break;
-                case 'theme':
-                    toggleTheme();
-                    response = `Theme gewechselt zu: ${htmlRoot.classList.contains('dark') ? 'Dark' : 'Light'}`;
-                    break;
-                case 'clear':
-                    terminalOutput.innerHTML = '';
-                    return;
-                case 'exit':
-                    closeTerminal();
-                    return;
-                default:
-                    response = `Unbekannt: "${trimmed}". Tippe "help".`;
-            }
-            if (response) {
-                const line = document.createElement('div');
-                line.textContent = response;
-                terminalOutput.appendChild(line);
-                terminalOutput.scrollTop = terminalOutput.scrollHeight;
-            }
-        }
 
         terminalInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
-                const cmd = terminalInput.value;
+                const val = terminalInput.value.trim().toLowerCase();
                 terminalInput.value = '';
-                processCommand(cmd);
+                if(val === 'help') terminalOutput.innerHTML += `<div>Befehle: help, theme, clear, exit</div>`;
+                else if(val === 'clear') terminalOutput.innerHTML = '';
+                else if(val === 'theme') { setTheme(htmlRoot.classList.contains('dark') ? 'light' : 'dark'); terminalOutput.innerHTML += `<div>Theme gewechselt.</div>`; }
+                else if(val === 'exit') closeTerm();
+                else terminalOutput.innerHTML += `<div>Unbekannter Befehl: ${val}</div>`;
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
             }
         });
 
-        terminalClose.addEventListener('click', closeTerminal);
-
-        terminalOverlay.addEventListener('click', (e) => {
-            if (e.target === terminalOverlay) {
-                closeTerminal();
-            }
-        });
-
-        // ============================================================
-        // 9. TASTATUR-SCHNELLNAVIGATION (1, 2, 3, T, /, Strg+K, ESC)
-        // ============================================================
-        document.addEventListener('keydown', (e) => {
-            const isTerminalOpen = terminalOverlay.classList.contains('open');
-            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-
-            // Strg+K / Cmd+K öffnet oder schließt das Terminal jederzeit
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                isTerminalOpen ? closeTerminal() : openTerminal();
-                return;
-            }
-
-            // ESC schließt Terminal oder Dropdown
-            if (e.key === 'Escape') {
-                if (isTerminalOpen) closeTerminal();
-                dropdownMenu.classList.remove('active');
-                return;
-            }
-
-            // Keine weiteren Shortcuts auslösen, wenn im Terminal-Input getippt wird
-            if (isTerminalOpen || activeTag === 'input' || activeTag === 'textarea') {
-                return;
-            }
-
-            if (e.key === '/') {
-                e.preventDefault();
-                openTerminal();
-            } else if (e.key.toLowerCase() === 't') {
-                toggleTheme();
-            } else if (e.key === '1') {
-                window.location.href = 'entertainment/';
-            } else if (e.key === '2') {
-                window.location.href = 'school/';
-            } else if (e.key === '3') {
-                window.location.href = 'utilities/';
-            }
-        });
-
-        // ============================================================
-        // 10. COPYRIGHT
-        // ============================================================
         document.getElementById('year').textContent = new Date().getFullYear();
     </script>
 </body>
