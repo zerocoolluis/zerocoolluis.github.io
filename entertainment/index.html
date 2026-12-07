@@ -1,172 +1,93 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entertainment // ZEROS HUB</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <style>
-        :root {
-            --bg-color: #03050a;
-            --card-bg: rgba(15, 20, 30, 0.6);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --accent-color: #ff007f;
-            --text-color: #f0f6fc;
-            --text-muted: #8b949e;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03050a">
+<title>Entertainment · ZERO'S TOOL HUB</title>
+<meta name="description" content="Entertainment-Bereich von Zero's Tool Hub: Videoplayer und kommende Rubriken.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#03050a;--card:rgba(15,20,30,.62);--line:rgba(255,255,255,.1);--a:#ff007f;--glow:rgba(255,0,127,.28);--txt:#f0f6fc;--mute:#9aa4b2;--ok:#00ff7f;color-scheme:dark}
+html.light{--bg:#f3f5fa;--card:rgba(255,255,255,.8);--line:rgba(0,0,0,.1);--a:#d6006b;--glow:rgba(214,0,107,.22);--txt:#0f172a;--mute:#52627c;--ok:#047857;color-scheme:light}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font:400 1rem/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding:calc(36px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40rem 30rem at 85% -5%,var(--glow),transparent 70%),radial-gradient(34rem 26rem at -5% 100%,color-mix(in srgb,var(--a) 14%,transparent),transparent 70%)}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,.back,.badge{font-family:Orbitron,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+.back{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 20px;margin-bottom:28px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mute);text-decoration:none;font-size:.82rem;font-weight:700;transition:.25s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.back:hover{border-color:var(--a);color:var(--a);transform:translateX(-4px);box-shadow:0 0 15px var(--glow)}
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: 'Inter', sans-serif;
-            padding: 40px 20px;
-            min-height: 100vh;
-        }
+header{margin-bottom:36px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.2;margin-bottom:8px;text-shadow:0 0 20px var(--glow)}
+header p{color:var(--mute)}
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            animation: fadeIn 0.6s ease forwards;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(8, 12, 22, 0.85);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 10px 20px;
-            border-radius: 12px;
-            text-decoration: none;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            margin-bottom: 30px;
-            transition: all 0.3s ease;
-            backdrop-filter: blur(10px);
-        }
-
-        .back-btn:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-            transform: translateX(-4px);
-            box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
-        }
-
-        header {
-            margin-bottom: 40px;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 20px;
-        }
-
-        h1 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color: #fff;
-            text-shadow: 0 0 20px rgba(255, 0, 127, 0.3);
-        }
-        
-        p { color: var(--text-muted); }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 25px;
-        }
-
-        .tool-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 2.5rem 2rem;
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-            color: var(--text-color);
-            display: block;
-            text-decoration: none;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-        }
-
-        .tool-card:hover {
-            border-color: var(--accent-color);
-            background: rgba(20, 25, 40, 0.9);
-            transform: translateY(-8px);
-            box-shadow: 0 15px 40px rgba(255, 0, 127, 0.25);
-        }
-
-        .tool-card h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.25rem;
-            margin-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .tool-card p {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        .badge {
-            font-size: 0.65rem;
-            padding: 5px 10px;
-            border-radius: 6px;
-            background: rgba(255, 0, 127, 0.15);
-            color: var(--accent-color);
-            text-transform: uppercase;
-            font-family: 'Orbitron', sans-serif;
-            border: 1px solid rgba(255, 0, 127, 0.3);
-        }
-
-        .badge.active {
-            background: rgba(0, 255, 127, 0.15);
-            color: #00ff7f;
-            border-color: rgba(0, 255, 127, 0.3);
-        }
-    </style>
+.grid{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}
+.card{position:relative;display:flex;flex-direction:column;gap:12px;height:100%;padding:2.2rem 2rem;border-radius:18px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:1.2rem}
+.card p{color:var(--mute);font-size:.95rem}
+.badge{font-size:.65rem;font-weight:700;padding:5px 10px;border-radius:6px;text-transform:uppercase;white-space:nowrap;color:var(--a);background:color-mix(in srgb,var(--a) 14%,transparent);border:1px solid color-mix(in srgb,var(--a) 30%,transparent)}
+.on .badge{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.go{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);color:var(--a);font:700 .78rem Orbitron,sans-serif}
+a.card:hover{transform:translateY(-8px);border-color:var(--a);box-shadow:0 18px 44px var(--glow)}
+a.card:active{transform:scale(.98)}
+a.card:hover .go .i{transform:translateX(4px)}
+.go .i{transition:transform .25s}
+.soon{border-style:dashed;opacity:.75}
+.soon h2{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* Theme vom Hub übernehmen */
+try{const t=JSON.parse(localStorage.getItem('zero_hub_v2')||'{}').theme;if(t==='light'){document.documentElement.className='light';document.querySelector('meta[name=theme-color]').content='#f3f5fa'}}catch{}
+</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="back" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
 
-<div class="container">
-    <a href="../index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> Zurück zur Startseite</a>
+<main>
+  <a href="../index.html" class="back"><svg class="i"><use href="#back"/></svg> Zurück zur Startseite</a>
 
-    <header>
-        <h1>Entertainment Bereich</h1>
-        <p>Übersicht der Entertainment-Rubriken.</p>
-    </header>
+  <header>
+    <h1>Entertainment</h1>
+    <p>Medien und Freizeit-Tools an einem Ort.</p>
+  </header>
 
-    <div class="grid">
-        <a href="videoplayer/index.html" class="tool-card">
-            <h3>Videoplayer <span class="badge active">Aktiv</span></h3>
-            <p>Starte den Videoplayer, um deine Medieninhalte abzuspielen.</p>
-        </a>
-
-        <div class="tool-card">
-            <h3>Rubrik 1 <span class="badge">In Programmierung</span></h3>
-            <p>Dieser Bereich wird aktuell entwickelt und aufgebaut.</p>
-        </div>
-        <div class="tool-card">
-            <h3>Rubrik 2 <span class="badge">In Programmierung</span></h3>
-            <p>Dieser Bereich wird aktuell entwickelt und aufgebaut.</p>
-        </div>
-        <div class="tool-card">
-            <h3>Rubrik 3 <span class="badge">In Programmierung</span></h3>
-            <p>Dieser Bereich wird aktuell entwickelt und aufgebaut.</p>
-        </div>
-    </div>
-</div>
-
+  <ul class="grid">
+    <li>
+      <a href="videoplayer/index.html" class="card on">
+        <div class="top"><h2>Videoplayer</h2><span class="badge">Aktiv</span></div>
+        <p>Spiele deine Videos und Medieninhalte direkt im Browser ab.</p>
+        <span class="go">Öffnen <svg class="i"><use href="#go"/></svg></span>
+      </a>
+    </li>
+    <li><div class="card soon" aria-disabled="true">
+      <div class="top"><h2>Rubrik 1</h2><span class="badge">In Arbeit</span></div>
+      <p>Dieser Bereich wird gerade gebaut.</p>
+      <span class="go" style="color:var(--mute)">Bald verfügbar <svg class="i"><use href="#lock"/></svg></span>
+    </div></li>
+    <li><div class="card soon" aria-disabled="true">
+      <div class="top"><h2>Rubrik 2</h2><span class="badge">In Arbeit</span></div>
+      <p>Dieser Bereich wird gerade gebaut.</p>
+      <span class="go" style="color:var(--mute)">Bald verfügbar <svg class="i"><use href="#lock"/></svg></span>
+    </div></li>
+    <li><div class="card soon" aria-disabled="true">
+      <div class="top"><h2>Rubrik 3</h2><span class="badge">In Arbeit</span></div>
+      <p>Dieser Bereich wird gerade gebaut.</p>
+      <span class="go" style="color:var(--mute)">Bald verfügbar <svg class="i"><use href="#lock"/></svg></span>
+    </div></li>
+  </ul>
+</main>
 </body>
 </html>
