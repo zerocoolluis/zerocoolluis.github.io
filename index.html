@@ -1,1618 +1,469 @@
 <!DOCTYPE html>
-<html lang="de" class="dark" id="html-root" style="--user-primary: #5b9aff; --user-glow: rgba(91, 154, 255, 0.45); --glass-blur: 30px; --card-radius: 26px;">
+<html lang="de" class="dark">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>ZERO'S TOOL HUB // Ultimate Max-Overdrive Edition</title>
-    <meta name="description" content="Deine zentrale Anlaufstelle für clevere Tools, Widgets und Medien." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030712">
+<title>ZERO'S TOOL HUB</title>
+<meta name="description" content="Deine zentrale Anlaufstelle für clevere Tools, Widgets und Medien.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#030712;--glass:rgba(13,20,38,.68);--glass-strong:rgba(10,15,30,.94);--line:rgba(255,255,255,.1);--hi:rgba(255,255,255,.2);--txt:#f8fafc;--mute:#94a3b8;--p:#5b9aff;--glow:rgba(91,154,255,.45);--gold:#fbbf24;--pink:#f43f5e;--green:#10b981;--blur:30px;--r:26px;--shadow:0 20px 50px rgba(0,0,0,.55),inset 0 1px 1px var(--hi);color-scheme:dark}
+html.light{--bg:#eef3fa;--glass:rgba(255,255,255,.78);--glass-strong:rgba(255,255,255,.96);--line:rgba(0,0,0,.09);--hi:#fff;--txt:#0f172a;--mute:#52627c;--gold:#b45309;--pink:#e11d48;--green:#047857;--shadow:0 15px 38px rgba(31,45,80,.1),inset 0 1px 1px var(--hi);color-scheme:light}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font:400 1rem/1.6 Inter,system-ui,sans-serif;min-height:100vh;padding:calc(22px + env(safe-area-inset-top)) 18px calc(80px + env(safe-area-inset-bottom));overflow-x:hidden;transition:background .4s,color .3s}
+:focus-visible{outline:2px solid var(--p);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.orbit,.fx{font-family:Orbitron,sans-serif}
 
-    <style>
-        /* ===== MASTER LIQUID GLASS & CYBERNETIC VARIABLEN ===== */
-        :root {
-            --bg: #030712;
-            --glass-bg: rgba(13, 20, 38, 0.68);
-            --glass-bg-strong: rgba(10, 15, 30, 0.94);
-            --glass-border: rgba(255, 255, 255, 0.1);
-            --glass-border-hover: var(--user-primary);
-            --glass-highlight: rgba(255, 255, 255, 0.22);
-            --glass-sheen: color-mix(in srgb, var(--user-primary) 24%, transparent);
-            --text-light: #f8fafc;
-            --text-muted: #94a3b8;
-            --primary: var(--user-primary, #5b9aff);
-            --primary-glow: var(--user-glow, rgba(91, 154, 255, 0.45));
-            --accent-gold: #fbbf24;
-            --accent-pink: #f43f5e;
-            --accent-emerald: #10b981;
-            --accent-purple: #a855f7;
-            --shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 1px var(--glass-highlight);
-            --shadow-hover: 0 30px 75px var(--primary-glow), inset 0 1px 2px rgba(255, 255, 255, 0.35);
-            --text-color: var(--text-light);
-        }
+/* Hintergrund */
+.bar{position:fixed;top:0;left:0;right:0;height:4px;z-index:2000;background:linear-gradient(90deg,var(--p),var(--pink),var(--gold),var(--green));transform:scaleX(0);transform-origin:left;box-shadow:0 0 16px var(--glow)}
+.orbs{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:.5;will-change:transform}
+.o1{width:36rem;height:36rem;top:-12rem;left:-10rem;background:radial-gradient(circle,var(--p),transparent 70%);animation:fl 18s ease-in-out infinite alternate}
+.o2{width:32rem;height:32rem;top:35%;right:-12rem;background:radial-gradient(circle,var(--pink),transparent 70%);animation:fl 23s ease-in-out infinite alternate-reverse}
+.o3{width:34rem;height:34rem;bottom:-14rem;left:25%;background:radial-gradient(circle,var(--gold),transparent 70%);animation:fl 21s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(60px,45px) scale(1.15)}}
+#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.75}
 
-        html.light {
-            --bg: #eef3fa;
-            --glass-bg: rgba(255, 255, 255, 0.78);
-            --glass-bg-strong: rgba(255, 255, 255, 0.96);
-            --glass-border: rgba(0, 0, 0, 0.09);
-            --glass-border-hover: var(--user-primary);
-            --glass-highlight: rgba(255, 255, 255, 1);
-            --glass-sheen: color-mix(in srgb, var(--user-primary) 15%, transparent);
-            --text-light: #0f172a;
-            --text-muted: #5a6b85;
-            --primary: var(--user-primary, #2563eb);
-            --primary-glow: var(--user-glow, rgba(37, 99, 235, 0.3));
-            --accent-gold: #d97706;
-            --accent-pink: #e11d48;
-            --accent-emerald: #059669;
-            --accent-purple: #7c3aed;
-            --shadow: 0 15px 38px rgba(31, 45, 80, 0.08), inset 0 1px 1px var(--glass-highlight);
-            --shadow-hover: 0 25px 55px var(--primary-glow), inset 0 1px 2px #ffffff;
-            --text-color: var(--text-light);
-        }
+/* Glas */
+.glass{background:var(--glass);backdrop-filter:blur(var(--blur)) saturate(200%);-webkit-backdrop-filter:blur(var(--blur)) saturate(200%);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(500px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--p) 22%,transparent),transparent 50%);opacity:0;transition:opacity .3s}
+@media(hover:hover){.glass:hover::after{opacity:1}}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .6s cubic-bezier(.16,1,.3,1)}
+.rv.in{opacity:1;transform:none}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            scroll-behavior: smooth;
-        }
+/* Top-Leiste */
+.top{position:sticky;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;margin-bottom:30px;border-radius:22px;background:var(--glass-strong);backdrop-filter:blur(30px) saturate(200%);-webkit-backdrop-filter:blur(30px) saturate(200%);border:1px solid var(--line);box-shadow:var(--shadow);z-index:100}
+.brand{display:flex;align-items:center;gap:10px;font:900 .85rem Orbitron,sans-serif;color:var(--p);padding:8px 14px;border-radius:14px;background:color-mix(in srgb,var(--p) 14%,transparent);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;font:700 .75rem Orbitron,sans-serif;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pu 2s infinite}
+@keyframes pu{50%{transform:scale(1.35);opacity:.6}}
+.acts{display:flex;gap:8px}
+.ibtn{height:44px;min-width:44px;padding:0 14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);color:var(--p);display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 .78rem Orbitron,sans-serif;transition:.2s}
+.ibtn:hover{border-color:var(--p);box-shadow:0 0 22px var(--glow);transform:translateY(-2px)}
+.ibtn:active{transform:scale(.94)}
 
-        body {
-            background: var(--bg);
-            color: var(--text-color);
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            padding: 25px 18px 80px;
-            line-height: 1.6;
-            transition: background 0.4s ease, color 0.3s ease;
-            overflow-x: hidden;
-            position: relative;
-        }
+/* Design Studio */
+.drawer{position:fixed;top:calc(78px + env(safe-area-inset-top));right:18px;width:340px;max-width:calc(100vw - 36px);max-height:calc(100vh - 100px);overflow-y:auto;background:var(--glass-strong);backdrop-filter:blur(40px) saturate(200%);-webkit-backdrop-filter:blur(40px) saturate(200%);border:1px solid var(--p);border-radius:26px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6);opacity:0;transform:translateY(-12px) scale(.96);pointer-events:none;visibility:hidden;transition:.28s cubic-bezier(.16,1,.3,1);z-index:500}
+.drawer.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.dh{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.dh h3{font:700 .95rem Orbitron,sans-serif;color:var(--p)}
+.sec{margin-bottom:16px}
+.lbl{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;margin-bottom:8px}
+.lbl b{color:var(--p);font-family:Orbitron,sans-serif}
+.cprow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(127,127,127,.08);margin-bottom:10px;font-size:.8rem;color:var(--mute)}
+input[type=color]{-webkit-appearance:none;appearance:none;border:0;width:48px;height:44px;background:none;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:2px solid #fff;border-radius:12px}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw button{aspect-ratio:1;border-radius:12px;border:2px solid rgba(255,255,255,.3)}
+.sw button:active{transform:scale(.88)}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{padding:10px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid var(--line);font:700 .72rem Orbitron,sans-serif;display:flex;align-items:center;gap:8px;transition:.2s}
+.pill:hover{border-color:var(--p);background:color-mix(in srgb,var(--p) 15%,transparent)}
+input[type=range]{width:100%;accent-color:var(--p);cursor:pointer}
 
-        /* ===== TOP SCROLL PROGRESS BAR ===== */
-        .scroll-progress-wrap {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 6px;
-            z-index: 2000;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(8px);
-        }
-        .scroll-progress-bar {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--primary), var(--accent-pink), var(--accent-gold), var(--accent-emerald));
-            background-size: 200% 100%;
-            animation: rainbowBar 4s linear infinite;
-            box-shadow: 0 0 20px var(--primary-glow);
-            transition: width 0.06s ease-out;
-        }
-        @keyframes rainbowBar {
-            0% { background-position: 0% 50%; }
-            100% { background-position: 200% 50%; }
-        }
+/* Header */
+header{text-align:center;margin:20px 0 40px}
+h1{font:900 clamp(2.3rem,6vw,4.4rem)/1.15 Orbitron,sans-serif;letter-spacing:2px;background:linear-gradient(135deg,var(--p),var(--pink),var(--gold),var(--p));background-size:300% 300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gf 7s ease-in-out infinite alternate;filter:drop-shadow(0 0 30px var(--glow))}
+@keyframes gf{50%{background-position:100% 50%}100%{background-position:0 50%}}
+.by{font:700 .95rem Orbitron,sans-serif;color:var(--gold);letter-spacing:5px;text-transform:uppercase;margin-top:6px}
+#greet{margin-top:18px;font-size:1.05rem}
+#date{color:var(--mute);font-size:.9rem}
 
-        /* ===== AMBIENT ORBS & INTERAKTIVER PARTIKEL-CANVAS ===== */
-        .ambient-orbs {
-            position: fixed;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(135px);
-            opacity: 0.55;
-            transition: background 0.6s ease;
-        }
-        .orb-1 {
-            width: 38rem;
-            height: 38rem;
-            top: -12rem;
-            left: -10rem;
-            background: radial-gradient(circle, var(--primary), transparent 70%);
-            animation: floatOrb1 18s ease-in-out infinite alternate;
-        }
-        .orb-2 {
-            width: 34rem;
-            height: 34rem;
-            top: 35%;
-            right: -12rem;
-            background: radial-gradient(circle, var(--accent-pink), transparent 70%);
-            animation: floatOrb2 23s ease-in-out infinite alternate;
-        }
-        .orb-3 {
-            width: 36rem;
-            height: 36rem;
-            bottom: -14rem;
-            left: 25%;
-            background: radial-gradient(circle, var(--accent-gold), transparent 70%);
-            animation: floatOrb3 21s ease-in-out infinite alternate;
-        }
-        @keyframes floatOrb1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(65px, 50px) scale(1.15); } }
-        @keyframes floatOrb2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-55px, -65px) scale(1.12); } }
-        @keyframes floatOrb3 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(45px, -50px) scale(1.18); } }
+/* Sektionen */
+.sh{text-align:center;margin:46px 0 26px}
+.sh h2{font:900 1.55rem Orbitron,sans-serif;color:var(--p);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 26px var(--glow)}
+.sh p{color:var(--mute);font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:26px;margin-bottom:56px}
 
-        #bg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.7;
-        }
+/* Karten */
+.card{padding:34px 28px;display:flex;flex-direction:column;justify-content:space-between;min-height:290px}
+.card:hover{transform:translateY(-8px);border-color:var(--p);box-shadow:0 30px 70px var(--glow),inset 0 1px 2px var(--hi)}
+.card:active{transform:scale(.98)}
+.shine{position:absolute;top:0;left:-130%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:skewX(-25deg);transition:left .7s;pointer-events:none}
+.card:hover .shine{left:160%}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+.ico{width:64px;height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;background:rgba(127,127,127,.1);border:1px solid var(--line);transition:transform .35s}
+.card:hover .ico{transform:scale(1.1) rotate(6deg)}
+.star{position:relative;z-index:3;width:44px;height:44px;border-radius:12px;background:rgba(127,127,127,.1);border:1px solid var(--line);color:var(--mute);transition:.2s}
+.star.on{color:var(--gold);border-color:var(--gold);background:rgba(251,191,36,.15);box-shadow:0 0 15px rgba(251,191,36,.3)}
+.card h3{font:700 1.4rem Orbitron,sans-serif;margin-bottom:10px;transition:color .2s}
+.card:hover h3{color:var(--p)}
+.card p{color:var(--mute);margin-bottom:20px}
+.card a.go{color:inherit;text-decoration:none;display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line);font:700 .78rem Orbitron,sans-serif;color:var(--p)}
+.card a.go::after{content:"";position:absolute;inset:0;z-index:2}
 
-        /* ===== LIQUID GLASS BASISKLASSE ===== */
-        .liquid-surface {
-            background: var(--glass-bg);
-            backdrop-filter: blur(var(--glass-blur)) saturate(205%);
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(205%);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--card-radius);
-            box-shadow: var(--shadow);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.3s ease, box-shadow 0.3s ease, border-radius 0.3s ease;
-        }
+/* Widgets */
+.wg{padding:26px;display:flex;flex-direction:column;gap:14px}
+.wh{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.wh h3{font:700 1.05rem Orbitron,sans-serif;color:var(--p);display:flex;gap:10px;align-items:center}
+.wh small{font-size:.75rem;color:var(--mute)}
+.modes{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.mode.on{border-color:var(--p);color:var(--p);background:color-mix(in srgb,var(--p) 18%,transparent)}
+.time{font:900 3rem Orbitron,sans-serif;text-align:center;letter-spacing:3px;text-shadow:0 0 25px var(--glow);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;justify-content:center}
+.wb{padding:10px 16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.12);font:700 .78rem Orbitron,sans-serif;display:inline-flex;align-items:center;gap:6px;transition:.2s}
+.wb.main{background:color-mix(in srgb,var(--p) 25%,transparent);border-color:var(--p);color:var(--p)}
+.wb:active{transform:scale(.95)}
+textarea{width:100%;min-height:150px;background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--txt);font:inherit;font-size:.95rem;resize:vertical;outline:none;transition:border-color .2s}
+html.light textarea{background:rgba(15,23,42,.05)}
+textarea:focus{border-color:var(--p)}
+.scr{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:700 1.45rem Orbitron,sans-serif;text-align:right;min-height:58px;overflow-x:auto;white-space:nowrap}
+html.light .scr{background:rgba(15,23,42,.06)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{padding:13px 0;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.1);font:700 .95rem Orbitron,sans-serif;transition:.12s}
+.keys button:active{transform:scale(.92);background:color-mix(in srgb,var(--p) 25%,transparent)}
+.keys .op{color:var(--p);background:color-mix(in srgb,var(--p) 12%,transparent)}
+.keys .eq{background:var(--p);color:#fff;border-color:var(--p);grid-column:span 3}
 
-        .liquid-surface::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            border-radius: inherit;
-            background: radial-gradient(
-                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                var(--glass-sheen),
-                transparent 50%
-            );
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 0;
-        }
-        .liquid-surface:hover::after { opacity: 1; }
+/* Info */
+.info{padding:34px;margin-bottom:40px}
+.info h2{font:700 1.3rem Orbitron,sans-serif;color:var(--p);margin-bottom:14px}
+.info>p{color:var(--mute);margin-bottom:24px}
+.log{list-style:none}
+.log li{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+.log li:last-child{border:0}
+.log b{font:700 .7rem Orbitron,sans-serif;padding:5px 13px;border-radius:999px;color:var(--pink);background:color-mix(in srgb,var(--pink) 15%,transparent);border:1px solid color-mix(in srgb,var(--pink) 30%,transparent);white-space:nowrap}
+footer{margin-top:50px;padding-top:26px;border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:.9rem}
+kbd{font:700 .75rem Orbitron,sans-serif;padding:2px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(127,127,127,.12)}
+.up{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:24px;width:52px;height:52px;border-radius:16px;background:var(--glass-strong);backdrop-filter:blur(25px);border:1px solid var(--p);color:var(--p);font-size:1.2rem;z-index:900;opacity:0;transform:translateY(24px);pointer-events:none;transition:.3s}
+.up.on{opacity:1;transform:none;pointer-events:auto}
 
-        /* ===== SCROLL-REVEAL ANIMATIONEN ===== */
-        .reveal-on-scroll {
-            opacity: 0;
-            transform: translateY(35px) scale(0.97);
-            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .reveal-on-scroll.is-visible {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        .container {
-            position: relative;
-            z-index: 1;
-            max-width: 1240px;
-            margin: 0 auto;
-        }
-
-        /* ===== STICKY TOP NAVIGATION BAR ===== */
-        .top-bar {
-            position: sticky;
-            top: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 16px;
-            margin-bottom: 35px;
-            border-radius: 22px;
-            background: var(--glass-bg-strong);
-            backdrop-filter: blur(35px) saturate(210%);
-            -webkit-backdrop-filter: blur(35px) saturate(210%);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow);
-            z-index: 100;
-        }
-
-        .brand-cluster {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .hub-brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            border-radius: 14px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 900;
-            color: var(--primary);
-            background: color-mix(in srgb, var(--primary) 14%, transparent);
-            border: 1px solid var(--glass-border);
-        }
-
-        .system-mini-stats {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            font-family: 'Orbitron', sans-serif;
-        }
-        .stat-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--glass-border);
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--accent-emerald);
-            box-shadow: 0 0 10px var(--accent-emerald);
-            animation: pulseDot 2s infinite;
-        }
-        @keyframes pulseDot {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.35); opacity: 0.6; }
-        }
-
-        .top-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            position: relative;
-        }
-
-        .glass-icon-btn {
-            background: var(--glass-bg);
-            border: 1px solid var(--glass-border);
-            color: var(--primary);
-            height: 46px;
-            padding: 0 14px;
-            border-radius: 14px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-        }
-        .glass-icon-btn:hover {
-            border-color: var(--primary);
-            box-shadow: 0 0 24px var(--primary-glow);
-            transform: translateY(-2px);
-        }
-        .glass-icon-btn:active {
-            transform: scale(0.94);
-        }
-
-        /* ===== MEGA DESIGN STUDIO PANEL (MODAL / DRAWER) ===== */
-        .designer-drawer {
-            position: fixed;
-            top: 85px;
-            right: 20px;
-            width: 340px;
-            max-width: calc(100vw - 40px);
-            max-height: calc(100vh - 110px);
-            overflow-y: auto;
-            background: var(--glass-bg-strong);
-            backdrop-filter: blur(40px) saturate(220%);
-            -webkit-backdrop-filter: blur(40px) saturate(220%);
-            border: 1px solid var(--primary);
-            border-radius: 26px;
-            padding: 24px;
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), inset 0 1px 1px var(--glass-highlight);
-            opacity: 0;
-            transform: translateY(-15px) scale(0.95);
-            pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
-            z-index: 500;
-        }
-        .designer-drawer.active {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
-        }
-        .designer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 18px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--glass-border);
-        }
-        .designer-header h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.95rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .close-mini-btn {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid var(--glass-border);
-            color: var(--text-muted);
-            width: 32px;
-            height: 32px;
-            border-radius: 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .designer-section {
-            margin-bottom: 18px;
-        }
-        .designer-label {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-color);
-            margin-bottom: 8px;
-        }
-        .designer-label span {
-            color: var(--primary);
-            font-family: 'Orbitron', sans-serif;
-        }
-
-        /* Vollfarb-Picker + Swatches */
-        .full-color-row {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: rgba(255,255,255,0.04);
-            padding: 10px;
-            border-radius: 14px;
-            border: 1px solid var(--glass-border);
-            margin-bottom: 10px;
-        }
-        .native-color-btn {
-            -webkit-appearance: none;
-            border: none;
-            width: 48px;
-            height: 44px;
-            border-radius: 12px;
-            cursor: pointer;
-            background: transparent;
-        }
-        .native-color-btn::-webkit-color-swatch-wrapper { padding: 0; }
-        .native-color-btn::-webkit-color-swatch { border: 2px solid #fff; border-radius: 12px; }
-
-        .swatch-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 8px;
-        }
-        .swatch-item {
-            aspect-ratio: 1;
-            border-radius: 12px;
-            cursor: pointer;
-            border: 2px solid rgba(255,255,255,0.25);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .swatch-item:active { transform: scale(0.88); }
-
-        .theme-preset-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        .preset-pill-btn {
-            padding: 10px;
-            border-radius: 12px;
-            background: rgba(255,255,255,0.05);
-            border: 1px solid var(--glass-border);
-            color: var(--text-color);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-        .preset-pill-btn:hover {
-            border-color: var(--primary);
-            background: color-mix(in srgb, var(--primary) 15%, transparent);
-        }
-
-        .range-control {
-            width: 100%;
-            accent-color: var(--primary);
-            height: 6px;
-            cursor: pointer;
-        }
-
-        /* Dropdown Menü */
-        .dropdown-menu {
-            position: absolute;
-            top: 58px;
-            right: 0;
-            width: 245px;
-            background: var(--glass-bg-strong);
-            backdrop-filter: blur(35px);
-            border: 1px solid var(--glass-border);
-            border-radius: 18px;
-            box-shadow: var(--shadow);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            opacity: 0;
-            transform: translateY(-8px) scale(0.98);
-            pointer-events: none;
-            transition: all 0.25s ease;
-            z-index: 200;
-        }
-        .dropdown-menu.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-        .dropdown-item {
-            padding: 15px 18px;
-            color: var(--text-color);
-            text-decoration: none;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.82rem;
-            border-bottom: 1px solid var(--glass-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            transition: background 0.2s;
-        }
-        .dropdown-item:hover { background: color-mix(in srgb, var(--primary) 16%, transparent); }
-        .dropdown-item:last-child { border-bottom: none; }
-
-        /* ===== HERO HEADER ===== */
-        header {
-            text-align: center;
-            margin: 25px 0 35px;
-        }
-
-        .main-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(2.4rem, 6vw, 4.6rem);
-            font-weight: 900;
-            letter-spacing: 2px;
-            background: linear-gradient(135deg, var(--primary), var(--accent-pink), var(--accent-gold), var(--primary));
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: gradientFlow 6s ease-in-out infinite alternate;
-            filter: drop-shadow(0 0 35px var(--primary-glow));
-            line-height: 1.15;
-        }
-        @keyframes gradientFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .creator-tag {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1rem;
-            color: var(--accent-gold);
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            text-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
-            margin-top: 8px;
-        }
-
-        /* ===== SUCHE & FILTER-LEISTE ===== */
-        .control-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 22px;
-            margin-bottom: 40px;
-        }
-
-        .search-box {
-            flex: 1;
-            min-width: 240px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 10px 16px;
-            transition: border-color 0.25s;
-        }
-        .search-box:focus-within {
-            border-color: var(--primary);
-            box-shadow: 0 0 20px var(--primary-glow);
-        }
-        .search-box input {
-            flex: 1;
-            background: transparent;
-            border: none;
-            outline: none;
-            color: var(--text-color);
-            font-family: 'Inter', sans-serif;
-            font-size: 0.95rem;
-        }
-
-        .filter-pills {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .filter-btn {
-            padding: 9px 16px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--glass-border);
-            color: var(--text-muted);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.25s;
-        }
-        .filter-btn.active, .filter-btn:hover {
-            background: color-mix(in srgb, var(--primary) 18%, transparent);
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        /* ===== SECTION HEADINGS (DYNAMIC SCROLL SCALE) ===== */
-        .section-heading-wrap {
-            text-align: center;
-            margin: 50px 0 28px;
-        }
-        .dynamic-section-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.65rem;
-            font-weight: 900;
-            color: var(--primary);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            text-shadow: 0 0 28px var(--primary-glow);
-            transition: transform 0.2s ease-out;
-        }
-        .section-subtitle {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-top: 6px;
-        }
-
-        /* ===== HAUPT-BEREICHE (ENTERTAINMENT, SCHOOL, UTILITIES) ===== */
-        .hub-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-            gap: 30px;
-            margin-bottom: 60px;
-        }
-
-        .hub-card {
-            padding: 36px 28px;
-            text-decoration: none;
-            color: var(--text-color);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-        }
-        .hub-card:hover {
-            transform: translateY(-8px) scale(1.01);
-            border-color: var(--primary);
-            box-shadow: var(--shadow-hover);
-        }
-        .hub-card:active {
-            transform: scale(0.97);
-        }
-
-        .card-shine {
-            position: absolute;
-            top: 0;
-            left: -130%;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
-            transform: skewX(-25deg);
-            transition: left 0.7s ease;
-            pointer-events: none;
-        }
-        .hub-card:hover .card-shine {
-            left: 160%;
-        }
-
-        .card-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 22px;
-        }
-
-        .card-icon-box {
-            width: 66px;
-            height: 66px;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.95rem;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            box-shadow: inset 0 1px 1px var(--glass-highlight);
-            transition: transform 0.35s ease;
-        }
-        .hub-card:hover .card-icon-box {
-            transform: scale(1.12) rotate(6deg);
-        }
-
-        .fav-star-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--glass-border);
-            color: var(--text-muted);
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            z-index: 5;
-        }
-        .fav-star-btn.starred {
-            color: var(--accent-gold);
-            border-color: var(--accent-gold);
-            background: rgba(251, 191, 36, 0.15);
-            box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
-        }
-
-        .card-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.45rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            color: var(--text-color);
-            transition: color 0.2s;
-        }
-        .hub-card:hover .card-title {
-            color: var(--primary);
-        }
-        .card-desc {
-            color: var(--text-muted);
-            font-size: 0.98rem;
-            line-height: 1.65;
-            margin-bottom: 22px;
-        }
-
-        .card-footer-action {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 16px;
-            border-top: 1px solid var(--glass-border);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        /* ===== INTEGRIERTE LIVE-WIDGETS (DIREKT NUTZBAR) ===== */
-        .widgets-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 28px;
-            margin-bottom: 60px;
-        }
-
-        .widget-card {
-            padding: 28px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .widget-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--glass-border);
-            padding-bottom: 12px;
-        }
-        .widget-header h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.05rem;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* Widget 1: Focus Timer */
-        .timer-display {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 3rem;
-            font-weight: 900;
-            text-align: center;
-            color: var(--text-color);
-            text-shadow: 0 0 25px var(--primary-glow);
-            padding: 12px 0;
-            letter-spacing: 3px;
-        }
-        .timer-controls {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
-        .widget-btn {
-            padding: 10px 18px;
-            border-radius: 12px;
-            border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text-color);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .widget-btn.primary-action {
-            background: color-mix(in srgb, var(--primary) 25%, transparent);
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-        .widget-btn:active { transform: scale(0.95); }
-
-        /* Widget 2: Quick Notes */
-        .quick-notes-area {
-            width: 100%;
-            min-height: 135px;
-            background: rgba(0, 0, 0, 0.22);
-            border: 1px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 14px;
-            color: var(--text-color);
-            font-family: 'Inter', sans-serif;
-            font-size: 0.95rem;
-            resize: vertical;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        html.light .quick-notes-area { background: rgba(15, 23, 42, 0.05); }
-        .quick-notes-area:focus { border-color: var(--primary); }
-
-        /* Widget 3: Mini Taschenrechner */
-        .calc-screen {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 14px 16px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
-            text-align: right;
-            color: var(--text-color);
-            overflow-x: auto;
-        }
-        html.light .calc-screen { background: rgba(15, 23, 42, 0.06); }
-        .calc-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-        .calc-btn {
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.05);
-            color: var(--text-color);
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .calc-btn:active { transform: scale(0.92); background: color-mix(in srgb, var(--primary) 25%, transparent); }
-        .calc-btn.op { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
-        .calc-btn.eq { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-        /* ===== INFO & CHANGELOG BOX ===== */
-        .info-section {
-            padding: 36px;
-            margin-bottom: 45px;
-        }
-        .info-section h2 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.35rem;
-            color: var(--primary);
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .changelog-list { list-style: none; }
-        .changelog-item {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--glass-border);
-        }
-        .changelog-item:last-child { border-bottom: none; }
-        .changelog-badge {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 5px 13px;
-            border-radius: 999px;
-            color: var(--accent-pink);
-            background: color-mix(in srgb, var(--accent-pink) 15%, transparent);
-            border: 1px solid rgba(244, 63, 94, 0.3);
-            white-space: nowrap;
-        }
-
-        /* ===== BACK TO TOP ===== */
-        .back-to-top {
-            position: fixed;
-            bottom: 28px;
-            right: 28px;
-            width: 52px;
-            height: 52px;
-            background: var(--glass-bg-strong);
-            backdrop-filter: blur(25px);
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            z-index: 900;
-            opacity: 0;
-            transform: translateY(25px);
-            pointer-events: none;
-            transition: all 0.3s ease;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-            text-decoration: none;
-        }
-        .back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .back-to-top:active { transform: scale(0.92); }
-
-        footer {
-            margin-top: 60px;
-            padding-top: 28px;
-            border-top: 1px solid var(--glass-border);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 768px) {
-            .system-mini-stats { display: none; }
-            .btn-label-text { display: none; }
-            .hub-grid, .widgets-grid { grid-template-columns: 1fr; }
-            .info-section { padding: 26px 20px; }
-        }
-    </style>
+@media(max-width:768px){.chips,.lab{display:none}.info{padding:24px 20px}.log li{flex-direction:column;align-items:flex-start;gap:6px}}
+@media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
+<div class="bar" id="bar"></div>
+<div class="orbs" aria-hidden="true"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<canvas id="cv" aria-hidden="true"></canvas>
 
-    <!-- SCROLL PROGRESS BAR -->
-    <div class="scroll-progress-wrap">
-        <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+<aside class="drawer" id="drawer" aria-label="Design Studio">
+  <div class="dh"><h3><i class="fa-solid fa-wand-magic-sparkles"></i> Design Studio</h3><button class="ibtn" id="closeD" aria-label="Schließen" style="height:36px;min-width:36px;padding:0"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="sec">
+    <div class="lbl">Akzentfarbe <b id="hexOut">#5B9AFF</b></div>
+    <div class="cprow"><input type="color" id="picker" value="#5b9aff" aria-label="Farbe wählen"><span>Wähle jede beliebige Farbe.</span></div>
+    <div class="sw" id="sw"></div>
+  </div>
+  <div class="sec"><div class="lbl">Theme-Presets</div><div class="pre" id="pre"></div></div>
+  <div class="sec"><div class="lbl">Glas-Blur <b id="blurOut"></b></div><input type="range" id="blur" min="8" max="55"></div>
+  <div class="sec"><div class="lbl">Karten-Rundung <b id="radOut"></b></div><input type="range" id="rad" min="8" max="42"></div>
+  <div class="sec"><div class="lbl">Partikel <b id="partOut"></b></div><input type="range" id="part" min="0" max="140"></div>
+  <button class="wb" id="reset" style="width:100%;justify-content:center"><i class="fa-solid fa-rotate-left"></i> Zurücksetzen</button>
+</aside>
+
+<div class="wrap">
+  <nav class="top" aria-label="Hauptleiste">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="brand"><i class="fa-solid fa-layer-group"></i> ZERO HUB</div>
+      <div class="chips">
+        <span class="chip"><span class="dot"></span><span id="clock">--:--:--</span></span>
+        <span class="chip" id="batt" hidden><i class="fa-solid fa-battery-three-quarters" style="color:var(--green)"></i><span id="battV"></span></span>
+      </div>
     </div>
-
-    <!-- AMBIENT ORBS & PARTIKEL -->
-    <div class="ambient-orbs">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
+    <div class="acts">
+      <button class="ibtn" id="openD" aria-label="Design Studio" aria-expanded="false"><i class="fa-solid fa-palette"></i><span class="lab">Design</span></button>
+      <button class="ibtn" id="themeB" aria-label="Hell/Dunkel wechseln"><i id="themeI" class="fa-solid fa-sun"></i></button>
     </div>
-    <canvas id="bg-canvas"></canvas>
+  </nav>
 
-    <!-- MEGA DESIGN STUDIO DRAWER -->
-    <aside class="designer-drawer" id="designerDrawer" aria-label="Design Studio">
-        <div class="designer-header">
-            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Design Studio</h3>
-            <button class="close-mini-btn" id="closeDesignerBtn"><i class="fa-solid fa-xmark"></i></button>
-        </div>
+  <header class="rv in">
+    <h1>ZERO'S TOOL HUB</h1>
+    <div class="by">by Zerocoolluis</div>
+    <p id="greet"></p><p id="date"></p>
+  </header>
 
-        <div class="designer-section">
-            <div class="designer-label">Vollfarb-Spektrum <span id="hexReadout">#5B9AFF</span></div>
-            <div class="full-color-row">
-                <input type="color" id="fullColorPicker" class="native-color-btn" value="#5b9aff">
-                <div style="font-size: 0.8rem; color: var(--text-muted);">Tippe auf das Farbfeld, um jede beliebige Farbe auszuwählen.</div>
-            </div>
-            <div class="swatch-grid">
-                <div class="swatch-item" style="background: #5b9aff;" data-color="#5b9aff" title="Cyber Blue"></div>
-                <div class="swatch-item" style="background: #a855f7;" data-color="#a855f7" title="Neon Purple"></div>
-                <div class="swatch-item" style="background: #10b981;" data-color="#10b981" title="Emerald Matrix"></div>
-                <div class="swatch-item" style="background: #fbbf24;" data-color="#fbbf24" title="Solar Gold"></div>
-                <div class="swatch-item" style="background: #f43f5e;" data-color="#f43f5e" title="Crimson Rose"></div>
-                <div class="swatch-item" style="background: #06b6d4;" data-color="#06b6d4" title="Arctic Cyan"></div>
-            </div>
-        </div>
+  <div class="sh rv"><h2>Tool Menu</h2><p>Favoriten stehen oben, Tasten <kbd>1</kbd>–<kbd>3</kbd> öffnen direkt</p></div>
+  <main class="grid" id="grid"></main>
 
-        <div class="designer-section">
-            <div class="designer-label">Theme-Presets</div>
-            <div class="theme-preset-grid">
-                <button class="preset-pill-btn" onclick="applyPresetTheme('dark', '#5b9aff', 30, 26)">
-                    <i class="fa-solid fa-bolt" style="color:#5b9aff"></i> Cyber Dark
-                </button>
-                <button class="preset-pill-btn" onclick="applyPresetTheme('dark', '#10b981', 22, 16)">
-                    <i class="fa-solid fa-code" style="color:#10b981"></i> Matrix Pro
-                </button>
-                <button class="preset-pill-btn" onclick="applyPresetTheme('dark', '#f43f5e', 38, 32)">
-                    <i class="fa-solid fa-fire" style="color:#f43f5e"></i> Sunset Neon
-                </button>
-                <button class="preset-pill-btn" onclick="applyPresetTheme('light', '#2563eb', 28, 24)">
-                    <i class="fa-solid fa-snowflake" style="color:#2563eb"></i> Arctic Glass
-                </button>
-            </div>
-        </div>
-
-        <div class="designer-section">
-            <div class="designer-label">Glas-Blur Intensität <span id="blurReadout">30px</span></div>
-            <input type="range" id="blurSlider" class="range-control" min="8" max="55" value="30">
-        </div>
-
-        <div class="designer-section">
-            <div class="designer-label">Karten-Rundung <span id="radiusReadout">26px</span></div>
-            <input type="range" id="radiusSlider" class="range-control" min="8" max="42" value="26">
-        </div>
-
-        <div class="designer-section" style="margin-bottom: 0;">
-            <div class="designer-label">Partikel-Menge <span id="particleReadout">55</span></div>
-            <input type="range" id="particleSlider" class="range-control" min="0" max="140" value="55">
-        </div>
-    </aside>
-
-    <div class="container">
-        <!-- STICKY TOP BAR -->
-        <nav class="top-bar">
-            <div class="brand-cluster">
-                <div class="hub-brand-pill">
-                    <i class="fa-solid fa-layer-group"></i> ZERO HUB
-                </div>
-                <div class="system-mini-stats">
-                    <div class="stat-chip">
-                        <span class="status-dot"></span>
-                        <span id="liveClock">--:--:--</span>
-                    </div>
-                    <div class="stat-chip" id="batteryChip" style="display: none;">
-                        <i class="fa-solid fa-battery-three-quarters" style="color: var(--accent-emerald);"></i>
-                        <span id="batteryLevel">--%</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="top-actions">
-                <button class="glass-icon-btn" id="openDesignerBtn" title="Design Studio öffnen">
-                    <i class="fa-solid fa-palette"></i>
-                    <span class="btn-label-text">Design</span>
-                </button>
-                <button class="glass-icon-btn" id="themeToggleBtn" title="Hell/Dunkel-Modus wechseln">
-                    <i id="themeIcon" class="fa-solid fa-sun"></i>
-                </button>
-                <button class="glass-icon-btn" id="menuToggleBtn" title="Navigation">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-
-                <div class="dropdown-menu" id="dropdownMenu">
-                    <a href="entertainment/" class="dropdown-item">
-                        <span><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold); margin-right:8px;"></i> Entertainment</span>
-                        <i class="fa-solid fa-arrow-right" style="font-size:0.75rem;"></i>
-                    </a>
-                    <a href="school/" class="dropdown-item">
-                        <span><i class="fa-regular fa-lightbulb" style="color: var(--accent-gold); margin-right:8px;"></i> School</span>
-                        <i class="fa-solid fa-arrow-right" style="font-size:0.75rem;"></i>
-                    </a>
-                    <a href="utilities/" class="dropdown-item">
-                        <span><i class="fa-solid fa-gears" style="color: var(--primary); margin-right:8px;"></i> Utilities</span>
-                        <i class="fa-solid fa-arrow-right" style="font-size:0.75rem;"></i>
-                    </a>
-                </div>
-            </div>
-        </nav>
-
-        <!-- HEADER -->
-        <header class="reveal-on-scroll is-visible">
-            <h1 class="main-title">ZERO'S TOOL HUB</h1>
-            <div class="creator-tag">by Zerocoolluis</div>
-        </header>
-
-        <!-- SUCH- & FILTERLEISTE -->
-        <div class="control-bar liquid-surface reveal-on-scroll is-visible">
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass" style="color: var(--primary);"></i>
-                <input type="text" id="hubSearchInput" placeholder="Bereiche oder Tools durchsuchen..." autocomplete="off">
-            </div>
-            <div class="filter-pills">
-                <button class="filter-btn active" data-filter="all">Alle</button>
-                <button class="filter-btn" data-filter="favorites"><i class="fa-solid fa-star" style="color: var(--accent-gold);"></i> Favoriten</button>
-            </div>
-        </div>
-
-        <!-- SECTION 1: TOOL MENU -->
-        <div class="section-heading-wrap reveal-on-scroll">
-            <h2 class="dynamic-section-title scroll-scale-title">Tool Menu</h2>
-            <p class="section-subtitle">Tippe auf einen Bereich, um direkt loszulegen</p>
-        </div>
-
-        <main class="hub-grid" id="hubGrid">
-            <!-- BEREICH 1: ENTERTAINMENT -->
-            <a href="entertainment/" class="hub-card liquid-surface reveal-on-scroll" data-id="entertainment" data-keywords="entertainment medien freizeit spiele videos">
-                <div class="card-shine"></div>
-                <div>
-                    <div class="card-header-row">
-                        <div class="card-icon-box">
-                            <i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i>
-                        </div>
-                        <button class="fav-star-btn" data-fav="entertainment" title="Als Favorit markieren" onclick="toggleFavorite(event, 'entertainment')">
-                            <i class="fa-solid fa-star"></i>
-                        </button>
-                    </div>
-                    <h3 class="card-title">Entertainment</h3>
-                    <p class="card-desc">Unterhaltsame Tools, kreative Medien und interaktive Erlebnisse für deine Freizeit.</p>
-                </div>
-                <div class="card-footer-action">
-                    <span>BEREICH ÖFFNEN</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </div>
-            </a>
-
-            <!-- BEREICH 2: SCHOOL -->
-            <a href="school/" class="hub-card liquid-surface reveal-on-scroll" data-id="school" data-keywords="school schule lernen hilfen rechner notizen">
-                <div class="card-shine"></div>
-                <div>
-                    <div class="card-header-row">
-                        <div class="card-icon-box">
-                            <i class="fa-regular fa-lightbulb" style="color: var(--accent-gold);"></i>
-                        </div>
-                        <button class="fav-star-btn" data-fav="school" title="Als Favorit markieren" onclick="toggleFavorite(event, 'school')">
-                            <i class="fa-solid fa-star"></i>
-                        </button>
-                    </div>
-                    <h3 class="card-title">School</h3>
-                    <p class="card-desc">Smarte Lernhilfen, Formelsammlungen und praktische Tools für den Schulalltag.</p>
-                </div>
-                <div class="card-footer-action">
-                    <span>BEREICH ÖFFNEN</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </div>
-            </a>
-
-            <!-- BEREICH 3: UTILITIES -->
-            <a href="utilities/" class="hub-card liquid-surface reveal-on-scroll" data-id="utilities" data-keywords="utilities helfer colorforge converter werkzeuge">
-                <div class="card-shine"></div>
-                <div>
-                    <div class="card-header-row">
-                        <div class="card-icon-box">
-                            <i class="fa-solid fa-gears" style="color: var(--primary);"></i>
-                        </div>
-                        <button class="fav-star-btn" data-fav="utilities" title="Als Favorit markieren" onclick="toggleFavorite(event, 'utilities')">
-                            <i class="fa-solid fa-star"></i>
-                        </button>
-                    </div>
-                    <h3 class="card-title">Utilities</h3>
-                    <p class="card-desc">Nützliche Alltagshelfer – inklusive ColorForge, Converter und vielen weiteren Tools.</p>
-                </div>
-                <div class="card-footer-action">
-                    <span>BEREICH ÖFFNEN</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </div>
-            </a>
-        </main>
-
-        <!-- SECTION 2: LIVE-WIDGETS DIREKT IM HUB -->
-        <div class="section-heading-wrap reveal-on-scroll">
-            <h2 class="dynamic-section-title scroll-scale-title">Quick Widgets</h2>
-            <p class="section-subtitle">Sofort nutzbare Werkzeuge direkt auf der Startseite</p>
-        </div>
-
-        <section class="widgets-grid">
-            <!-- WIDGET 1: FOCUS TIMER -->
-            <div class="widget-card liquid-surface reveal-on-scroll">
-                <div class="widget-header">
-                    <h3><i class="fa-solid fa-stopwatch"></i> Focus Timer</h3>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">25 Min Session</span>
-                </div>
-                <div class="timer-display" id="focusTimerDisplay">25:00</div>
-                <div class="timer-controls">
-                    <button class="widget-btn primary-action" id="timerStartBtn"><i class="fa-solid fa-play"></i> Start</button>
-                    <button class="widget-btn" id="timerPauseBtn"><i class="fa-solid fa-pause"></i> Pause</button>
-                    <button class="widget-btn" id="timerResetBtn"><i class="fa-solid fa-rotate-right"></i> Reset</button>
-                </div>
-            </div>
-
-            <!-- WIDGET 2: SMART NOTIZBLOCK -->
-            <div class="widget-card liquid-surface reveal-on-scroll">
-                <div class="widget-header">
-                    <h3><i class="fa-solid fa-pen-to-square"></i> Quick Notes</h3>
-                    <span id="noteSavedBadge" style="font-size: 0.75rem; color: var(--accent-emerald);">Gespeichert</span>
-                </div>
-                <textarea id="quickNotesInput" class="quick-notes-area" placeholder="Schreibe hier deine Gedanken, Hausaufgaben oder Ideen rein – wird automatisch gespeichert..."></textarea>
-            </div>
-
-            <!-- WIDGET 3: SCHNELL-RECHNER -->
-            <div class="widget-card liquid-surface reveal-on-scroll">
-                <div class="widget-header">
-                    <h3><i class="fa-solid fa-calculator"></i> Quick Calc</h3>
-                    <button class="widget-btn" style="padding: 4px 10px; font-size:0.7rem;" onclick="clearCalc()">C</button>
-                </div>
-                <div class="calc-screen" id="calcScreen">0</div>
-                <div class="calc-grid">
-                    <button class="calc-btn" onclick="appendCalc('7')">7</button>
-                    <button class="calc-btn" onclick="appendCalc('8')">8</button>
-                    <button class="calc-btn" onclick="appendCalc('9')">9</button>
-                    <button class="calc-btn op" onclick="appendCalc('/')">÷</button>
-
-                    <button class="calc-btn" onclick="appendCalc('4')">4</button>
-                    <button class="calc-btn" onclick="appendCalc('5')">5</button>
-                    <button class="calc-btn" onclick="appendCalc('6')">6</button>
-                    <button class="calc-btn op" onclick="appendCalc('*')">×</button>
-
-                    <button class="calc-btn" onclick="appendCalc('1')">1</button>
-                    <button class="calc-btn" onclick="appendCalc('2')">2</button>
-                    <button class="calc-btn" onclick="appendCalc('3')">3</button>
-                    <button class="calc-btn op" onclick="appendCalc('-')">−</button>
-
-                    <button class="calc-btn" onclick="appendCalc('0')">0</button>
-                    <button class="calc-btn" onclick="appendCalc('.')">.</button>
-                    <button class="calc-btn eq" onclick="calculateResult()">=</button>
-                    <button class="calc-btn op" onclick="appendCalc('+')">+</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECTION 3: ÜBER DAS PROJEKT & CHANGELOG -->
-        <section class="info-section liquid-surface reveal-on-scroll">
-            <h2><i class="fa-regular fa-compass"></i> // Über Zero's Tool Hub</h2>
-            <p style="color: var(--text-muted); margin-bottom: 24px;">
-                Willkommen in deinem persönlichen digitalen Werkzeugkasten. Alle Tools, Medien und Helfer sind so gestaltet, dass sie auf dem iPad, Smartphone und Desktop gleichermaßen flüssig laufen. Passe im Design Studio oben rechts jederzeit Farben, Glas-Effekte und Partikel genau nach deinem Geschmack an.
-            </p>
-
-            <h2><i class="fa-regular fa-clock"></i> // Changelog</h2>
-            <ul class="changelog-list">
-                <li class="changelog-item">
-                    <span class="changelog-badge">MAX EDITION</span>
-                    <span style="color: var(--text-muted);">Design Studio mit Vollfarb-Picker, Theme-Presets, Blur- &amp; Radius-Reglern hinzugefügt.</span>
-                </li>
-                <li class="changelog-item">
-                    <span class="changelog-badge">WIDGETS</span>
-                    <span style="color: var(--text-muted);">Focus Timer, automatischer Notizblock und Quick-Rechner direkt integriert.</span>
-                </li>
-                <li class="changelog-item">
-                    <span class="changelog-badge">SCROLL FX</span>
-                    <span style="color: var(--text-muted);">Sanfte Scroll-Reveal-Animationen und dynamische Überschriften eingebaut.</span>
-                </li>
-            </ul>
-        </section>
-
-        <footer>
-            &copy; <span id="year"></span> Zero's Tool Hub // entwickelt von Zerocoolluis
-        </footer>
+  <div class="sh rv"><h2>Quick Widgets</h2><p>Sofort nutzbar, direkt auf der Startseite</p></div>
+  <section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))">
+    <div class="wg glass rv">
+      <div class="wh"><h3><i class="fa-solid fa-stopwatch"></i> Focus Timer</h3><small id="sess"></small></div>
+      <div class="modes" id="modes"></div>
+      <div class="time" id="time" role="timer" aria-live="off">25:00</div>
+      <div class="row">
+        <button class="wb main" id="tGo"><i class="fa-solid fa-play"></i> Start</button>
+        <button class="wb" id="tReset"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+      </div>
     </div>
+    <div class="wg glass rv">
+      <div class="wh"><h3><i class="fa-solid fa-pen-to-square"></i> Quick Notes</h3><small id="saved" style="color:var(--green)">Gespeichert</small></div>
+      <textarea id="notes" aria-label="Notizen" placeholder="Gedanken, Hausaufgaben, Ideen – wird automatisch gespeichert …"></textarea>
+      <small id="count" style="color:var(--mute)"></small>
+    </div>
+    <div class="wg glass rv" id="calc" tabindex="0" aria-label="Taschenrechner, Tastatur nutzbar">
+      <div class="wh"><h3><i class="fa-solid fa-calculator"></i> Quick Calc</h3><small>Tastatur geht auch</small></div>
+      <div class="scr" id="scr" aria-live="polite">0</div>
+      <div class="keys" id="keys"></div>
+    </div>
+  </section>
 
-    <a href="#" class="back-to-top" id="backToTop" aria-label="Nach oben"><i class="fa-solid fa-arrow-up"></i></a>
+  <section class="info glass rv">
+    <h2><i class="fa-regular fa-compass"></i> Über Zero's Tool Hub</h2>
+    <p>Dein persönlicher Werkzeugkasten, flüssig auf iPad, Smartphone und Desktop. Farben, Glas-Effekt und Partikel passt du im Design Studio an. Alles wird auf diesem Gerät gespeichert.</p>
+    <h2><i class="fa-regular fa-clock"></i> Changelog</h2>
+    <ul class="log">
+      <li><b>V2</b>Suchleiste entfernt, Favoriten stehen jetzt automatisch oben. Karten zeigen, wie oft du sie geöffnet hast.</li>
+      <li><b>TIMER</b>Fokus-, Pause- und Langpause-Modus, genaue Zeit auch im Hintergrund, Signalton und Tageszähler.</li>
+      <li><b>CALC</b>Sicherer Rechner ohne eval, mit Löschen-Taste und Tastatursteuerung.</li>
+      <li><b>SPEED</b>Weniger Last: Partikel pausieren im Hintergrund-Tab und respektieren „Bewegung reduzieren“.</li>
+    </ul>
+  </section>
 
-    <script>
-        // ============================================================
-        // 1. DESIGN STUDIO (FARBEN, BLUR, RADIUS, PARTIKEL, PRESETS)
-        // ============================================================
-        const designerDrawer = document.getElementById('designerDrawer');
-        const openDesignerBtn = document.getElementById('openDesignerBtn');
-        const closeDesignerBtn = document.getElementById('closeDesignerBtn');
-        const fullColorPicker = document.getElementById('fullColorPicker');
-        const hexReadout = document.getElementById('hexReadout');
-        const blurSlider = document.getElementById('blurSlider');
-        const radiusSlider = document.getElementById('radiusSlider');
-        const particleSlider = document.getElementById('particleSlider');
+  <footer>
+    <p><kbd>D</kbd> Design · <kbd>T</kbd> Theme · <kbd>Esc</kbd> schließen</p>
+    <p style="margin-top:10px">&copy; <span id="year"></span> Zero's Tool Hub · entwickelt von Zerocoolluis</p>
+  </footer>
+</div>
+<button class="up" id="up" aria-label="Nach oben"><i class="fa-solid fa-arrow-up"></i></button>
 
-        openDesignerBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            designerDrawer.classList.toggle('active');
-            dropdownMenu.classList.remove('active');
-        });
-        closeDesignerBtn.addEventListener('click', () => designerDrawer.classList.remove('active'));
-        designerDrawer.addEventListener('click', (e) => e.stopPropagation());
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement;
+const KEY='zero_hub_v2', D={hex:'#5b9aff',blur:30,radius:26,particles:55,theme:'dark',favs:[],opens:{},notes:'',focus:{d:'',n:0}};
+let S=structuredClone(D);
+try{
+  const raw=localStorage.getItem(KEY);
+  if(raw)Object.assign(S,JSON.parse(raw));
+  else{ // Migration von V1
+    const g=k=>localStorage.getItem('zero_'+k);
+    if(g('hex'))S.hex=g('hex'); if(g('blur'))S.blur=+g('blur'); if(g('radius'))S.radius=+g('radius');
+    if(g('particles'))S.particles=+g('particles'); if(g('theme'))S.theme=g('theme');
+    if(g('quick_notes'))S.notes=g('quick_notes'); if(g('favorites'))S.favs=JSON.parse(g('favorites'));
+  }
+}catch{}
+let st;const save=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},250)};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        function applyColor(hex) {
-            const r = parseInt(hex.slice(1, 3), 16);
-            const g = parseInt(hex.slice(3, 5), 16);
-            const b = parseInt(hex.slice(5, 7), 16);
-            const glow = `rgba(${r}, ${g}, ${b}, 0.45)`;
+/* ---------- Design Studio ---------- */
+const drawer=$('#drawer'), openD=$('#openD');
+const toggleD=on=>{drawer.classList.toggle('on',on);openD.setAttribute('aria-expanded',drawer.classList.contains('on'))};
+openD.onclick=e=>{e.stopPropagation();toggleD()};
+$('#closeD').onclick=()=>toggleD(false);
+drawer.onclick=e=>e.stopPropagation();
+document.addEventListener('click',()=>toggleD(false));
 
-            document.documentElement.style.setProperty('--user-primary', hex);
-            document.documentElement.style.setProperty('--user-glow', glow);
-            fullColorPicker.value = hex;
-            hexReadout.textContent = hex.toUpperCase();
-            localStorage.setItem('zero_hex', hex);
-        }
+let pc=S.hex;
+function setColor(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex))return;
+  const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  root.style.setProperty('--p',hex);root.style.setProperty('--glow',`rgba(${r},${g},${b},.45)`);
+  $('#picker').value=hex;$('#hexOut').textContent=hex.toUpperCase();pc=S.hex=hex;save();
+}
+function setTheme(m){
+  root.classList.toggle('light',m==='light');root.classList.toggle('dark',m!=='light');
+  $('#themeI').className='fa-solid '+(m==='light'?'fa-moon':'fa-sun');
+  document.querySelector('meta[name=theme-color]').content=m==='light'?'#eef3fa':'#030712';
+  S.theme=m;save();
+}
+function setBlur(v){root.style.setProperty('--blur',v+'px');$('#blur').value=v;$('#blurOut').textContent=v+'px';S.blur=+v;save()}
+function setRad(v){root.style.setProperty('--r',v+'px');$('#rad').value=v;$('#radOut').textContent=v+'px';S.radius=+v;save()}
+function setPart(v){$('#part').value=v;$('#partOut').textContent=v;S.particles=+v;initP(reduced?0:+v);save()}
+const preset=(m,h,b,r)=>{setTheme(m);setColor(h);setBlur(b);setRad(r)};
 
-        fullColorPicker.addEventListener('input', (e) => applyColor(e.target.value));
-        document.querySelectorAll('.swatch-item').forEach(swatch => {
-            swatch.addEventListener('click', () => applyColor(swatch.dataset.color));
-        });
+$('#picker').oninput=e=>setColor(e.target.value);
+$('#blur').oninput=e=>setBlur(e.target.value);
+$('#rad').oninput=e=>setRad(e.target.value);
+$('#part').oninput=e=>setPart(e.target.value);
+$('#themeB').onclick=()=>setTheme(root.classList.contains('light')?'dark':'light');
+$('#reset').onclick=()=>{preset(D.theme,D.hex,D.blur,D.radius);setPart(D.particles)};
 
-        blurSlider.addEventListener('input', (e) => {
-            const val = e.target.value;
-            document.documentElement.style.setProperty('--glass-blur', val + 'px');
-            document.getElementById('blurReadout').textContent = val + 'px';
-            localStorage.setItem('zero_blur', val);
-        });
+$('#sw').innerHTML=[['#5b9aff','Cyber Blue'],['#a855f7','Neon Purple'],['#10b981','Emerald'],['#fbbf24','Solar Gold'],['#f43f5e','Crimson'],['#06b6d4','Arctic Cyan']]
+  .map(([c,n])=>`<button style="background:${c}" data-c="${c}" title="${n}" aria-label="${n}"></button>`).join('');
+$('#sw').onclick=e=>{const c=e.target.dataset.c;if(c)setColor(c)};
+const PRESETS=[['bolt','Cyber Dark','dark','#5b9aff',30,26],['code','Matrix Pro','dark','#10b981',22,16],['fire','Sunset Neon','dark','#f43f5e',38,32],['snowflake','Arctic Glass','light','#2563eb',28,24]];
+$('#pre').innerHTML=PRESETS.map((p,i)=>`<button class="pill" data-i="${i}"><i class="fa-solid fa-${p[0]}" style="color:${p[3]}"></i>${p[1]}</button>`).join('');
+$('#pre').onclick=e=>{const b=e.target.closest('[data-i]');if(b){const p=PRESETS[b.dataset.i];preset(...p.slice(2))}};
 
-        radiusSlider.addEventListener('input', (e) => {
-            const val = e.target.value;
-            document.documentElement.style.setProperty('--card-radius', val + 'px');
-            document.getElementById('radiusReadout').textContent = val + 'px';
-            localStorage.setItem('zero_radius', val);
-        });
+/* ---------- Karten ---------- */
+const AREAS=[
+  {id:'entertainment',href:'entertainment/',ic:'fa-solid fa-clapperboard',c:'var(--gold)',t:'Entertainment',d:'Unterhaltsame Tools, kreative Medien und interaktive Erlebnisse für deine Freizeit.'},
+  {id:'school',href:'school/',ic:'fa-regular fa-lightbulb',c:'var(--gold)',t:'School',d:'Smarte Lernhilfen, Formelsammlungen und praktische Tools für den Schulalltag.'},
+  {id:'utilities',href:'utilities/',ic:'fa-solid fa-gears',c:'var(--p)',t:'Utilities',d:'Nützliche Alltagshelfer, darunter ColorForge, Converter und weitere Tools.'}
+];
+function renderCards(){
+  const list=[...AREAS].sort((a,b)=>S.favs.includes(b.id)-S.favs.includes(a.id));
+  $('#grid').innerHTML=list.map(a=>{
+    const n=S.opens[a.id]||0, fav=S.favs.includes(a.id);
+    return `<article class="card glass rv in" data-id="${a.id}">
+      <div class="shine"></div>
+      <div><div class="ch"><div class="ico"><i class="${a.ic}" style="color:${a.c}"></i></div>
+        <button class="star${fav?' on':''}" data-fav="${a.id}" aria-pressed="${fav}" aria-label="${a.t} als Favorit markieren"><i class="fa-solid fa-star"></i></button></div>
+        <h3>${a.t}</h3><p>${a.d}</p></div>
+      <a class="go" href="${a.href}" data-open="${a.id}"><span>${n?`${n}× geöffnet`:'Bereich öffnen'}</span><i class="fa-solid fa-arrow-right"></i></a>
+    </article>`}).join('');
+}
+$('#grid').onclick=e=>{
+  const f=e.target.closest('[data-fav]');
+  if(f){const id=f.dataset.fav;S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];save();renderCards();return}
+  const o=e.target.closest('[data-open]');
+  if(o){S.opens[o.dataset.open]=(S.opens[o.dataset.open]||0)+1;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+};
 
-        // Theme (Dark / Light)
-        const htmlRoot = document.documentElement;
-        const themeIcon = document.getElementById('themeIcon');
-        function setThemeMode(mode) {
-            if (mode === 'light') {
-                htmlRoot.classList.remove('dark');
-                htmlRoot.classList.add('light');
-                themeIcon.className = 'fa-solid fa-moon';
-            } else {
-                htmlRoot.classList.remove('light');
-                htmlRoot.classList.add('dark');
-                themeIcon.className = 'fa-solid fa-sun';
-            }
-            localStorage.setItem('zero_theme', mode);
-        }
-        document.getElementById('themeToggleBtn').addEventListener('click', () => {
-            setThemeMode(htmlRoot.classList.contains('dark') ? 'light' : 'dark');
-        });
+/* ---------- Partikel ---------- */
+const cv=$('#cv'), ctx=cv.getContext('2d');
+let W,H,pts=[],ptr={x:-999,y:-999},raf=0;
+function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120)});resize();
+addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
+addEventListener('pointerleave',()=>{ptr.x=ptr.y=-999});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch')ptr.x=ptr.y=-999});
+function initP(n){
+  pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.8,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45}));
+  if(!n){ctx.clearRect(0,0,W,H);cancelAnimationFrame(raf);raf=0}else if(!raf)loop();
+}
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  const light=root.classList.contains('light'), link=pts.length<=100;
+  ctx.fillStyle=light?pc:'#fff';ctx.strokeStyle=pc;ctx.lineWidth=1;
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i];p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,6.283);ctx.fill();
+    let dx=p.x-ptr.x,dy=p.y-ptr.y,d=Math.hypot(dx,dy);
+    if(d<150){ctx.globalAlpha=1-d/150;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(ptr.x,ptr.y);ctx.stroke()}
+    if(link)for(let j=i+1;j<pts.length;j++){
+      const q=pts[j];dx=p.x-q.x;dy=p.y-q.y;d=dx*dx+dy*dy;
+      if(d<9000){ctx.globalAlpha=.18*(1-d/9000);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+    }
+  }
+  ctx.globalAlpha=1;raf=requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){cancelAnimationFrame(raf);raf=0}else if(pts.length&&!raf)loop();
+});
 
-        function applyPresetTheme(mode, hex, blur, radius) {
-            setThemeMode(mode);
-            applyColor(hex);
-            blurSlider.value = blur;
-            blurSlider.dispatchEvent(new Event('input'));
-            radiusSlider.value = radius;
-            radiusSlider.dispatchEvent(new Event('input'));
-        }
+/* ---------- Glas-Reflex, Reveal, Scroll ---------- */
+document.addEventListener('pointermove',e=>{
+  const el=e.target.closest&&e.target.closest('.glass');if(!el)return;
+  const r=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-r.left+'px');el.style.setProperty('--my',e.clientY-r.top+'px');
+},{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
+document.querySelectorAll('.rv:not(.in)').forEach(el=>io.observe(el));
+let tick=false;
+addEventListener('scroll',()=>{
+  if(tick)return;tick=true;
+  requestAnimationFrame(()=>{
+    const m=root.scrollHeight-innerHeight;
+    $('#bar').style.transform=`scaleX(${m>0?scrollY/m:0})`;
+    $('#up').classList.toggle('on',scrollY>320);tick=false;
+  });
+},{passive:true});
+$('#up').onclick=()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'});
 
-        // ============================================================
-        // 2. INTERAKTIVES PARTIKEL-NETZWERK (TOUCH & MAUS)
-        // ============================================================
-        const canvas = document.getElementById('bg-canvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let pointer = { x: null, y: null };
+/* ---------- Focus Timer ---------- */
+const MODES=[['Fokus',25],['Pause',5],['Lang',15]];
+let mode=0,left=MODES[0][1]*60000,endAt=0,tid=0;
+$('#modes').innerHTML=MODES.map((m,i)=>`<button class="wb mode${i?'':' on'}" data-m="${i}">${m[0]} ${m[1]}</button>`).join('');
+const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function drawT(){
+  const ms=endAt?Math.max(0,endAt-Date.now()):left;
+  $('#time').textContent=fmt(ms);
+  document.title=endAt?`${fmt(ms)} · ZERO HUB`:"ZERO'S TOOL HUB";
+}
+function sessions(){
+  const today=new Date().toDateString();if(S.focus.d!==today)S.focus={d:today,n:0};
+  $('#sess').textContent=S.focus.n?`${S.focus.n} Fokus-Session${S.focus.n>1?'s':''} heute`:'Noch keine Session heute';
+}
+function beep(){
+  try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);
+    o.frequency.value=880;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.9);o.start();o.stop(a.currentTime+.9)}catch{}
+  navigator.vibrate&&navigator.vibrate([200,100,200]);
+}
+function stopT(){clearInterval(tid);tid=0;if(endAt){left=Math.max(0,endAt-Date.now());endAt=0}$('#tGo').innerHTML='<i class="fa-solid fa-play"></i> Start'}
+function startT(){
+  if(tid)return stopT(),drawT();
+  if(left<=0)left=MODES[mode][1]*60000;
+  endAt=Date.now()+left;$('#tGo').innerHTML='<i class="fa-solid fa-pause"></i> Pause';
+  tid=setInterval(()=>{
+    if(Date.now()>=endAt){
+      clearInterval(tid);tid=0;endAt=0;left=MODES[mode][1]*60000;
+      if(mode===0){sessions();S.focus.n++;save();sessions()}
+      $('#tGo').innerHTML='<i class="fa-solid fa-play"></i> Start';beep();
+    }
+    drawT();
+  },250);drawT();
+}
+function setMode(i){
+  stopT();mode=i;left=MODES[i][1]*60000;
+  document.querySelectorAll('.mode').forEach((b,j)=>b.classList.toggle('on',j===i));drawT();
+}
+$('#tGo').onclick=startT;
+$('#tReset').onclick=()=>setMode(mode);
+$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(+b.dataset.m)};
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+/* ---------- Notizen ---------- */
+const notes=$('#notes');notes.value=S.notes;
+const cnt=()=>$('#count').textContent=notes.value.length?`${notes.value.length} Zeichen`:'';cnt();
+let nt;notes.oninput=()=>{
+  const b=$('#saved');b.textContent='Speichert …';b.style.color='var(--gold)';S.notes=notes.value;cnt();
+  clearTimeout(nt);nt=setTimeout(()=>{save();b.textContent='Gespeichert';b.style.color='var(--green)'},500);
+};
 
-        window.addEventListener('mousemove', (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
-        window.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) {
-                pointer.x = e.touches[0].clientX;
-                pointer.y = e.touches[0].clientY;
-            }
-        }, { passive: true });
-        window.addEventListener('touchend', () => { pointer.x = null; pointer.y = null; });
+/* ---------- Rechner (ohne eval) ---------- */
+let ex='';
+const scr=$('#scr');
+const show=()=>scr.textContent=ex?ex.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'):'0';
+function evalX(s){
+  const t=s.match(/\d+\.?\d*|\.\d+|[+\-*/]/g)||[];let i=0;
+  const num=()=>{let sg=1;if(t[i]==='-'){sg=-1;i++}const v=parseFloat(t[i++]);if(isNaN(v))throw 0;return sg*v};
+  const term=()=>{let v=num();while(t[i]==='*'||t[i]==='/'){const o=t[i++],r=num();v=o==='*'?v*r:v/r}return v};
+  const expr=()=>{let v=term();while(t[i]==='+'||t[i]==='-'){const o=t[i++],r=term();v=o==='+'?v+r:v-r}return v};
+  const r=expr();if(i<t.length||!isFinite(r))throw 0;return r;
+}
+function key(k){
+  if(k==='C')ex='';
+  else if(k==='B')ex=ex.slice(0,-1);
+  else if(k==='='){if(!ex)return;try{ex=String(Math.round(evalX(ex)*1e8)/1e8)}catch{scr.textContent='Fehler';ex='';return}}
+  else ex+=k;
+  show();
+}
+$('#keys').innerHTML=[['7'],['8'],['9'],['/','÷','op'],['4'],['5'],['6'],['*','×','op'],['1'],['2'],['3'],['-','−','op'],['0'],['.'],['B','⌫','op'],['+','+','op'],['C','C','op'],['=','=','eq']]
+  .map(([v,l,c])=>`<button data-k="${v}" class="${c||''}" aria-label="${l||v}">${l||v}</button>`).join('');
+$('#keys').onclick=e=>{const k=e.target.dataset.k;if(k)key(k)};
+$('#calc').addEventListener('keydown',e=>{
+  const k=e.key;
+  if(/^[0-9.+\-*/]$/.test(k))key(k);
+  else if(k==='Enter'||k==='=')key('=');
+  else if(k==='Backspace')key('B');
+  else if(k==='Escape')key('C');
+  else return;
+  e.preventDefault();
+});
 
-        function initParticles(count) {
-            particles = [];
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    size: Math.random() * 2.2 + 0.8,
-                    vx: (Math.random() - 0.5) * 0.45,
-                    vy: (Math.random() - 0.5) * 0.45
-                });
-            }
-        }
+/* ---------- Globale Tasten ---------- */
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,#calc')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='escape')toggleD(false);
+  else if(k==='d')toggleD();
+  else if(k==='t')$('#themeB').click();
+  else if(AREAS[k-1])location.href=AREAS[k-1].href;
+});
 
-        particleSlider.addEventListener('input', (e) => {
-            const count = parseInt(e.target.value, 10);
-            document.getElementById('particleReadout').textContent = count;
-            localStorage.setItem('zero_particles', count);
-            initParticles(count);
-        });
+/* ---------- Uhr, Begrüßung, Akku ---------- */
+const clock=()=>{$('#clock').textContent=new Date().toLocaleTimeString('de-DE')};
+clock();setInterval(clock,1000);
+const h=new Date().getHours();
+$('#greet').textContent=h<5?'Noch wach?':h<11?'Guten Morgen':h<18?'Guten Tag':'Guten Abend';
+$('#date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+$('#year').textContent=new Date().getFullYear();
+navigator.getBattery&&navigator.getBattery().then(b=>{
+  const u=()=>{$('#batt').hidden=false;$('#battV').textContent=Math.round(b.level*100)+'%'};u();b.addEventListener('levelchange',u);
+}).catch(()=>{});
 
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--user-primary').trim() || '#5b9aff';
-            const isLight = htmlRoot.classList.contains('light');
-
-            particles.forEach((p, idx) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-                ctx.fillStyle = isLight ? 'rgba(37, 99, 235, 0.25)' : 'rgba(255, 255, 255, 0.25)';
-                ctx.fill();
-
-                // Verbindungslinien zum Finger / Cursor
-                if (pointer.x !== null && pointer.y !== null) {
-                    const dx = p.x - pointer.x;
-                    const dy = p.y - pointer.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 140) {
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(pointer.x, pointer.y);
-                        ctx.strokeStyle = primaryColor;
-                        ctx.globalAlpha = 1 - dist / 140;
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                        ctx.globalAlpha = 1;
-                    }
-                }
-            });
-            requestAnimationFrame(animateParticles);
-        }
-
-        // Gespeicherte Design-Werte beim Start laden
-        const savedHex = localStorage.getItem('zero_hex') || '#5b9aff';
-        const savedBlur = localStorage.getItem('zero_blur') || '30';
-        const savedRadius = localStorage.getItem('zero_radius') || '26';
-        const savedParticles = parseInt(localStorage.getItem('zero_particles') || '55', 10);
-        const savedTheme = localStorage.getItem('zero_theme') || 'dark';
-
-        setThemeMode(savedTheme);
-        applyColor(savedHex);
-        blurSlider.value = savedBlur;
-        blurSlider.dispatchEvent(new Event('input'));
-        radiusSlider.value = savedRadius;
-        radiusSlider.dispatchEvent(new Event('input'));
-        particleSlider.value = savedParticles;
-        document.getElementById('particleReadout').textContent = savedParticles;
-        initParticles(savedParticles);
-        animateParticles();
-
-        // ============================================================
-        // 3. DROPDOWN, LICHTREFLEX & SCROLL-EFFEKTE
-        // ============================================================
-        const menuToggleBtn = document.getElementById('menuToggleBtn');
-        const dropdownMenu = document.getElementById('dropdownMenu');
-        menuToggleBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            dropdownMenu.classList.toggle('active');
-            designerDrawer.classList.remove('active');
-        });
-        window.addEventListener('click', () => {
-            dropdownMenu.classList.remove('active');
-            designerDrawer.classList.remove('active');
-        });
-
-        // Spekularer Lichtreflex auf Glass-Oberflächen
-        document.querySelectorAll('.liquid-surface').forEach(el => {
-            el.addEventListener('mousemove', (e) => {
-                const rect = el.getBoundingClientRect();
-                el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-            });
-        });
-
-        // Scroll-Reveal Observer (Elemente gleiten beim Scrollen ein)
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                }
-            });
-        }, { threshold: 0.12 });
-
-        document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
-
-        // Scroll Progress Bar, Back-to-Top & Dynamisches Titel-Scaling
-        const scrollProgressBar = document.getElementById('scrollProgressBar');
-        const backToTopBtn = document.getElementById('backToTop');
-        const dynamicTitles = document.querySelectorAll('.scroll-scale-title');
-
-        window.addEventListener('scroll', () => {
-            const scrollY = window.scrollY;
-            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-            const pct = maxScroll > 0 ? (scrollY / maxScroll) * 100 : 0;
-            scrollProgressBar.style.width = pct + '%';
-
-            if (scrollY > 320) backToTopBtn.classList.add('visible');
-            else backToTopBtn.classList.remove('visible');
-
-            dynamicTitles.forEach(title => {
-                const rect = title.getBoundingClientRect();
-                const centerDist = Math.abs(window.innerHeight / 2 - rect.top);
-                const scale = Math.max(0.95, Math.min(1.12, 1.12 - centerDist / 2500));
-                title.style.transform = `scale(${scale})`;
-            });
-        }, { passive: true });
-
-        backToTopBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        // ============================================================
-        // 4. SUCHE & FAVORITEN-SYSTEM
-        // ============================================================
-        let favorites = JSON.parse(localStorage.getItem('zero_favorites') || '[]');
-        let currentFilter = 'all';
-
-        function updateFavoriteButtons() {
-            document.querySelectorAll('.fav-star-btn').forEach(btn => {
-                const id = btn.dataset.fav;
-                btn.classList.toggle('starred', favorites.includes(id));
-            });
-        }
-
-        function toggleFavorite(event, id) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (favorites.includes(id)) {
-                favorites = favorites.filter(item => item !== id);
-            } else {
-                favorites.push(id);
-            }
-            localStorage.setItem('zero_favorites', JSON.stringify(favorites));
-            updateFavoriteButtons();
-            filterHubCards();
-        }
-
-        const searchInput = document.getElementById('hubSearchInput');
-        function filterHubCards() {
-            const query = searchInput.value.toLowerCase().trim();
-            document.querySelectorAll('.hub-card').forEach(card => {
-                const id = card.dataset.id;
-                const keywords = card.dataset.keywords;
-                const matchesSearch = keywords.includes(query);
-                const matchesFilter = currentFilter === 'all' || favorites.includes(id);
-                card.style.display = (matchesSearch && matchesFilter) ? 'flex' : 'none';
-            });
-        }
-
-        searchInput.addEventListener('input', filterHubCards);
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentFilter = btn.dataset.filter;
-                filterHubCards();
-            });
-        });
-        updateFavoriteButtons();
-
-        // ============================================================
-        // 5. WIDGETS: FOCUS TIMER, QUICK NOTES & RECHNER
-        // ============================================================
-        // Focus Timer
-        let timerSeconds = 25 * 60;
-        let timerInterval = null;
-        const timerDisplay = document.getElementById('focusTimerDisplay');
-
-        function renderTimer() {
-            const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-            const secs = String(timerSeconds % 60).padStart(2, '0');
-            timerDisplay.textContent = `${mins}:${secs}`;
-        }
-
-        document.getElementById('timerStartBtn').addEventListener('click', () => {
-            if (timerInterval) return;
-            timerInterval = setInterval(() => {
-                if (timerSeconds > 0) {
-                    timerSeconds--;
-                    renderTimer();
-                } else {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
-                }
-            }, 1000);
-        });
-
-        document.getElementById('timerPauseBtn').addEventListener('click', () => {
-            clearInterval(timerInterval);
-            timerInterval = null;
-        });
-
-        document.getElementById('timerResetBtn').addEventListener('click', () => {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            timerSeconds = 25 * 60;
-            renderTimer();
-        });
-
-        // Quick Notes (Auto-Save)
-        const quickNotesInput = document.getElementById('quickNotesInput');
-        const noteSavedBadge = document.getElementById('noteSavedBadge');
-        quickNotesInput.value = localStorage.getItem('zero_quick_notes') || '';
-
-        quickNotesInput.addEventListener('input', () => {
-            noteSavedBadge.textContent = 'Speichert...';
-            noteSavedBadge.style.color = 'var(--accent-gold)';
-            localStorage.setItem('zero_quick_notes', quickNotesInput.value);
-            setTimeout(() => {
-                noteSavedBadge.textContent = 'Gespeichert';
-                noteSavedBadge.style.color = 'var(--accent-emerald)';
-            }, 400);
-        });
-
-        // Quick Rechner
-        let calcExpression = '';
-        const calcScreen = document.getElementById('calcScreen');
-
-        function appendCalc(val) {
-            if (calcExpression === '0' && val !== '.') calcExpression = '';
-            calcExpression += val;
-            calcScreen.textContent = calcExpression;
-        }
-        function clearCalc() {
-            calcExpression = '';
-            calcScreen.textContent = '0';
-        }
-        function calculateResult() {
-            try {
-                if (!calcExpression) return;
-                const sanitized = calcExpression.replace(/[^0-9+\-*/.]/g, '');
-                const result = Function('"use strict";return (' + sanitized + ')')();
-                calcExpression = String(Math.round(result * 100000) / 100000);
-                calcScreen.textContent = calcExpression;
-            } catch {
-                calcScreen.textContent = 'Fehler';
-                calcExpression = '';
-            }
-        }
-
-        // ============================================================
-        // 6. LIVE-UHR, AKKU-STATUS & JAHR
-        // ============================================================
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('liveClock').textContent = now.toLocaleTimeString('de-DE', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            });
-        }
-        updateClock();
-        setInterval(updateClock, 1000);
-
-        if ('getBattery' in navigator) {
-            navigator.getBattery().then(battery => {
-                const batteryChip = document.getElementById('batteryChip');
-                const batteryLevel = document.getElementById('batteryLevel');
-                function updateBattery() {
-                    batteryChip.style.display = 'inline-flex';
-                    batteryLevel.textContent = Math.round(battery.level * 100) + '%';
-                }
-                updateBattery();
-                battery.addEventListener('levelchange', updateBattery);
-            });
-        }
-
-        document.getElementById('year').textContent = new Date().getFullYear();
-    </script>
+/* ---------- Start ---------- */
+setTheme(S.theme);setColor(S.hex);setBlur(S.blur);setRad(S.radius);
+$('#part').value=S.particles;$('#partOut').textContent=S.particles;
+renderCards();sessions();drawT();initP(reduced?0:S.particles);
+</script>
 </body>
 </html>
