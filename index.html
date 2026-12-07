@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de" class="dark" id="html-root" style="--user-primary: #5b9aff; --user-glow: rgba(91, 154, 255, 0.35);">
+<html lang="de" class="dark" id="html-root" style="--user-primary: #5b9aff; --user-glow: rgba(91, 154, 255, 0.45);">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZERO'S TOOL HUB // Cybernetic Edition</title>
+    <title>ZERO'S TOOL HUB // Ultimate Cybernetic Edition</title>
     <meta name="description" content="Deine zentrale Anlaufstelle für clevere Tools und Medien." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,24 +11,24 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
     <style>
-        /* ===== LIQUID GLASS & CYBERNETIC THEME-VARIABLEN ===== */
+        /* ===== ULTIMATE LIQUID GLASS & CYBERNETIC THEME-VARIABLEN ===== */
         :root {
             --bg: #030712;
             --glass-bg: rgba(13, 20, 38, 0.65);
             --glass-bg-strong: rgba(10, 15, 30, 0.88);
             --glass-border: rgba(255, 255, 255, 0.08);
             --glass-border-hover: var(--user-primary);
-            --glass-highlight: rgba(255, 255, 255, 0.18);
-            --glass-sheen: color-mix(in srgb, var(--user-primary) 20%, transparent);
+            --glass-highlight: rgba(255, 255, 255, 0.2);
+            --glass-sheen: color-mix(in srgb, var(--user-primary) 22%, transparent);
             --text-light: #f8fafc;
             --text-muted: #94a3b8;
             --primary: var(--user-primary, #5b9aff);
-            --primary-glow: var(--user-glow, rgba(91, 154, 255, 0.4));
+            --primary-glow: var(--user-glow, rgba(91, 154, 255, 0.45));
             --accent-gold: #fbbf24;
             --accent-pink: #f43f5e;
             --accent-emerald: #10b981;
             --shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 1px var(--glass-highlight);
-            --shadow-hover: 0 25px 60px var(--primary-glow), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+            --shadow-hover: 0 30px 70px var(--primary-glow), inset 0 1px 2px rgba(255, 255, 255, 0.35);
             --card-bg: var(--glass-bg);
             --text-color: var(--text-light);
         }
@@ -36,20 +36,20 @@
         html.light {
             --bg: #f1f5f9;
             --glass-bg: rgba(255, 255, 255, 0.75);
-            --glass-bg-strong: rgba(255, 255, 255, 0.92);
+            --glass-bg-strong: rgba(255, 255, 255, 0.94);
             --glass-border: rgba(0, 0, 0, 0.08);
             --glass-border-hover: var(--user-primary);
             --glass-highlight: rgba(255, 255, 255, 1);
-            --glass-sheen: color-mix(in srgb, var(--user-primary) 12%, transparent);
+            --glass-sheen: color-mix(in srgb, var(--user-primary) 14%, transparent);
             --text-light: #0f172a;
             --text-muted: #64748b;
             --primary: var(--user-primary, #2563eb);
-            --primary-glow: var(--user-glow, rgba(37, 99, 235, 0.25));
+            --primary-glow: var(--user-glow, rgba(37, 99, 235, 0.3));
             --accent-gold: #d97706;
             --accent-pink: #e11d48;
             --accent-emerald: #059669;
             --shadow: 0 15px 35px rgba(0, 0, 0, 0.06), inset 0 1px 1px var(--glass-highlight);
-            --shadow-hover: 0 20px 45px var(--primary-glow), inset 0 1px 2px #ffffff;
+            --shadow-hover: 0 25px 55px var(--primary-glow), inset 0 1px 2px #ffffff;
             --card-bg: var(--glass-bg);
             --text-color: var(--text-light);
         }
@@ -74,13 +74,13 @@
             position: relative;
         }
 
-        /* ===== SCROLL-BAR ===== */
+        /* ===== EPIC SCROLL-FORTSCHRITTSBALKEN ===== */
         .scroll-progress-wrap {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
-            height: 4px;
+            height: 5px;
             z-index: 1000;
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(8px);
@@ -89,11 +89,11 @@
             height: 100%;
             width: 0%;
             background: linear-gradient(90deg, var(--primary), var(--accent-pink), var(--accent-gold));
-            box-shadow: 0 0 15px var(--primary-glow);
+            box-shadow: 0 0 20px var(--primary-glow);
             transition: width 0.08s ease-out;
         }
 
-        /* ===== ORBS & BACKGROUND ===== */
+        /* ===== CYBERNETIC ORBS & PARTIKEL ===== */
         .ambient-orbs {
             position: fixed;
             inset: 0;
@@ -105,35 +105,47 @@
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(130px);
-            opacity: 0.5;
-            transition: background 0.5s ease;
+            filter: blur(140px);
+            opacity: 0.55;
+            transition: background 0.6s ease;
         }
 
         .orb-1 {
-            width: 38rem;
-            height: 38rem;
+            width: 40rem;
+            height: 40rem;
             top: -12rem;
             left: -10rem;
             background: radial-gradient(circle, var(--primary), transparent 70%);
             animation: floatOrb1 20s ease-in-out infinite alternate;
         }
         .orb-2 {
-            width: 32rem;
-            height: 32rem;
+            width: 35rem;
+            height: 35rem;
             top: 35%;
             right: -10rem;
             background: radial-gradient(circle, var(--accent-pink), transparent 70%);
             animation: floatOrb2 25s ease-in-out infinite alternate;
         }
+        .orb-3 {
+            width: 38rem;
+            height: 38rem;
+            bottom: -15rem;
+            left: 30%;
+            background: radial-gradient(circle, var(--accent-gold), transparent 70%);
+            animation: floatOrb3 22s ease-in-out infinite alternate;
+        }
 
         @keyframes floatOrb1 {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(50px, 40px) scale(1.1); }
+            100% { transform: translate(60px, 50px) scale(1.15); }
         }
         @keyframes floatOrb2 {
             0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(-40px, -60px) scale(1.15); }
+            100% { transform: translate(-50px, -70px) scale(1.1); }
+        }
+        @keyframes floatOrb3 {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -50px) scale(1.2); }
         }
 
         #bg-canvas {
@@ -144,18 +156,19 @@
             height: 100%;
             pointer-events: none;
             z-index: 0;
-            opacity: 0.6;
+            opacity: 0.65;
         }
 
         /* ===== LIQUID SURFACE BASIS ===== */
         .liquid-surface {
             background: var(--glass-bg);
-            backdrop-filter: blur(30px) saturate(200%);
-            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            backdrop-filter: blur(32px) saturate(210%);
+            -webkit-backdrop-filter: blur(32px) saturate(210%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--shadow);
             position: relative;
             overflow: hidden;
+            transform-style: preserve-3d;
         }
 
         .liquid-surface::after {
@@ -165,9 +178,9 @@
             pointer-events: none;
             border-radius: inherit;
             background: radial-gradient(
-                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                650px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
                 var(--glass-sheen),
-                transparent 50%
+                transparent 55%
             );
             opacity: 0;
             transition: opacity 0.3s ease;
@@ -184,17 +197,17 @@
         }
 
         @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(25px); }
+            from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ===== TOP BAR & ACTIONS ===== */
+        /* ===== TOP BAR & DESIGN-DESIGNER ===== */
         .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
             position: relative;
             z-index: 10;
         }
@@ -203,7 +216,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 8px 18px;
+            padding: 9px 20px;
             border-radius: 999px;
             font-size: 0.78rem;
             color: var(--text-muted);
@@ -235,65 +248,97 @@
             backdrop-filter: blur(25px);
             border: 1px solid var(--glass-border);
             color: var(--primary);
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.15rem;
+            font-size: 1.2rem;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             box-shadow: var(--shadow);
         }
         .glass-icon-btn:hover {
             border-color: var(--primary);
-            box-shadow: 0 0 25px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
-            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--primary-glow), inset 0 1px 1px var(--glass-highlight);
+            transform: translateY(-3px);
         }
 
-        /* NEUES FEATURE: Farb-Palette Popup */
-        .color-palette-menu {
+        /* ===== DESIGN-FARB-DESIGNER (POPUP) ===== */
+        .designer-popup {
             position: absolute;
-            top: 60px;
-            right: 120px;
+            top: 65px;
+            right: 130px;
             background: var(--glass-bg-strong);
-            backdrop-filter: blur(30px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 12px;
-            display: flex;
-            gap: 10px;
+            backdrop-filter: blur(35px);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            padding: 18px;
+            width: 260px;
             box-shadow: var(--shadow);
             opacity: 0;
-            transform: translateY(-10px) scale(0.95);
+            transform: translateY(-12px) scale(0.95);
             pointer-events: none;
-            transition: all 0.25s ease;
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
             z-index: 60;
         }
-        .color-palette-menu.active {
+        .designer-popup.active {
             opacity: 1;
             transform: translateY(0) scale(1);
             pointer-events: auto;
         }
-        .color-dot {
-            width: 28px;
-            height: 28px;
+        .designer-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .designer-colors {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .color-circle {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             cursor: pointer;
-            border: 2px solid rgba(255,255,255,0.3);
-            transition: transform 0.2s;
+            border: 2px solid rgba(255,255,255,0.25);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
-        .color-dot:hover { transform: scale(1.2); }
+        .color-circle:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 15px currentColor;
+        }
+        .designer-slider-wrap {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .designer-slider-wrap label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .designer-slider {
+            width: 100%;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
 
         /* Dropdown Menu */
         .dropdown-menu {
             position: absolute;
-            top: 60px;
+            top: 65px;
             right: 0;
             width: 240px;
             background: var(--glass-bg-strong);
-            backdrop-filter: blur(30px);
+            backdrop-filter: blur(35px);
             border: 1px solid var(--glass-border);
             border-radius: 18px;
             box-shadow: var(--shadow);
@@ -334,12 +379,12 @@
         /* ===== HEADER ===== */
         header {
             text-align: center;
-            margin-bottom: 35px;
+            margin-bottom: 40px;
         }
 
         .main-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 4rem;
+            font-size: 4.2rem;
             font-weight: 900;
             letter-spacing: 2px;
             display: inline-block;
@@ -348,7 +393,7 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: gradientFlow 6s ease-in-out infinite alternate;
-            filter: drop-shadow(0 0 30px var(--primary-glow));
+            filter: drop-shadow(0 0 35px var(--primary-glow));
             user-select: none;
             cursor: pointer;
         }
@@ -361,11 +406,11 @@
 
         .creator-tag {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1rem;
+            font-size: 1.05rem;
             color: var(--accent-gold);
             letter-spacing: 5px;
             text-transform: uppercase;
-            text-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
             margin-top: 8px;
         }
 
@@ -373,25 +418,26 @@
         .welcome-center {
             display: flex;
             justify-content: center;
-            margin-bottom: 40px;
+            margin-bottom: 45px;
         }
 
         .welcome-mini {
             text-align: center;
-            padding: 12px 28px;
+            padding: 14px 30px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
-            gap: 16px;
-            font-size: 1rem;
+            gap: 18px;
+            font-size: 1.02rem;
             color: var(--text-muted);
             transition: all 0.3s ease;
         }
         .welcome-mini:hover {
             border-color: var(--primary);
-            box-shadow: 0 0 30px var(--primary-glow);
+            box-shadow: 0 0 35px var(--primary-glow);
+            transform: translateY(-2px);
         }
-        .welcome-text i { color: var(--primary); margin-right: 6px; }
+        .welcome-text i { color: var(--primary); margin-right: 8px; }
         .welcome-text span { color: var(--text-color); font-weight: 600; }
 
         .live-status-badge {
@@ -404,7 +450,7 @@
             font-size: 0.72rem;
             font-weight: 700;
             color: var(--text-color);
-            background: color-mix(in srgb, var(--primary) 10%, transparent);
+            background: color-mix(in srgb, var(--primary) 12%, transparent);
             border: 1px solid var(--glass-border);
         }
         .status-dot {
@@ -412,7 +458,7 @@
             height: 8px;
             border-radius: 50%;
             background: var(--accent-emerald);
-            box-shadow: 0 0 10px var(--accent-emerald);
+            box-shadow: 0 0 12px var(--accent-emerald);
             animation: pulseDot 2s infinite;
         }
         @keyframes pulseDot {
@@ -420,11 +466,11 @@
             50% { transform: scale(1.3); opacity: 0.6; }
         }
 
-        /* ===== SECTIONS & CARDS ===== */
+        /* ===== SECTIONS & 3D CARDS ===== */
         .section-box {
-            border-radius: 24px;
-            padding: 35px 40px;
-            margin-bottom: 45px;
+            border-radius: 26px;
+            padding: 40px;
+            margin-bottom: 50px;
             transition: all 0.35s ease;
         }
         .section-box:hover {
@@ -433,54 +479,58 @@
         }
         .section-box h2 {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.4rem;
+            font-size: 1.45rem;
             font-weight: 700;
             color: var(--primary);
-            margin-bottom: 14px;
+            margin-bottom: 16px;
             display: flex;
             align-items: center;
             gap: 12px;
         }
         .section-box p {
             color: var(--text-muted);
-            font-size: 1rem;
-            line-height: 1.7;
+            font-size: 1.02rem;
+            line-height: 1.8;
         }
 
         .tool-menu-section {
             text-align: center;
-            margin: 40px 0 25px 0;
+            margin: 45px 0 30px 0;
         }
         .tool-menu-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             font-weight: 700;
             color: var(--primary);
             letter-spacing: 3px;
             text-transform: uppercase;
-            text-shadow: 0 0 25px var(--primary-glow);
+            text-shadow: 0 0 30px var(--primary-glow);
         }
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 30px;
-            margin-bottom: 50px;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 35px;
+            margin-bottom: 60px;
         }
 
         .card {
-            border-radius: 24px;
-            padding: 35px 28px;
+            border-radius: 26px;
+            padding: 40px 32px;
             text-decoration: none;
             color: var(--text-color);
-            transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
             display: block;
-            position: relative;
+            perspective: 1000px;
         }
         .card:hover {
-            transform: translateY(-8px);
             border-color: var(--primary);
             box-shadow: var(--shadow-hover);
+        }
+
+        .card-inner {
+            transition: transform 0.15s ease-out;
+            transform-style: preserve-3d;
         }
 
         .card::before {
@@ -490,9 +540,9 @@
             left: -120%;
             width: 60%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
             transform: skewX(-25deg);
-            transition: left 0.6s ease;
+            transition: left 0.65s ease;
             pointer-events: none;
         }
         .card:hover::before { left: 150%; }
@@ -501,45 +551,45 @@
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
 
         .card-icon-container {
-            width: 58px;
-            height: 58px;
-            border-radius: 16px;
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.7rem;
-            background: rgba(255, 255, 255, 0.04);
+            font-size: 1.9rem;
+            background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--glass-border);
             box-shadow: inset 0 1px 1px var(--glass-highlight);
             transition: transform 0.3s ease;
         }
-        .card:hover .card-icon-container { transform: scale(1.1) rotate(5deg); }
+        .card:hover .card-icon-container { transform: scale(1.12) rotate(6deg); }
 
         .card-shortcut {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             font-weight: 700;
             color: var(--text-muted);
-            padding: 4px 10px;
+            padding: 5px 12px;
             border-radius: 10px;
-            background: rgba(255, 255, 255, 0.03);
+            background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--glass-border);
         }
 
         .card-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.3rem;
+            font-size: 1.38rem;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             color: var(--text-color);
             transition: color 0.2s;
         }
         .card:hover .card-title { color: var(--primary); }
-        .card-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+        .card-desc { color: var(--text-muted); font-size: 0.98rem; line-height: 1.7; }
 
         /* ===== CHANGELOG ===== */
         .changelog-list { list-style: none; }
@@ -547,39 +597,39 @@
             display: flex;
             align-items: center;
             gap: 16px;
-            padding: 12px 0;
+            padding: 14px 0;
             border-bottom: 1px solid var(--glass-border);
         }
         .changelog-item:last-child { border-bottom: none; }
         .changelog-date {
             font-family: 'Orbitron', sans-serif;
             font-weight: 700;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             color: var(--accent-pink);
             background: color-mix(in srgb, var(--accent-pink) 15%, transparent);
-            padding: 4px 12px;
+            padding: 5px 14px;
             border-radius: 999px;
             border: 1px solid rgba(244, 63, 94, 0.3);
             white-space: nowrap;
         }
-        .changelog-text { color: var(--text-muted); font-size: 0.95rem; }
+        .changelog-text { color: var(--text-muted); font-size: 0.98rem; }
 
         /* ===== BACK TO TOP & TERMINAL ===== */
         .back-to-top {
             position: fixed;
             bottom: 30px;
             right: 30px;
-            width: 48px;
-            height: 48px;
+            width: 50px;
+            height: 50px;
             background: var(--glass-bg-strong);
             backdrop-filter: blur(25px);
             border: 1px solid var(--glass-border);
             color: var(--primary);
-            border-radius: 14px;
+            border-radius: 16px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             cursor: pointer;
             z-index: 999;
             opacity: 0;
@@ -590,76 +640,23 @@
             text-decoration: none;
         }
         .back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
-        .back-to-top:hover { background: var(--primary); color: #fff; box-shadow: 0 0 30px var(--primary-glow); }
-
-        .terminal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(3, 7, 18, 0.7);
-            backdrop-filter: blur(20px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            padding: 20px;
-        }
-        .terminal-overlay.open { display: flex; }
-        .terminal-box {
-            background: var(--glass-bg-strong);
-            backdrop-filter: blur(35px);
-            border: 1px solid var(--primary);
-            border-radius: 22px;
-            width: 100%;
-            max-width: 650px;
-            padding: 30px;
-            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8), inset 0 1px 1px var(--glass-highlight);
-            font-family: 'Inter', monospace;
-            color: var(--text-color);
-        }
-        .terminal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .terminal-box h3 { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: var(--primary); display: flex; gap: 10px; align-items: center; }
-        .terminal-output {
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 16px;
-            min-height: 120px;
-            max-height: 250px;
-            overflow-y: auto;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-bottom: 16px;
-        }
-        .terminal-input-line {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 0 16px;
-        }
-        .terminal-input-line input {
-            flex: 1; background: transparent; border: none; padding: 14px 0; font-family: 'Inter', monospace; color: var(--text-color); outline: none;
-        }
-        .terminal-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
-        .terminal-close { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: var(--text-muted); padding: 8px 16px; border-radius: 10px; cursor: pointer; }
-        .terminal-close:hover { background: var(--accent-pink); color: #fff; }
+        .back-to-top:hover { background: var(--primary); color: #fff; box-shadow: 0 0 35px var(--primary-glow); transform: translateY(-4px); }
 
         footer {
-            margin-top: 50px;
-            padding-top: 25px;
+            margin-top: 60px;
+            padding-top: 30px;
             border-top: 1px solid var(--glass-border);
             text-align: center;
             color: var(--text-muted);
-            font-size: 0.88rem;
+            font-size: 0.92rem;
         }
 
         @media (max-width: 768px) {
-            .main-title { font-size: 2.2rem; }
+            .main-title { font-size: 2.3rem; }
             .shortcut-hint-pill { display: none; }
             .grid { grid-template-columns: 1fr; }
-            .section-box { padding: 25px 20px; }
+            .section-box { padding: 30px 20px; }
+            .designer-popup { right: 20px; width: 240px; }
         }
     </style>
 </head>
@@ -672,29 +669,10 @@
     <div class="ambient-orbs">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
     </div>
 
     <canvas id="bg-canvas"></canvas>
-
-    <div class="terminal-overlay" id="terminalOverlay">
-        <div class="terminal-box">
-            <div class="terminal-header">
-                <h3><i class="fa-solid fa-terminal"></i> ZERO TERMINAL // CYBERNETIC</h3>
-                <div style="display:flex; gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#ff5f56;"></span><span style="width:10px;height:10px;border-radius:50%;background:#ffbd2e;"></span><span style="width:10px;height:10px;border-radius:50%;background:#27c93f;"></span></div>
-            </div>
-            <div class="terminal-output" id="terminalOutput">
-                <div>> System bereit. Tippe "help" für Befehle.</div>
-            </div>
-            <div class="terminal-input-line">
-                <span style="color:var(--primary)">$</span>
-                <input type="text" id="terminalInput" placeholder="Befehl eingeben..." autocomplete="off" />
-            </div>
-            <div class="terminal-footer">
-                <span style="font-size:0.75rem;color:var(--text-muted);">Tipp: ESC zum Schließen</span>
-                <button class="terminal-close" id="terminalClose">Schließen</button>
-            </div>
-        </div>
-    </div>
 
     <div class="container">
         <div class="top-bar">
@@ -703,26 +681,28 @@
                 <span><span class="kbd-badge">1</span>-<span class="kbd-badge">3</span> Bereiche</span>
                 <span>&bull;</span>
                 <span><span class="kbd-badge">T</span> Theme</span>
-                <span>&bull;</span>
-                <span><span class="kbd-badge">/</span> Terminal</span>
             </div>
 
             <div class="top-actions">
-                <!-- NEUES FEATURE: Farb-Palette Button -->
-                <button class="glass-icon-btn" id="paletteToggle" title="Akzentfarbe anpassen">
+                <!-- DESIGN-FARB-DESIGNER BUTTON -->
+                <button class="glass-icon-btn" id="designerToggle" title="Design-Farben & Look anpassen">
                     <i class="fa-solid fa-palette"></i>
                 </button>
-                <div class="color-palette-menu" id="colorPaletteMenu">
-                    <div class="color-dot" style="background: #5b9aff;" onclick="setAccentColor('#5b9aff', 'rgba(91, 154, 255, 0.4)')" title="Cyber Blue"></div>
-                    <div class="color-dot" style="background: #a855f7;" onclick="setAccentColor('#a855f7', 'rgba(168, 85, 247, 0.4)')" title="Neon Purple"></div>
-                    <div class="color-dot" style="background: #34d399;" onclick="setAccentColor('#34d399', 'rgba(52, 211, 153, 0.4)')" title="Matrix Green"></div>
-                    <div class="color-dot" style="background: #fbbf24;" onclick="setAccentColor('#fbbf24', 'rgba(251, 191, 36, 0.4)')" title="Cyber Gold"></div>
-                    <div class="color-dot" style="background: #f43f5e;" onclick="setAccentColor('#f43f5e', 'rgba(244, 63, 94, 0.4)')" title="Laser Pink"></div>
+                <div class="designer-popup" id="designerPopup">
+                    <div class="designer-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Design-Farbdesigner</div>
+                    <div class="designer-colors">
+                        <div class="color-circle" style="background: #5b9aff;" onclick="setCustomColor('#5b9aff', 'rgba(91, 154, 255, 0.45)')" title="Cyber Blue"></div>
+                        <div class="color-circle" style="background: #a855f7;" onclick="setCustomColor('#a855f7', 'rgba(168, 85, 247, 0.45)')" title="Neon Purple"></div>
+                        <div class="color-circle" style="background: #34d399;" onclick="setCustomColor('#34d399', 'rgba(52, 211, 153, 0.45)')" title="Matrix Green"></div>
+                        <div class="color-circle" style="background: #fbbf24;" onclick="setCustomColor('#fbbf24', 'rgba(251, 191, 36, 0.45)')" title="Cyber Gold"></div>
+                        <div class="color-circle" style="background: #f43f5e;" onclick="setCustomColor('#f43f5e', 'rgba(244, 63, 94, 0.45)')" title="Laser Pink"></div>
+                    </div>
+                    <div class="designer-slider-wrap">
+                        <label for="blurSlider">Glas-Blur Intensität</label>
+                        <input type="range" id="blurSlider" class="designer-slider" min="10" max="60" value="32" oninput="updateBlur(this.value)">
+                    </div>
                 </div>
 
-                <button class="glass-icon-btn" id="terminalToggleBtn" title="Zero Terminal öffnen">
-                    <i class="fa-solid fa-terminal"></i>
-                </button>
                 <button class="glass-icon-btn" id="themeToggle" title="Theme umschalten">
                     <i id="themeIcon" class="fa-solid fa-sun"></i>
                 </button>
@@ -735,7 +715,7 @@
                         <span class="kbd-badge">1</span>
                     </a>
                     <a href="school/" class="dropdown-item">
-                        <span><i class="fa-solid fa-lightbulb" style="color: var(--accent-gold);"></i> School</span>
+                        <span><i class="fa-regular fa-lightbulb" style="color: var(--accent-gold);"></i> School</span>
                         <span class="kbd-badge">2</span>
                     </a>
                     <a href="utilities/" class="dropdown-item">
@@ -747,7 +727,7 @@
         </div>
 
         <header>
-            <h1 class="main-title" id="mainTitle" title="5x klicken für das Terminal">ZERO'S TOOL HUB</h1>
+            <h1 class="main-title" id="mainTitle">ZERO'S TOOL HUB</h1>
             <div class="creator-tag">by Zerocoolluis</div>
         </header>
 
@@ -755,7 +735,7 @@
             <div class="welcome-mini liquid-surface">
                 <div class="welcome-text">
                     <i class="fa-regular fa-hand-peace"></i>
-                    Dein <span>cybernetischer Werkzeugkasten</span>
+                    Der ultimative <span>cybernetische Werkzeugkasten</span>
                 </div>
                 <div class="live-status-badge">
                     <span class="status-dot"></span>
@@ -768,7 +748,7 @@
 
         <section class="section-box liquid-surface">
             <h2><i class="fa-regular fa-compass"></i> // Über das Projekt</h2>
-            <p>Sämtliche Tools, Medien und kreative Helfer gebündelt auf einer hochmodernen, flüssigen Glass-Oberfläche. Wähle oben rechts deine persönliche Akzentfarbe und tauche ein.</p>
+            <p>Erlebe das nächste Level von Webdesign: Flüssige Liquid-Glass-Oberflächen, dynamische 3D-Tilt-Effekte auf den Kacheln und der integrierte Design-Farbdesigner, mit dem du Look &amp; Feel in Echtzeit steuerst.</p>
         </section>
 
         <div class="tool-menu-section">
@@ -777,28 +757,34 @@
 
         <main class="grid">
             <a href="entertainment/" class="card liquid-surface">
-                <div class="card-top-row">
-                    <div class="card-icon-container"><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i></div>
-                    <span class="card-shortcut">KEY 1</span>
+                <div class="card-inner">
+                    <div class="card-top-row">
+                        <div class="card-icon-container"><i class="fa-solid fa-clapperboard" style="color: var(--accent-gold);"></i></div>
+                        <span class="card-shortcut">KEY 1</span>
+                    </div>
+                    <div class="card-title">Entertainment</div>
+                    <div class="card-desc">Unterhaltsame Tools und Medien für deine Freizeit.</div>
                 </div>
-                <div class="card-title">Entertainment</div>
-                <div class="card-desc">Unterhaltsame Tools und Medien für deine Freizeit.</div>
             </a>
             <a href="school/" class="card liquid-surface">
-                <div class="card-top-row">
-                    <div class="card-icon-container"><i class="fa-regular fa-lightbulb" style="color: var(--accent-gold);"></i></div>
-                    <span class="card-shortcut">KEY 2</span>
+                <div class="card-inner">
+                    <div class="card-top-row">
+                        <div class="card-icon-container"><i class="fa-regular fa-lightbulb" style="color: var(--accent-gold);"></i></div>
+                        <span class="card-shortcut">KEY 2</span>
+                    </div>
+                    <div class="card-title">School</div>
+                    <div class="card-desc">Lernhilfen und praktische Tools für den Schulalltag.</div>
                 </div>
-                <div class="card-title">School</div>
-                <div class="card-desc">Lernhilfen und praktische Tools für den Schulalltag.</div>
             </a>
             <a href="utilities/" class="card liquid-surface">
-                <div class="card-top-row">
-                    <div class="card-icon-container"><i class="fa-solid fa-gears" style="color: var(--primary);"></i></div>
-                    <span class="card-shortcut">KEY 3</span>
+                <div class="card-inner">
+                    <div class="card-top-row">
+                        <div class="card-icon-container"><i class="fa-solid fa-gears" style="color: var(--primary);"></i></div>
+                        <span class="card-shortcut">KEY 3</span>
+                    </div>
+                    <div class="card-title">Utilities</div>
+                    <div class="card-desc">Nützliche Alltagshelfer – inklusive ColorForge &amp; Converter.</div>
                 </div>
-                <div class="card-title">Utilities</div>
-                <div class="card-desc">Nützliche Alltagshelfer – inklusive ColorForge &amp; Converter.</div>
             </a>
         </main>
 
@@ -806,12 +792,12 @@
             <h2><i class="fa-regular fa-clock"></i> // Changelog</h2>
             <ul class="changelog-list">
                 <li class="changelog-item">
-                    <span class="changelog-date">NEU</span>
-                    <span class="changelog-text">Live-Farbpaletten-Auswahl integriert (wähle deine Accent-Farbe).</span>
+                    <span class="changelog-date">ULTIMATE</span>
+                    <span class="changelog-text">Design-Farbdesigner &amp; Glas-Blur-Regler integriert.</span>
                 </li>
                 <li class="changelog-item">
-                    <span class="changelog-date">UPGRADE</span>
-                    <span class="changelog-text">Cybernetic Liquid Glass Theme mit noch schärferen Reflexen.</span>
+                    <span class="changelog-date">3D-EFFECT</span>
+                    <span class="changelog-text">Karten neigen sich dynamisch im 3D-Raum beim Bewegen der Maus.</span>
                 </li>
             </ul>
         </section>
@@ -824,23 +810,34 @@
     <a href="#" class="back-to-top" id="backToTop"><i class="fa-solid fa-arrow-up"></i></a>
 
     <script>
-        // Farb-Palette Logik
-        const paletteToggle = document.getElementById('paletteToggle');
-        const colorPaletteMenu = document.getElementById('colorPaletteMenu');
+        // ==========================================
+        // 1. DESIGN-FARB-DESIGNER & BLUR-REGLER
+        // ==========================================
+        const designerToggle = document.getElementById('designerToggle');
+        const designerPopup = document.getElementById('designerPopup');
 
-        paletteToggle.addEventListener('click', (e) => {
+        designerToggle.addEventListener('click', (e) => {
             e.stopPropagation();
-            colorPaletteMenu.classList.toggle('active');
+            designerPopup.classList.toggle('active');
+            dropdownMenu.classList.remove('active');
         });
 
-        function setAccentColor(color, glow) {
+        function setCustomColor(color, glow) {
             document.documentElement.style.setProperty('--user-primary', color);
             document.documentElement.style.setProperty('--user-glow', glow);
             localStorage.setItem('zero_accent_color', color);
             localStorage.setItem('zero_accent_glow', glow);
-            colorPaletteMenu.classList.remove('active');
         }
 
+        function updateBlur(val) {
+            document.querySelectorAll('.liquid-surface').forEach(el => {
+                el.style.backdropFilter = `blur(${val}px) saturate(210%)`;
+                el.style.webkitBackdropFilter = `blur(${val}px) saturate(210%)`;
+            });
+            localStorage.setItem('zero_blur_val', val);
+        }
+
+        // Gespeicherte Werte laden
         const savedColor = localStorage.getItem('zero_accent_color');
         const savedGlow = localStorage.getItem('zero_accent_glow');
         if (savedColor && savedGlow) {
@@ -848,7 +845,15 @@
             document.documentElement.style.setProperty('--user-glow', savedGlow);
         }
 
-        // Partikel
+        const savedBlur = localStorage.getItem('zero_blur_val');
+        if (savedBlur) {
+            document.getElementById('blurSlider').value = savedBlur;
+            updateBlur(savedBlur);
+        }
+
+        // ==========================================
+        // 2. PARTIKEL-HINTERGRUND
+        // ==========================================
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         let particles = [];
@@ -856,17 +861,17 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        for (let i = 0; i < 45; i++) {
+        for (let i = 0; i < 50; i++) {
             particles.push({
                 x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-                size: Math.random() * 2 + 0.8,
+                size: Math.random() * 2 + 1,
                 speedX: (Math.random() - 0.5) * 0.25, speedY: (Math.random() - 0.5) * 0.25
             });
         }
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = document.documentElement.classList.contains('light') ? 'rgba(37, 99, 235, 0.12)' : 'rgba(255, 255, 255, 0.1)';
+            ctx.fillStyle = document.documentElement.classList.contains('light') ? 'rgba(37, 99, 235, 0.12)' : 'rgba(255, 255, 255, 0.12)';
             particles.forEach(p => {
                 p.x += p.speedX; p.y += p.speedY;
                 if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
@@ -877,7 +882,9 @@
         }
         animate();
 
-        // Theme & Dropdown
+        // ==========================================
+        // 3. THEME & DROPDOWN
+        // ==========================================
         const htmlRoot = document.documentElement;
         const themeIcon = document.getElementById('themeIcon');
         function setTheme(mode) {
@@ -896,20 +903,28 @@
 
         const menuToggle = document.getElementById('menuToggle');
         const dropdownMenu = document.getElementById('dropdownMenu');
-        menuToggle.addEventListener('click', (e) => { e.stopPropagation(); dropdownMenu.classList.toggle('active'); colorPaletteMenu.classList.remove('active'); });
+        menuToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('active');
+            designerPopup.classList.remove('active');
+        });
 
         window.addEventListener('click', () => {
             dropdownMenu.classList.remove('active');
-            colorPaletteMenu.classList.remove('active');
+            designerPopup.classList.remove('active');
         });
 
-        // Uhr
+        // ==========================================
+        // 4. LIVE-UHR
+        // ==========================================
         setInterval(() => {
             const now = new Date();
             document.getElementById('liveClock').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
         }, 1000);
 
-        // Maus-Lichtreflex
+        // ==========================================
+        // 5. MÄUSE-LICHTREFLEX & 3D TILT KARTEN
+        // ==========================================
         document.querySelectorAll('.liquid-surface').forEach(surface => {
             surface.addEventListener('mousemove', (e) => {
                 const rect = surface.getBoundingClientRect();
@@ -918,43 +933,50 @@
             });
         });
 
-        // Scroll & Back to top
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+                card.querySelector('.card-inner').style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.querySelector('.card-inner').style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+            });
+        });
+
+        // ==========================================
+        // 6. SCROLL PROGRESS & BACK TO TOP
+        // ==========================================
         const backToTopBtn = document.getElementById('backToTop');
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
         window.addEventListener('scroll', () => {
             const scrollY = window.scrollY;
             const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            document.getElementById('scrollProgressBar').style.width = (scrollY / docHeight) * 100 + '%';
+            scrollProgressBar.style.width = (scrollY / docHeight) * 100 + '%';
             if (scrollY > 300) backToTopBtn.classList.add('visible'); else backToTopBtn.classList.remove('visible');
         });
         backToTopBtn.addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-        // Terminal
-        let clickCount = 0, clickTimer = null;
-        const terminalOverlay = document.getElementById('terminalOverlay');
-        const terminalOutput = document.getElementById('terminalOutput');
-        const terminalInput = document.getElementById('terminalInput');
+        // ==========================================
+        // 7. TASTATUR-SHORTCUTS (1, 2, 3, T)
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            if (activeTag === 'input' || activeTag === 'textarea') return;
 
-        function openTerm() { terminalOverlay.classList.add('open'); terminalInput.focus(); }
-        function closeTerm() { terminalOverlay.classList.remove('open'); }
-
-        document.getElementById('terminalToggleBtn').addEventListener('click', openTerm);
-        document.getElementById('terminalClose').addEventListener('click', closeTerm);
-        document.getElementById('mainTitle').addEventListener('click', () => {
-            clearTimeout(clickTimer);
-            if (++clickCount >= 5) { openTerm(); clickCount = 0; }
-            else clickTimer = setTimeout(() => { clickCount = 0; }, 1000);
-        });
-
-        terminalInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const val = terminalInput.value.trim().toLowerCase();
-                terminalInput.value = '';
-                if(val === 'help') terminalOutput.innerHTML += `<div>Befehle: help, theme, clear, exit</div>`;
-                else if(val === 'clear') terminalOutput.innerHTML = '';
-                else if(val === 'theme') { setTheme(htmlRoot.classList.contains('dark') ? 'light' : 'dark'); terminalOutput.innerHTML += `<div>Theme gewechselt.</div>`; }
-                else if(val === 'exit') closeTerm();
-                else terminalOutput.innerHTML += `<div>Unbekannter Befehl: ${val}</div>`;
-                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            if (e.key.toLowerCase() === 't') {
+                setTheme(htmlRoot.classList.contains('dark') ? 'light' : 'dark');
+            } else if (e.key === '1') {
+                window.location.href = 'entertainment/';
+            } else if (e.key === '2') {
+                window.location.href = 'school/';
+            } else if (e.key === '3') {
+                window.location.href = 'utilities/';
             }
         });
 
