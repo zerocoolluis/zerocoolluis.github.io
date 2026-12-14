@@ -1,200 +1,103 @@
-#!/usr/bin/env python3
-"""
-YouTube-Downloader (bis 4K) mit einfacher Oberfläche.
-
-Voraussetzungen:
-  1. Python 3.9+
-  2. pip install -U yt-dlp
-  3. ffmpeg installiert und im PATH (zum Zusammenfügen von Video + Audio)
-       Windows: winget install ffmpeg
-       macOS:   brew install ffmpeg
-       Linux:   sudo apt install ffmpeg
-
-Start:
-  python yt_downloader.py            -> GUI
-  python yt_downloader.py <URL>      -> Kommandozeile (4K, Ordner ~/Videos/YT-Offline)
-
-Hinweis: Nur für eigene Videos, Creative-Commons-Inhalte oder Material,
-bei dem du das Herunterladen rechtlich darfst. Die YouTube-Nutzungsbedingungen
-erlauben Downloads ausserhalb der offiziellen Funktionen (z. B. YouTube Premium) nicht.
-
-Die fertigen Dateien (.mkv) spielst du offline mit VLC oder mpv ab.
-4K auf YouTube wird als VP9/AV1 ausgeliefert, daher MKV als Container.
-"""
-
-import os
-import platform
-import subprocess
-import sys
-import threading
-from pathlib import Path
-
-try:
-    import yt_dlp
-except ImportError:
-    sys.exit("yt-dlp fehlt. Installieren mit:  pip install -U yt-dlp")
-
-DEFAULT_DIR = Path.home() / "Videos" / "YT-Offline"
-
-QUALITIES = {
-    "4K (2160p)": 2160,
-    "1440p": 1440,
-    "1080p": 1080,
-    "720p": 720,
-    "Nur Audio (MP3)": 0,
-}
-
-
-def build_opts(height, out_dir, progress_hook):
-    opts = {
-        "outtmpl": str(Path(out_dir) / "%(title).150B [%(id)s].%(ext)s"),
-        "noplaylist": True,
-        "progress_hooks": [progress_hook],
-        "quiet": True,
-        "no_warnings": True,
-        "restrictfilenames": False,
-        "windowsfilenames": True,
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Offline-Downloader</title>
+<meta name="description" content="Kleines Python-Tool mit Oberfläche, um Videos bis 4K herunterzuladen und offline anzusehen.">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1a1f; --muted: #5d6270; --card: #f4f5f8;
+    --border: #dfe2e9; --accent: #d62839; --accent-fg: #ffffff; --code-bg: #eceef3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101116; --fg: #ececf1; --muted: #9aa0ad; --card: #1a1c24;
+      --border: #2b2e39; --accent: #ff4d5e; --accent-fg: #101116; --code-bg: #232632;
     }
-    if height == 0:
-        opts.update({
-            "format": "bestaudio/best",
-            "postprocessors": [{
-                "key": "FFmpegExtractAudio",
-                "preferredcodec": "mp3",
-                "preferredquality": "320",
-            }],
-        })
-    else:
-        opts.update({
-            # Beste Videospur bis zur gewünschten Höhe + beste Audiospur
-            "format": f"bv*[height<={height}]+ba/b[height<={height}]",
-            "merge_output_format": "mkv",
-        })
-    return opts
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; }
+  p.lead { color: var(--muted); font-size: 1.1rem; margin: 0 0 24px; }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--accent-fg);
+    padding: 12px 22px; border-radius: 10px; font-weight: 600; text-decoration: none;
+  }
+  .btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--border); margin-left: 8px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card h3 { margin: 0 0 4px; font-size: 1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  ol { padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  pre, code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  code { background: var(--code-bg); padding: 2px 6px; border-radius: 5px; font-size: .9em; }
+  .codewrap { overflow-x: auto; }
+  pre { background: var(--code-bg); padding: 14px 16px; border-radius: 10px; margin: 8px 0; min-width: max-content; }
+  .note {
+    border-left: 4px solid var(--accent); background: var(--card);
+    padding: 14px 16px; border-radius: 0 10px 10px 0; color: var(--muted);
+  }
+  footer { margin-top: 48px; color: var(--muted); font-size: .9rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
 
+  <h1>YouTube Offline-Downloader</h1>
+  <p class="lead">Ein kleines Python-Tool mit Oberfläche: Video-URL einfügen, bis zu 4K herunterladen und offline ansehen.</p>
 
-def download(url, height, out_dir, progress_hook):
-    Path(out_dir).mkdir(parents=True, exist_ok=True)
-    with yt_dlp.YoutubeDL(build_opts(height, out_dir, progress_hook)) as ydl:
-        info = ydl.extract_info(url, download=True)
-        return info
+  <p>
+    <a class="btn" href="yt_downloader.py" download>yt_downloader.py herunterladen</a>
+    <a class="btn secondary" href="https://github.com/yt-dlp/yt-dlp" target="_blank" rel="noopener">yt-dlp auf GitHub</a>
+  </p>
 
+  <h2>Funktionen</h2>
+  <div class="grid">
+    <div class="card"><h3>Bis zu 4K</h3><p>Wählt automatisch die beste verfügbare Qualität bis 2160p.</p></div>
+    <div class="card"><h3>Einfache Oberfläche</h3><p>URL, Qualität und Ordner wählen, Fortschrittsbalken inklusive.</p></div>
+    <div class="card"><h3>Auch nur Audio</h3><p>Optional als MP3 mit 320 kbit/s speichern.</p></div>
+    <div class="card"><h3>Kommandozeile</h3><p>Mit <code>python yt_downloader.py URL</code> ganz ohne GUI.</p></div>
+  </div>
 
-def open_folder(path):
-    path = str(path)
-    system = platform.system()
-    if system == "Windows":
-        os.startfile(path)  # noqa
-    elif system == "Darwin":
-        subprocess.Popen(["open", path])
-    else:
-        subprocess.Popen(["xdg-open", path])
+  <h2>Einrichtung</h2>
+  <ol>
+    <li>Python 3.9 oder neuer installieren.</li>
+    <li>yt-dlp installieren:
+      <div class="codewrap"><pre>pip install -U yt-dlp</pre></div>
+    </li>
+    <li>ffmpeg installieren (fügt Video und Audio zusammen):
+      <div class="codewrap"><pre>winget install ffmpeg      # Windows
+brew install ffmpeg        # macOS
+sudo apt install ffmpeg    # Linux</pre></div>
+    </li>
+    <li>Tool starten:
+      <div class="codewrap"><pre>python yt_downloader.py</pre></div>
+    </li>
+  </ol>
 
+  <h2>Offline abspielen</h2>
+  <p>
+    Die Videos werden als <code>.mkv</code> gespeichert, weil YouTube 4K als VP9 oder AV1 ausliefert.
+    Am besten spielst du sie mit <a href="https://www.videolan.org/" target="_blank" rel="noopener">VLC</a>
+    oder <a href="https://mpv.io/" target="_blank" rel="noopener">mpv</a> ab.
+  </p>
 
-# ---------------------------------------------------------------- CLI ------
-def run_cli(url):
-    def hook(d):
-        if d["status"] == "downloading":
-            print(f"\r{d.get('_percent_str', '').strip()} "
-                  f"{d.get('_speed_str', '').strip()}", end="", flush=True)
-        elif d["status"] == "finished":
-            print("\nFertig, füge zusammen …")
+  <h2>Rechtlicher Hinweis</h2>
+  <p class="note">
+    Verwende das Tool nur für eigene Videos, Creative-Commons-Inhalte oder Material, das du herunterladen darfst.
+    Downloads außerhalb der offiziellen Funktionen (z. B. YouTube Premium) verstoßen gegen die
+    YouTube-Nutzungsbedingungen und können urheberrechtlich relevant sein. Die Verantwortung liegt bei dir.
+  </p>
 
-    info = download(url, 2160, DEFAULT_DIR, hook)
-    print(f"Gespeichert in: {DEFAULT_DIR}  ({info.get('title')})")
-
-
-# ---------------------------------------------------------------- GUI ------
-def run_gui():
-    import tkinter as tk
-    from tkinter import filedialog, messagebox, ttk
-
-    root = tk.Tk()
-    root.title("YouTube Offline-Downloader")
-    root.geometry("560x260")
-    root.resizable(False, False)
-
-    url_var = tk.StringVar()
-    dir_var = tk.StringVar(value=str(DEFAULT_DIR))
-    q_var = tk.StringVar(value="4K (2160p)")
-    status_var = tk.StringVar(value="Bereit.")
-
-    pad = {"padx": 10, "pady": 6}
-    frm = ttk.Frame(root)
-    frm.pack(fill="both", expand=True, padx=8, pady=8)
-
-    ttk.Label(frm, text="YouTube-URL:").grid(row=0, column=0, sticky="w", **pad)
-    ttk.Entry(frm, textvariable=url_var, width=52).grid(row=0, column=1, columnspan=2, **pad)
-
-    ttk.Label(frm, text="Qualität:").grid(row=1, column=0, sticky="w", **pad)
-    ttk.Combobox(frm, textvariable=q_var, values=list(QUALITIES),
-                 state="readonly", width=20).grid(row=1, column=1, sticky="w", **pad)
-
-    ttk.Label(frm, text="Speicherort:").grid(row=2, column=0, sticky="w", **pad)
-    ttk.Entry(frm, textvariable=dir_var, width=40).grid(row=2, column=1, sticky="w", **pad)
-
-    def choose_dir():
-        d = filedialog.askdirectory(initialdir=dir_var.get())
-        if d:
-            dir_var.set(d)
-
-    ttk.Button(frm, text="…", width=3, command=choose_dir).grid(row=2, column=2, sticky="w", **pad)
-
-    bar = ttk.Progressbar(frm, length=520, mode="determinate", maximum=100)
-    bar.grid(row=3, column=0, columnspan=3, **pad)
-    ttk.Label(frm, textvariable=status_var).grid(row=4, column=0, columnspan=3, sticky="w", **pad)
-
-    btn = ttk.Button(frm, text="Herunterladen")
-    btn.grid(row=5, column=1, sticky="w", **pad)
-    ttk.Button(frm, text="Ordner öffnen",
-               command=lambda: open_folder(dir_var.get())).grid(row=5, column=2, sticky="w", **pad)
-
-    def ui(fn):
-        root.after(0, fn)
-
-    def hook(d):
-        if d["status"] == "downloading":
-            total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
-            done = d.get("downloaded_bytes", 0)
-            pct = done / total * 100 if total else 0
-            speed = (d.get("_speed_str") or "").strip()
-            ui(lambda: (bar.configure(value=pct),
-                        status_var.set(f"Lade … {pct:.0f}%  {speed}")))
-        elif d["status"] == "finished":
-            ui(lambda: (bar.configure(value=100),
-                        status_var.set("Füge Video und Audio zusammen …")))
-
-    def worker(url, height, out_dir):
-        try:
-            info = download(url, height, out_dir, hook)
-            title = info.get("title", "Video")
-            ui(lambda: status_var.set(f"Fertig: {title}"))
-        except Exception as e:  # noqa
-            msg = str(e)
-            ui(lambda: (status_var.set("Fehler."), messagebox.showerror("Fehler", msg)))
-        finally:
-            ui(lambda: btn.configure(state="normal"))
-
-    def start():
-        url = url_var.get().strip()
-        if not url.startswith(("http://", "https://")):
-            messagebox.showwarning("Ungültig", "Bitte eine gültige URL eingeben.")
-            return
-        btn.configure(state="disabled")
-        bar.configure(value=0)
-        status_var.set("Starte …")
-        threading.Thread(
-            target=worker,
-            args=(url, QUALITIES[q_var.get()], dir_var.get()),
-            daemon=True,
-        ).start()
-
-    btn.configure(command=start)
-    root.mainloop()
-
-
-if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        run_cli(sys.argv[1])
-    else:
-        run_gui()
+  <footer>Open Source, kein Zusammenhang mit YouTube oder Google.</footer>
+</div>
+</body>
+</html>
