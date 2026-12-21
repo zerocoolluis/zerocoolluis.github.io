@@ -938,10 +938,27 @@ function addChipsRow(parent, values, current, z, onPick, opts = {}) {
   const sp = opts.spacing || 0.34;
   values.forEach((v, i) => {
     const x = opts.x0 !== undefined ? opts.x0 + i * sp : (i - (values.length - 1) / 2) * sp;
-    const c = makeChip(v, { r, selected: v === current });
-    c.position.set(x, 0.848 + (v === current ? 0.05 : 0), z);
-    parent.add(c);
-    if (onPick) uiAdd(c, () => onPick(v), { lift: 0.04 });
+    const sel = v === current;
+    const g = new THREE.Group();
+    g.position.set(x, 0.848, z);
+    // Dunkler Sockel, damit der Chip auf dem Filz auffällt
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.14, r * 1.2, 0.012, 26),
+      new THREE.MeshStandardMaterial({ color: 0x120c1c, roughness: .7, metalness: .2 }));
+    base.position.y = 0.006; g.add(base);
+    // Goldener Leuchtring am gewählten Chip
+    if (sel) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r * 1.25, 0.018, 10, 36), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.022; g.add(ring);
+    }
+    const c = makeChip(v, { r, selected: sel });
+    c.position.y = sel ? 0.045 : 0;
+    g.add(c);
+    // Große unsichtbare Klickfläche. Sie liegt tiefer als die Plaketten,
+    // damit ein Knopf bei einer Berührung immer Vorrang hat.
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.45, r * 1.45, 0.03, 18), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = 0.015; g.add(hit);
+    parent.add(g);
+    if (onPick) uiAdd(g, () => onPick(v), { lift: 0.045 });
   });
 }
 
@@ -1567,18 +1584,18 @@ function rtRender() {
   uiReset(); clearGroup(t.uiGroup); clearGroup(t.betGroup);
   const g = t.uiGroup;
 
-  // Chip-Auswahl
-  addChipsRow(g, RT_CHIPS, RT.chip, 1.09, (v) => { if (RT.spinning) return; RT.chip = v; sfx('chip'); rtRender(); });
+  // Chip-Auswahl (vorne, mit Abstand zu den Knöpfen links und rechts)
+  addChipsRow(g, RT_CHIPS, RT.chip, 1.15, RT.spinning ? null : (v) => { RT.chip = v; sfx('chip'); rtRender(); }, { spacing: 0.31, r: 0.11 });
 
   // Buttons: Einsatz zurücknehmen / Drehen
   const canBack = RT.bets.length > 0 && !RT.spinning;
-  addButton(g, ['ZURÜCK', 'Einsatz'], { w: 0.46, d: 0.25, style: canBack ? 'ghost' : 'disabled', pos: [-0.93, 0.848, 1.0] },
+  addButton(g, ['ZURÜCK', 'Einsatz'], { w: 0.44, d: 0.24, style: canBack ? 'ghost' : 'disabled', pos: [-1.03, 0.848, 0.95] },
     canBack ? () => {
       const sum = RT.bets.reduce((s, b) => s + b.chip, 0);
       addMoney(sum); RT.bets = []; sfx('chip'); rtRender();
     } : null);
   const canSpin = !RT.spinning && RT.bets.length > 0;
-  addButton(g, RT.spinning ? ['LÄUFT …'] : ['DREHEN', 'Kugel rollt'], { w: 0.54, d: 0.26, style: RT.spinning ? 'disabled' : (canSpin ? 'green' : 'off'), pos: [0.93, 0.848, 1.0] },
+  addButton(g, RT.spinning ? ['LÄUFT …'] : ['DREHEN', 'Kugel rollt'], { w: 0.5, d: 0.24, style: RT.spinning ? 'disabled' : (canSpin ? 'green' : 'off'), pos: [1.04, 0.848, 0.95] },
     RT.spinning ? null : () => rtSpin());
 
   // Klick auf die Matte
@@ -2084,7 +2101,7 @@ function bjRender() {
   setBoard(t.board, bjBoardLines());
 
   if (phase === 'idle') {
-    addChipsRow(g, BJ_CHIPS, BJ.bet, 0.99, (v) => { if (BJ.phase !== 'idle' || BJ.busy) return; BJ.bet = v; sfx('chip'); bjRender(); });
+    addChipsRow(g, BJ_CHIPS, BJ.bet, 0.95, (v) => { if (BJ.phase !== 'idle' || BJ.busy) return; BJ.bet = v; sfx('chip'); bjRender(); });
     const canDeal = !BJ.busy && state.balance >= cost && state.balance >= 1;
     addButton(g, ['KARTEN GEBEN', cost ? `Einsatz ${fmt(cost)}` : ''], { w: 0.8, d: 0.24, style: canDeal ? 'green' : 'off', pos: [0, 0.848, 1.2] },
       canDeal ? () => bjStartRound() : null);
@@ -3523,7 +3540,7 @@ function buildStreet() {
     const zStart = i < 2 ? rnd(-0.5, 6) : rnd(-26, 9);
     g.position.set(lane, 0.14, zStart);
     streetScene.add(g);
-    ST.peds.push({ group: g, person, speed: rnd(1.1, 2.0), dir, lane, phase: rnd(0, 6) });
+    ST.peds.push({ group: g, person, speed: rnd(1.1, 2.0), dir, lane, phase: rnd(0, 6), reactT: 0, bubble: null, bubbleTO: 0 });
   }
 }
 
@@ -3537,64 +3554,100 @@ function stUpdateHud() {
   const bs = $('#btnStreet'); if (bs) bs.disabled = (mode === 'street');
 }
 
-function spawnCoin(fromPos, amount) {
+function spawnCoin(fromPos, amount, delay) {
   const big = amount >= 5;
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(big ? 0.055 : 0.035, big ? 0.055 : 0.035, 0.012, 16), goldMat);
-  mesh.position.set(fromPos.x, 1.15, fromPos.z);
+  const sx = fromPos.x + rnd(-0.12, 0.12);
+  mesh.position.set(sx, 1.15, fromPos.z + 0.2);
   mesh.rotation.set(Math.PI / 2, 0, 0);
+  mesh.visible = !delay;
   streetScene.add(mesh);
-  animPos(mesh, new THREE.Vector3(1.04, 0.28, PLAYER_Z + 0.22), 0.6, 0, () => {
-    streetScene.remove(mesh);
-    mesh.geometry.dispose();
-  });
+  const fly = () => {
+    mesh.visible = true;
+    animPos(mesh, new THREE.Vector3(1.04, 0.28, PLAYER_Z + 0.22), 0.6, 0, () => {
+      streetScene.remove(mesh);
+      mesh.geometry.dispose();
+      try { sfx('coin'); } catch (e) {}
+    });
+  };
+  if (delay) setTimeout(fly, delay); else fly();
 }
+
+/* Sprechblase über einem Passanten */
+function stBubble(ped, text, ok) {
+  if (ped.bubble) { if (ped.bubble.parent) ped.bubble.parent.remove(ped.bubble); ped.bubble = null; }
+  clearTimeout(ped.bubbleTO);
+  const sp = makeLabelSprite(text, {
+    size: 44, scaleX: 1.55, scaleY: .44,
+    bg: ok ? 'rgba(16,46,30,.95)' : 'rgba(34,18,40,.95)',
+    border: ok ? '#3fe08a' : '#b08a3a', color: ok ? '#d6ffe8' : '#ffe9a8'
+  });
+  sp.position.set(0, 2.0, 0.06);
+  ped.group.add(sp);
+  ped.bubble = sp;
+  ped.bubbleTO = setTimeout(() => {
+    if (ped.bubble === sp) {
+      if (sp.parent) sp.parent.remove(sp);
+      if (sp.material.map) sp.material.map.dispose();
+      sp.material.dispose();
+      ped.bubble = null;
+    }
+  }, 1900);
+}
+
+const ST_REFUSE = ['Hab nichts dabei, sorry!', 'Tut mir leid!', 'Viel Glück, Kumpel!', 'Nichts für Ungut.'];
+const ST_GIVE_SMALL = ['Hier, nimm!', 'Bitte schön!', 'Für dich!'];
+const ST_GIVE_BIG = ['Hier, viel Glück!', 'Nimm das!'];
 
 function stBeg() {
   if (ST.begCooldown > 0) return;
   sfx('click');
-  const cands = ST.peds.filter(p => Math.abs(p.group.position.z - PLAYER_Z) < 6.2);
+  // Nächstgelegene Passanten zuerst fragen
+  const cands = ST.peds.filter(p => Math.abs(p.group.position.z - PLAYER_Z) < 8 && p.reactT <= 0);
   if (!cands.length) {
     toast('Gerade ist niemand in der Nähe. Warte einen Moment …');
-    ST.begCooldown = 0.8;
+    ST.begCooldown = 0.6;
     return;
   }
-  const ped = pick(cands);
-  ST.begCooldown = 1.8;
+  cands.sort((a, b) => Math.abs(a.group.position.z - PLAYER_Z) - Math.abs(b.group.position.z - PLAYER_Z));
+  const ped = cands[Math.floor(Math.random() * Math.min(2, cands.length))];
+  ST.begCooldown = 1.5;
   ST.begT = 0.001;
   state.stats.begs++;
-  const close = Math.abs(ped.group.position.z - PLAYER_Z);
-  const chance = 0.64 - (close > 3.5 ? 0.18 : 0);
+  const dist = Math.abs(ped.group.position.z - PLAYER_Z);
+  const chance = clamp(0.9 - dist * 0.055, 0.42, 0.88); // je näher, desto besser
   if (Math.random() > chance) {
-    stMsg(pick([
-      '„Tut mir leid, ich habe kein Kleingeld.“ – Der Passant geht weiter.',
-      'Ein Passant schaut kurz hin und läuft vorbei.',
-      '„Viel Glück, Kumpel.“ – Aber nichts fällt in den Becher.',
-      'Jemand murmelt etwas von „Arbeit suchen“ und verschwindet.',
-      'Ein Pärchen geht Arm in Arm vorbei, ohne zu reagieren.'
-    ]));
+    ped.reactT = 1.0;
+    stBubble(ped, pick(ST_REFUSE), false);
+    stMsg(ped.dir > 0 ? 'Ein Passant geht weiter. Versuch es beim Nächsten.' : 'Kein Glück bei diesem Passanten. Frag den Nächsten.');
     return;
   }
+  ped.reactT = 1.5;
   const g = Math.random();
-  let amt;
-  if (g > 0.94) {
+  let amt, msg;
+  if (g > 0.92) {
     amt = ri(10, 25);
     toast(`🍀 Ein großzügiger Spender gibt dir ${fmt(amt)}!`, 'gold');
-    stMsg(`Ein Fremder bleibt stehen, drückt dir ${fmt(amt)} in die Hand und sagt: „Viel Glück im Casino.“`);
+    stMsg(`Ein Fremder bleibt stehen und drückt dir ${fmt(amt)} in die Hand. „Viel Glück im Casino.“`);
+    stBubble(ped, pick(ST_GIVE_BIG), true);
     sfx('jackpot');
-  } else if (g > 0.7) {
+  } else if (g > 0.66) {
     amt = 5;
     toast('+5 €', 'win');
     stMsg('Ein Passant drückt dir 5 € in die Hand.');
+    stBubble(ped, pick(ST_GIVE_SMALL), true);
     sfx('win');
   } else {
     amt = ri(1, 3);
     toast(`+${fmt(amt)}`, 'win');
     stMsg('Eine Münze landet klimpernd in deinem Becher.');
+    stBubble(ped, pick(ST_GIVE_SMALL), true);
     sfx('coin');
   }
   addMoney(amt);
   save();
-  spawnCoin(ped.group.position, amt);
+  const nCoins = Math.min(4, Math.max(1, Math.round(amt / 4)));
+  for (let i = 0; i < nCoins; i++) spawnCoin(ped.group.position, amt, i * 130);
   stUpdateHud();
 }
 
@@ -3615,9 +3668,18 @@ function stBottle() {
 function stUpdate(dt, t) {
   // Passanten
   for (const p of ST.peds) {
+    if (p.reactT > 0) {
+      // bleibt stehen, dreht sich zum Spieler und reagiert
+      p.reactT = Math.max(0, p.reactT - dt);
+      const dx = 0.55 - p.group.position.x, dz = PLAYER_Z - p.group.position.z;
+      p.group.rotation.y = Math.atan2(dx, dz);
+      p.group.position.y = 0.14 + Math.abs(Math.sin(t * 9 + p.phase)) * 0.03;
+      p.person.rotation.z = Math.sin(t * 9 + p.phase) * 0.02;
+      continue;
+    }
     p.group.position.z += p.dir * p.speed * dt;
     p.group.position.y = 0.14 + Math.abs(Math.sin(t * 7 + p.phase)) * 0.035;
-    p.group.rotation.y = p.dir > 0 ? Math.PI : 0;
+    p.group.rotation.y = p.dir > 0 ? 0 : Math.PI;
     p.person.rotation.z = Math.sin(t * 7 + p.phase) * 0.035;
     if (p.dir > 0 && p.group.position.z > 15) { p.group.position.z = -27; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); }
     if (p.dir < 0 && p.group.position.z < -27) { p.group.position.z = 15; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); }
@@ -3633,8 +3695,10 @@ function stUpdate(dt, t) {
     }
     if (k >= 1) { ST.begT = 0; if (ST.sign) { ST.sign.position.y = 0.48; ST.sign.rotation.z = 0; } }
   }
-  const beg = $('#stBeg'); if (beg) beg.disabled = ST.begCooldown > 0;
-  const bot = $('#stBottle'); if (bot) bot.disabled = ST.bottleCooldown > 0;
+  const beg = $('#stBeg');
+  if (beg) { beg.disabled = ST.begCooldown > 0; beg.textContent = ST.begCooldown > 0 ? '🙏 Betteln …' : '🙏 Betteln'; }
+  const bot = $('#stBottle');
+  if (bot) { bot.disabled = ST.bottleCooldown > 0; bot.textContent = ST.bottleCooldown > 0 ? '🍾 Flaschen suchen …' : '🍾 Pfandflaschen sammeln'; }
 }
 
 function goStreet() {
@@ -3647,15 +3711,14 @@ function goStreet() {
     $('#gamePanel').classList.add('hidden');
     $('#modal').classList.add('hidden');
     $('#streetPanel').classList.remove('hidden');
-    $('#streetPanel').classList.remove('hidden');
     streetT = 0;
     camera.position.set(1.9, 1.42, 6.7);
     camLook.set(-0.9, 0.85, -4);
     camera.lookAt(camLook);
     stUpdateHud();
     stMsg(state.balance < 1
-      ? 'Du hast keinen Cent mehr. Bettel bei den Passanten oder sammle Pfandflaschen, um wieder ins Casino zu kommen.'
-      : 'Du bist auf der Straße. Bettel oder sammle Pfand – oder geh zurück ins Casino.');
+      ? 'Kein Geld mehr. Tippe auf „Betteln“, wenn ein Passant nah ist – je näher, desto besser. Oder sammle Pfandflaschen.'
+      : 'Du bist auf der Straße. Bettel bei Passanten in der Nähe oder sammle Pfand – oder geh zurück ins Casino.');
   });
 }
 /* =====================================================================
@@ -3769,6 +3832,7 @@ function initGame() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGame);
 else initGame();
+
 
 </script>
 </body>
