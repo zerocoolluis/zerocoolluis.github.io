@@ -256,13 +256,14 @@ button{font-family:inherit}
 <!-- Straßen-Panel -->
 <div id="streetPanel" class="panel hidden">
   <div class="panel-title"><span>🌃 Auf der Straße <small class="muted">· Las Vegas, mitten in der Nacht</small></span><span class="muted">Konto: <strong id="stBal" style="color:var(--gold2)">0 €</strong></span></div>
-  <p class="muted" style="margin:0 0 10px">Du hast alles verzockt. Die Sicherheit hat dich vor die Tür gesetzt. Bettel um Münzen oder sammel Pfandflaschen, bis du wieder genug für das Casino hast.</p>
+  <p class="muted" style="margin:0 0 10px">Du hast alles verzockt. Die Sicherheit hat dich vor die Tür gesetzt. Bettel um Münzen, sammle Pfandflaschen oder klaue Passanten, denen Geld aus der Tasche hängt – bis du wieder genug für das Casino hast.</p>
   <div class="row">
     <button class="btn big" id="stBeg">🙏 Betteln</button>
+    <button class="btn red big" id="stSteal">🕵️ Beklauen</button>
     <button class="btn ghost big" id="stBottle">🍾 Pfandflaschen sammeln</button>
     <button class="btn green big" id="stBack">🎰 Zurück ins Casino</button>
   </div>
-  <div class="muted" id="stMsg" style="margin-top:10px">Tipp: Passanten laufen vorbei. Nicht jeder gibt etwas – aber ein großzügiger Spender ist immer dabei.</div>
+  <div class="muted" id="stMsg" style="margin-top:10px">Tipp: Passanten mit Geld in der Tasche kannst du beklauen – tippe auf den Passanten oder auf „Beklauen“. Je näher du bist, desto besser. Aber pass auf, dass du nicht erwischt wirst!</div>
 </div>
 
 <!-- Startbildschirm -->
@@ -329,7 +330,7 @@ function cardsHtml(cards, hiddenFrom = -1) {
 const SAVE_KEY = 'royal_vegas_3d_v1';
 const state = {
   name: 'Gast', balance: 500, friend: false, muted: false,
-  stats: { rounds: 0, biggestWin: 0, begs: 0, bottles: 0, broke: 0 }
+  stats: { rounds: 0, biggestWin: 0, begs: 0, bottles: 0, steals: 0, broke: 0 }
 };
 let mode = 'start';          // start | lobby | game | street
 let activeGame = null;
@@ -806,9 +807,17 @@ function uiHandleClick(e) {
   return true;
 }
 function uiHandleMove(e) {
-  if (mode !== 'game') { uiHover(null); return; }
-  const p = uiPick(e.clientX, e.clientY);
-  uiHover(p ? p.obj : null);
+  if (mode === 'game') {
+    const p = uiPick(e.clientX, e.clientY);
+    uiHover(p ? p.obj : null);
+    return;
+  }
+  uiHover(null);
+  // Auf der Straße: Zeiger wird zur Hand, wenn ein Passant mit Geld in der Tasche unter dem Zeiger steht
+  if (mode === 'street' && canvas) {
+    const ped = stPickPed(e.clientX, e.clientY);
+    canvas.style.cursor = ped && ped.wallet > 0 && ST.stealCooldown <= 0 ? 'pointer' : '';
+  }
 }
 
 /* ---------- Stile ---------- */
@@ -1344,6 +1353,11 @@ canvas.addEventListener('pointerup', e => {
   if (Math.hypot(dx, dy) > 10) return;
   if (mode === 'game') {
     uiHandleClick(e);
+    return;
+  }
+  if (mode === 'street') {
+    const ped = stPickPed(e.clientX, e.clientY);
+    if (ped) stSteal(ped, true);
     return;
   }
   if (mode !== 'lobby') return;
@@ -3370,7 +3384,7 @@ function pkRender() {
 /* =====================================================================
    STRAßE – Betteln & Pfandflaschen, wenn das Konto leer ist
    ===================================================================== */
-const ST = { peds: [], coins: [], sign: null, begCooldown: 0, bottleCooldown: 0, begT: 0, message: '' };
+const ST = { peds: [], coins: [], sign: null, signBase: null, begCooldown: 0, bottleCooldown: 0, stealCooldown: 0, begT: 0, message: '' };
 let streetT = 0;
 const PLAYER_Z = 3.6;
 
@@ -3504,20 +3518,28 @@ function buildStreet() {
   streetScene.add(sitter);
 
   const signTex = makeTex(512, 384, (g, w, h) => {
-    g.fillStyle = '#b98a52'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 800; i++) { g.fillStyle = `rgba(60,35,10,${Math.random() * .12})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
-    g.strokeStyle = 'rgba(60,35,10,.5)'; g.lineWidth = 10; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#e6bc74'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(90,55,15,${Math.random() * .1})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+    g.strokeStyle = '#5a3a12'; g.lineWidth = 16; g.strokeRect(10, 10, w - 20, h - 20);
     g.fillStyle = '#2a1608'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'bold 76px Georgia'; g.fillText('BITTE', w / 2, 105);
-    g.fillText('HELFEN', w / 2, 195);
-    g.font = 'bold 40px Georgia'; g.fillText('Hab alles verzockt', w / 2, 280);
-    g.font = 'bold 46px Georgia'; g.fillText('Danke 🙏', w / 2, 336);
+    g.font = '900 100px Georgia'; g.fillText('BITTE', w / 2, 96);
+    g.fillText('HELFEN', w / 2, 194);
+    g.font = '900 50px Georgia'; g.fillText('Hab alles verzockt', w / 2, 280);
+    g.fillStyle = '#8a1c1c'; g.font = '900 54px Georgia'; g.fillText('Danke 🙏', w / 2, 342);
   });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.54), new THREE.MeshStandardMaterial({ map: signTex, roughness: .95, side: THREE.DoubleSide }));
-  sign.position.set(1.05, 0.48, PLAYER_Z + 0.15);
-  sign.rotation.set(-0.5, -0.25, 0);
+  // Schild steht hoch über dem Sitzenden und ist zur Kamera gedreht
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.69), new THREE.MeshStandardMaterial({ map: signTex, roughness: .9, side: THREE.DoubleSide, emissive: 0x9a7a48, emissiveMap: signTex, emissiveIntensity: .7 }));
+  sign.position.set(0.74, 1.28, PLAYER_Z + 0.22);
+  sign.rotation.set(-0.42, 0.36, 0);
   streetScene.add(sign);
   ST.sign = sign;
+  ST.signBase = { x: 0.74, y: 1.28, z: PLAYER_Z + 0.22, rx: -0.42, ry: 0.36 };
+  // Stock, an dem das Schild hängt
+  const signStick = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.7, 0.035), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: .9 }));
+  signStick.position.set(0.68, 0.98, PLAYER_Z + 0.3);
+  signStick.rotation.z = 0.08;
+  streetScene.add(signStick);
+  ST.signStick = signStick;
   // Bettelbecher
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.13, 18), new THREE.MeshStandardMaterial({ color: 0xc9c2b4, roughness: .8 }));
   cup.position.set(1.05, 0.22, PLAYER_Z + 0.25); streetScene.add(cup);
@@ -3530,18 +3552,114 @@ function buildStreet() {
   // Passanten
   const shirts = [0x3a5f9a, 0x8a3a5e, 0x2f7a5a, 0x8a6a1f, 0x5a3a8a, 0x9a4a2a, 0x2b6f8a, 0x777788];
   const lanes = [1.35, 2.35, 3.45, 4.5];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     const person = makePerson(shirts[i % shirts.length], SKIN[i % SKIN.length], { arms: 'down' });
     person.scale.setScalar(rnd(0.95, 1.06));
     const dir = i % 2 === 0 ? 1 : -1;
     const lane = lanes[i % lanes.length];
     const g = new THREE.Group();
     g.add(person);
-    const zStart = i < 2 ? rnd(-0.5, 6) : rnd(-26, 9);
+    // Geldbeutel mit Geldscheinen, die aus der Hosentasche hängen
+    const wm = stMakeWallet();
+    const side = i % 2 ? 1 : -1;
+    wm.position.set(side * 0.21, 0.71, 0.05);
+    person.add(wm);
+    const zStart = i < 3 ? rnd(-1, 7) : rnd(-26, 9);
     g.position.set(lane, 0.14, zStart);
     streetScene.add(g);
-    ST.peds.push({ group: g, person, speed: rnd(1.1, 2.0), dir, lane, phase: rnd(0, 6), reactT: 0, bubble: null, bubbleTO: 0 });
+    const ped = { group: g, person, walletMesh: wm, side, wallet: 0, speed: rnd(1.1, 2.0), dir, lane, phase: rnd(0, 6), reactT: 0, bubble: null, bubbleTO: 0 };
+    g.userData.ped = ped;
+    stNewWallet(ped);
+    ST.peds.push(ped);
   }
+}
+
+/* ---------- Geldbeutel der Passanten ---------- */
+const ST_NOTE_TEX = makeTex(128, 64, (g, w, h) => {
+  g.fillStyle = '#3fd074'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#1c7a42'; g.lineWidth = 7; g.strokeRect(5, 5, w - 10, h - 10);
+  g.fillStyle = '#f6ffe9'; g.beginPath(); g.arc(w / 2, h / 2, 17, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#1c7a42'; g.font = '900 24px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('€', w / 2, h / 2 + 1);
+});
+function stMakeWallet() {
+  const wm = new THREE.Group();
+  const noteMat = new THREE.MeshBasicMaterial({ map: ST_NOTE_TEX });
+  const purse = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.11, 0.055), new THREE.MeshStandardMaterial({ color: 0x6a3c18, roughness: .7 }));
+  purse.position.set(-0.02, 0.02, 0);
+  wm.add(purse);
+  const n1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.09), noteMat);
+  n1.position.set(0.03, -0.045, 0.0); n1.rotation.z = -0.5; wm.add(n1);
+  const n2 = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.12, 0.085), noteMat);
+  n2.position.set(0.015, -0.06, 0.02); n2.rotation.z = -0.22; n2.rotation.y = 0.35; wm.add(n2);
+  return wm;
+}
+function stNewWallet(p) {
+  const rich = Math.random() < 0.75;
+  p.wallet = rich ? ri(10, 55) : 0;
+  if (p.walletMesh) p.walletMesh.visible = rich;
+}
+function stPedDist(p) {
+  return Math.hypot(p.group.position.x - 0.55, p.group.position.z - PLAYER_Z);
+}
+function stPickPed(clientX, clientY) {
+  if (!ST.peds.length) return null;
+  pointerV.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerV.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerV, camera);
+  const hits = raycaster.intersectObjects(ST.peds.map(p => p.group), true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !(o.userData && o.userData.ped)) o = o.parent;
+    if (o && o.userData.ped) return o.userData.ped;
+  }
+  return null;
+}
+
+function stSteal(target, fromClick) {
+  if (ST.stealCooldown > 0) return;
+  sfx('click');
+  const withMoney = ST.peds.filter(p => p.wallet > 0 && p.reactT <= 0);
+  let ped = target && target.wallet > 0 && target.reactT <= 0 ? target : null;
+  if (!ped) {
+    const near = withMoney.filter(p => stPedDist(p) <= 3.2).sort((a, b) => stPedDist(a) - stPedDist(b));
+    ped = near[0] || null;
+  }
+  if (!ped) {
+    if (fromClick) return; // Klick auf einen Passant ohne Geld: einfach nichts tun
+    toast('Kein Passant mit Geld in der Tasche in der Nähe.', 'loss');
+    stMsg('Warte, bis ein Passant mit Geldbeutel nah vorbeikommt. Die grünen Scheine hängen aus der Tasche.');
+    ST.stealCooldown = 0.7;
+    return;
+  }
+  const d = stPedDist(ped);
+  const chance = clamp(0.82 - d * 0.12, 0.24, 0.82); // je näher, desto sicherer
+  state.stats.steals = (state.stats.steals || 0) + 1;
+  if (Math.random() > chance) {
+    ST.stealCooldown = 2.4;
+    ped.reactT = 1.6;
+    stBubble(ped, pick(['Hey! Finger weg!', 'Dieb!', 'Lass das!']), false);
+    stMsg('Erwischt! Der Passant hat deine Hand gespürt. Warte kurz und versuch es bei jemand anderem.');
+    toast('Erwischt! Nichts geklaut.', 'loss');
+    sfx('lose');
+    return;
+  }
+  const amt = ped.wallet;
+  ped.wallet = 0;
+  if (ped.walletMesh) ped.walletMesh.visible = false;
+  ST.stealCooldown = 1.6;
+  addMoney(amt);
+  save();
+  stUpdateHud();
+  toast(`💰 Geldbeutel geklaut: +${fmt(amt)}`, 'gold');
+  stMsg(`Du hast dem Passanten ${fmt(amt)} aus der Tasche gezogen. Er hat nichts gemerkt.`);
+  sfx(amt >= 30 ? 'jackpot' : 'coin');
+  const nCoins = Math.min(4, 1 + Math.floor(amt / 15));
+  for (let i = 0; i < nCoins; i++) spawnCoin(ped.group.position, amt, i * 120);
+  const p2 = ped;
+  setTimeout(() => {
+    if (mode === 'street' && p2.wallet === 0 && p2.reactT <= 0) stBubble(p2, pick(['Hm? Wo ist mein Geld?', 'Moment mal …', 'Mein Geldbeutel!']), false);
+  }, 1200);
 }
 
 function stMsg(text) {
@@ -3681,22 +3799,26 @@ function stUpdate(dt, t) {
     p.group.position.y = 0.14 + Math.abs(Math.sin(t * 7 + p.phase)) * 0.035;
     p.group.rotation.y = p.dir > 0 ? 0 : Math.PI;
     p.person.rotation.z = Math.sin(t * 7 + p.phase) * 0.035;
-    if (p.dir > 0 && p.group.position.z > 15) { p.group.position.z = -27; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); }
-    if (p.dir < 0 && p.group.position.z < -27) { p.group.position.z = 15; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); }
+    if (p.dir > 0 && p.group.position.z > 15) { p.group.position.z = -27; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); stNewWallet(p); }
+    if (p.dir < 0 && p.group.position.z < -27) { p.group.position.z = 15; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); stNewWallet(p); }
   }
   ST.begCooldown = Math.max(0, ST.begCooldown - dt);
   ST.bottleCooldown = Math.max(0, ST.bottleCooldown - dt);
+  ST.stealCooldown = Math.max(0, ST.stealCooldown - dt);
   if (ST.begT > 0) {
     ST.begT += dt;
     const k = clamp(ST.begT / 0.8, 0, 1);
-    if (ST.sign) {
-      ST.sign.position.y = 0.48 + Math.sin(k * Math.PI) * 0.28;
-      ST.sign.rotation.z = Math.sin(k * Math.PI * 2) * 0.18;
+    const sb = ST.signBase;
+    if (ST.sign && sb) {
+      ST.sign.position.y = sb.y + Math.sin(k * Math.PI) * 0.14;
+      ST.sign.rotation.z = Math.sin(k * Math.PI * 2) * 0.12;
     }
-    if (k >= 1) { ST.begT = 0; if (ST.sign) { ST.sign.position.y = 0.48; ST.sign.rotation.z = 0; } }
+    if (k >= 1) { ST.begT = 0; if (ST.sign && sb) { ST.sign.position.y = sb.y; ST.sign.rotation.z = 0; } }
   }
   const beg = $('#stBeg');
   if (beg) { beg.disabled = ST.begCooldown > 0; beg.textContent = ST.begCooldown > 0 ? '🙏 Betteln …' : '🙏 Betteln'; }
+  const stl = $('#stSteal');
+  if (stl) { stl.disabled = ST.stealCooldown > 0; stl.textContent = ST.stealCooldown > 0 ? '🕵️ Beklauen …' : '🕵️ Beklauen'; }
   const bot = $('#stBottle');
   if (bot) { bot.disabled = ST.bottleCooldown > 0; bot.textContent = ST.bottleCooldown > 0 ? '🍾 Flaschen suchen …' : '🍾 Pfandflaschen sammeln'; }
 }
@@ -3717,8 +3839,8 @@ function goStreet() {
     camera.lookAt(camLook);
     stUpdateHud();
     stMsg(state.balance < 1
-      ? 'Kein Geld mehr. Tippe auf „Betteln“, wenn ein Passant nah ist – je näher, desto besser. Oder sammle Pfandflaschen.'
-      : 'Du bist auf der Straße. Bettel bei Passanten in der Nähe oder sammle Pfand – oder geh zurück ins Casino.');
+      ? 'Kein Geld mehr. Tippe auf „Betteln“ oder „Beklauen“ (Passant mit grünen Scheinen antippen) – je näher, desto besser. Oder sammle Pfandflaschen.'
+      : 'Du bist auf der Straße. Bettel bei Passanten, klaue Geldbeutel oder sammle Pfand – oder geh zurück ins Casino.');
   });
 }
 /* =====================================================================
@@ -3751,6 +3873,7 @@ function wireUI() {
   $('#btnStreet').onclick = () => { if (mode === 'lobby' || mode === 'game') goStreet(); };
   $('#btnMute').onclick = () => { state.muted = !state.muted; updateHud(); save(); toast(state.muted ? 'Ton aus' : 'Ton an'); };
   $('#stBeg').onclick = stBeg;
+  $('#stSteal').onclick = () => stSteal(null);
   $('#stBottle').onclick = stBottle;
   $('#stBack').onclick = () => { sfx('click'); goStreetBack(); };
 }
@@ -3832,6 +3955,7 @@ function initGame() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGame);
 else initGame();
+
 
 
 </script>
