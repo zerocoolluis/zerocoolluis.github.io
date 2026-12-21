@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royal Casino</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#e7c46f;--w:clamp(62px,11vw,104px)}
+body{min-height:100vh;display:grid;place-items:center;padding:12px;color:#f6edd6;font:700 18px "Cormorant Garamond",Georgia,serif;background:radial-gradient(circle at 50% 30%,#3a1418,#0c0506 75%)}
+main{width:min(1100px,100%)}
+/* Holzrand, Lederpolster, Filz */
+#rail{border-radius:40px 40px 45% 45%/40px 40px 30% 30%;padding:18px;background:repeating-linear-gradient(93deg,#0000 0 7px,#0002 8px 11px),linear-gradient(#8a4a22,#3d1b0b 45%,#6b3416);box-shadow:0 30px 60px #000c,inset 0 2px 3px #ffd9a066}
+#felt{position:relative;min-height:600px;border-radius:inherit;border:9px solid #1b0d09;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;padding:18px 8px 40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 35%,#168058,#0b5239 50%,#042418);box-shadow:inset 0 0 70px #000b,0 0 0 2px var(--gold)}
+h1{font-size:clamp(28px,5vw,46px);letter-spacing:.06em;background:linear-gradient(#fff3c4,#e7c46f 45%,#9a7124);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rule{color:var(--gold);opacity:.75;text-align:center;border-block:1px solid #e7c46f66;padding:2px 24px}
+.zone{text-align:center;min-height:calc(var(--w)*1.45 + 30px)}
+.hand{display:flex;justify-content:center;padding-left:calc(var(--w)*.45);perspective:900px}
+.card{width:var(--w);height:calc(var(--w)*1.42);margin-left:calc(var(--w)*-.45);position:relative;transform-style:preserve-3d;transition:transform .5s;animation:deal .45s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes deal{from{translate:40vw -260px;rotate:200deg;opacity:0}}
+.card.down{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:8%/6%;backface-visibility:hidden;box-shadow:-3px 5px 12px #0008}
+.face{background:linear-gradient(135deg,#fff,#eee9dc);color:#17171b}
+.red{color:#b3111f}
+.back{transform:rotateY(180deg);border:5px solid #f7f2e4;background:radial-gradient(circle,#e7c46f 0 9%,#7a0f1d 10% 18%,#0000 19%),repeating-linear-gradient(45deg,#0000 0 6px,#e7c46f55 6px 7px),repeating-linear-gradient(-45deg,#0000 0 6px,#e7c46f55 6px 7px),#7a0f1d}
+.idx{position:absolute;left:6%;top:4%;font-size:calc(var(--w)*.21);line-height:.9;text-align:center}
+.idx+.idx{left:auto;top:auto;right:6%;bottom:4%;rotate:180deg}
+.pip{position:absolute;translate:-50% -50%;font-size:calc(var(--w)*.22);line-height:1}
+.court{position:absolute;inset:14% 22%;border:3px double #b88a2e;display:grid;place-content:center;text-align:center;background:repeating-linear-gradient(45deg,#e7c46f33 0 4px,#0000 4px 9px);font-size:calc(var(--w)*.38);line-height:.9}
+.score{display:inline-block;margin-top:8px;min-width:44px;padding:0 12px;border-radius:20px;background:#000a;border:1px solid var(--gold)}
+.score:empty{visibility:hidden}
+#msg{min-height:36px;font-size:30px;text-align:center;text-shadow:0 2px 8px #000}
+#spot{width:110px;height:110px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;position:relative;box-shadow:0 0 18px #e7c46f44;cursor:pointer;background:none;color:inherit;font:inherit}
+.chip{--c:#b3111f;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;color:#fff;font:700 19px "Cormorant Garamond",serif;background:radial-gradient(circle,var(--c) 0 42%,#f4ecd8 43% 47%,var(--c) 48% 62%,#0000 63%),repeating-conic-gradient(#f4ecd8 0 15deg,var(--c) 15deg 60deg);box-shadow:0 4px 0 #0007,0 8px 12px #0008,inset 0 0 4px #000a;text-shadow:0 1px 3px #000;transition:translate .15s}
+.chip:hover:enabled{translate:0 -6px}
+#spot .chip{position:absolute;pointer-events:none}
+#bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;min-height:70px}
+.btn{padding:10px 24px;border-radius:30px;border:1px solid #7a5718;background:linear-gradient(#fbe7a8,#d3a743 55%,#a87a22);color:#2a1a02;font:700 20px "Cormorant Garamond",serif;box-shadow:0 4px 0 #5e420f,0 8px 14px #0007;cursor:pointer}
+.btn:active:enabled{translate:0 3px;box-shadow:0 1px 0 #5e420f}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{display:flex;justify-content:space-around;gap:10px;margin-top:14px;font-size:22px}
+footer b{color:var(--gold)}
+footer button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+#bj{display:contents}
+.game{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.tab{background:#0006;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:6px 20px;font:inherit;cursor:pointer}
+.tab.on{background:var(--gold);color:#201400}
+#wheel{width:min(360px,88%);aspect-ratio:1;border-radius:50%;box-shadow:0 14px 30px #000b}
+#table{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:min(720px,100%)}
+#table button{position:relative;min-height:44px;border:1px solid #e7c46f99;background:#0003;color:#fff;font:inherit;cursor:pointer}
+#table .r{background:#a3101d}#table .k{background:#151518}
+#table i{position:absolute;right:0;top:0;font:700 12px sans-serif;background:var(--gold);color:#000;border-radius:9px;padding:1px 4px}
+.sel{outline:3px solid #fff;outline-offset:2px}
+#machine{padding:22px;border-radius:30px;border:4px solid var(--gold);background:linear-gradient(#9c1526,#4a0710);box-shadow:0 20px 40px #000a,inset 0 2px 8px #fff5}
+#reels{display:flex;gap:8px;padding:10px;background:#111;border-radius:14px}
+.reel{width:clamp(72px,20vw,120px);height:200px;overflow:hidden;position:relative;background:#fff;border-radius:8px}
+.reel::after{content:"";position:absolute;inset:0;background:linear-gradient(#000c,#0000 35% 65%,#000c)}
+.reel div div{height:100px;display:grid;place-items:center;font-size:58px;color:#c4101f}
+</style>
+</head>
+<body>
+<main>
+<div id="rail"><div id="felt">
+  <h1>Royal Casino</h1>
+  <nav class="row"><button class="tab on" data-g="bj">Blackjack</button><button class="tab" data-g="ro">Roulette</button><button class="tab" data-g="sl">Spielautomat</button></nav>
+  <div id="bj">
+  <div class="zone"><div class="hand" id="dh"></div><span class="score" id="ds"></span></div>
+  <div class="rule">Blackjack zahlt 3 zu 2. Dealer bleibt bei 17 stehen.</div>
+  <div id="msg" aria-live="polite">Setze deine Chips</div>
+  <div class="zone"><div class="hand" id="ph"></div><span class="score" id="ps"></span></div>
+  <button id="spot" aria-label="Einsatz zurücknehmen"></button>
+  <div id="bar"></div>
+  </div>
+  <section class="game" id="ro" hidden>
+    <canvas id="wheel" width="720" height="720" aria-label="Roulettekessel"></canvas>
+    <div id="rmsg" class="row" aria-live="polite">Wähle einen Chip und tippe auf ein Feld</div>
+    <div id="table"></div>
+    <div class="row" id="rchips"></div>
+    <div class="row"><button class="btn" id="spin">Drehen</button><button class="btn" id="clear">Einsätze löschen</button></div>
+  </section>
+  <section class="game" id="sl" hidden>
+    <div id="machine"><div id="reels"></div></div>
+    <div id="smsg" class="row" aria-live="polite">Viel Glück!</div>
+    <div class="row"><select id="sbet" class="btn" aria-label="Einsatz"><option value="5">5 €</option><option value="25">25 €</option><option value="100">100 €</option></select><button class="btn" id="pull">Drehen</button></div>
+    <div class="rule">Drei gleiche: 🍒 8x, 🍋 10x, 🔔 15x, ⭐ 25x, 💎 60x, 7 150x. Genau zwei 🍒: 2x.</div>
+  </section>
+</div></div>
+<footer>
+  <span>Guthaben <b id="money"></b></span><span>Einsatz <b id="betv"></b></span>
+  <button id="snd">Ton an</button><button id="reset">Neu starten</button>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const COL={5:'#b3111f',25:'#14713d',100:'#17171b',500:'#5b2a86'};
+let money=1000,bet=0,last=0,deck=[],P=[],D=[],phase='bet',sound=true,ac;
+try{const s=+localStorage.getItem('bj-money');if(s>0)money=s}catch(e){}
+
+function beep(f,d=.06,type='triangle'){
+  if(!sound)return;
+  ac=ac||new AudioContext();
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.12,ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+}
+function shuffle(){
+  deck=[];
+  for(let n=0;n<6;n++)for(const s of '♠♥♦♣')for(const r of ['A','2','3','4','5','6','7','8','9','10','J','Q','K'])deck.push({r,s});
+  for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+}
+function total(h){
+  let t=0,a=0;
+  for(const c of h){t+=c.r=='A'?11:+c.r||10;if(c.r=='A')a++}
+  while(t>21&&a--)t-=10;
+  return t;
+}
+const Y={2:'a1 g1',3:'a1 d1 g1',4:'a0 a2 g0 g2',5:'a0 a2 d1 g0 g2',6:'a0 a2 d0 d2 g0 g2',7:'a0 a2 b1 d0 d2 g0 g2',8:'a0 a2 b1 d0 d2 f1 g0 g2',9:'a0 a2 c0 c2 d1 e0 e2 g0 g2',10:'a0 a2 b1 c0 c2 e0 e2 f1 g0 g2'};
+const row={a:20,b:30,c:40,d:50,e:60,f:70,g:80},col=[30,50,70];
+function addCard(hand,el,down){
+  const c=deck.pop();hand.push(c);
+  const idx=`<div class="idx">${c.r}<br>${c.s}</div>`;
+  let mid;
+  if(c.r=='A')mid=`<span class="pip" style="left:50%;top:50%;font-size:calc(var(--w)*.55)">${c.s}</span>`;
+  else if(Y[c.r])mid=Y[c.r].split(' ').map(p=>`<span class="pip" style="left:${col[p[1]]}%;top:${row[p[0]]}%;${row[p[0]]>50?'rotate:180deg':''}">${c.s}</span>`).join('');
+  else mid=`<div class="court">${{J:'⚔',Q:'♛',K:'♚'}[c.r]}<br>${c.r}</div>`;
+  el.insertAdjacentHTML('beforeend',`<div class="card${down?' down':''}"><div class="face${'♥♦'.includes(c.s)?' red':''}">${idx}${mid}${idx}</div><div class="back"></div></div>`);
+  beep(220,.09);
+}
+function scores(hide){
+  $('ps').textContent=P.length?total(P):'';
+  $('ds').textContent=D.length?total(hide?[D[0]]:D):'';
+}
+function chip(v,fn){
+  const b=document.createElement('button');
+  b.className='chip';b.style.setProperty('--c',COL[v]);b.textContent=v;b.onclick=fn;
+  return b;
+}
+function button(text,fn,off){
+  const b=document.createElement('button');
+  b.className='btn';b.textContent=text;b.onclick=fn;b.disabled=!!off;
+  $('bar').append(b);
+}
+function ui(){
+  $('money').textContent=money.toLocaleString('de-DE')+' €';
+  $('betv').textContent=(game=='ro'?Object.values(bets).reduce((a,v)=>a+v,0):game=='sl'?+$('sbet').value:bet).toLocaleString('de-DE')+' €';
+  try{localStorage.setItem('bj-money',money+(phase=='bet'?bet:0)+Object.values(bets).reduce((a,v)=>a+v,0))}catch(e){}
+  $('spot').innerHTML=bet?'':'Einsatz';
+  let rest=bet,i=0;
+  for(const v of [500,100,25,5])while(rest>=v&&i<12){
+    const c=chip(v);c.tabIndex=-1;c.style.translate=`0 ${-5*i++}px`;$('spot').append(c);rest-=v;
+  }
+  $('bar').innerHTML='';
+  if(phase=='bet'){
+    for(const v of [5,25,100,500]){
+      const c=chip(v,()=>{money-=v;bet+=v;beep(1400);ui()});
+      c.disabled=money<v;$('bar').append(c);
+    }
+    button('Karten geben',deal,!bet);
+    button('Letzter Einsatz',()=>{money+=bet-last;bet=last;ui()},!last||last>money+bet);
+  }else if(phase=='play'){
+    button('Karte',hit);
+    button('Halten',stand);
+    button('Verdoppeln',double,P.length>2||money<bet);
+  }
+}
+async function deal(){
+  if(phase!='bet'||!bet)return;
+  if(deck.length<60)shuffle();
+  phase='wait';last=bet;P=[];D=[];
+  $('dh').innerHTML=$('ph').innerHTML='';$('msg').textContent='';scores();ui();
+  for(const [h,el,down] of [[P,'ph'],[D,'dh'],[P,'ph'],[D,'dh',true]]){
+    addCard(h,$(el),down);await wait(380);scores(true);
+  }
+  if(total(P)==21||total(D)==21)return finish();
+  phase='play';$('msg').textContent='Du bist am Zug';ui();
+}
+async function hit(){
+  if(phase!='play')return;
+  phase='wait';ui();addCard(P,$('ph'));await wait(450);scores(true);
+  if(total(P)>21)return finish();
+  if(total(P)==21){phase='play';return stand()}
+  phase='play';ui();
+}
+async function double(){
+  if(phase!='play'||P.length>2||money<bet)return;
+  money-=bet;bet*=2;phase='wait';ui();
+  addCard(P,$('ph'));await wait(450);scores(true);
+  if(total(P)>21)return finish();
+  phase='play';stand();
+}
+async function stand(){
+  if(phase!='play')return;
+  phase='wait';ui();reveal();await wait(600);
+  while(total(D)<17){addCard(D,$('dh'));await wait(550);scores()}
+  finish();
+}
+function reveal(){const c=$('dh').querySelector('.down');if(c){c.classList.remove('down');beep(500)}scores()}
+async function finish(){
+  phase='wait';reveal();ui();await wait(600);
+  const p=total(P),d=total(D),pb=p==21&&P.length==2,db=d==21&&D.length==2;
+  let pay=0,text;
+  if(p>21)text='Überkauft. Die Bank gewinnt.';
+  else if(pb&&!db){pay=bet*2.5;text='Blackjack!'}
+  else if(db&&!pb)text='Dealer hat Blackjack';
+  else if(d>21||p>d){pay=bet*2;text='Du gewinnst!'}
+  else if(p==d){pay=bet;text='Unentschieden'}
+  else text='Die Bank gewinnt';
+  if(pay>bet)[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*100));
+  else beep(150,.3,'sine');
+  money+=pay;$('msg').textContent=pay>bet?`${text} +${(pay-bet).toLocaleString('de-DE')} €`:text;
+  bet=0;phase='bet';
+  if(money<5){money=1000;$('msg').textContent+=' Neue 1.000 € vom Haus.'}
+  ui();
+}
+$('spot').onclick=()=>{if(phase=='bet'){money+=bet;bet=0;ui()}};
+$('sbet').onchange=()=>ui();
+$('snd').onclick=e=>{sound=!sound;e.target.textContent=sound?'Ton an':'Ton aus'};
+$('reset').onclick=()=>{if(phase!='bet'||busy)return;clearBets();money=1000;bet=last=0;P=[];D=[];$('dh').innerHTML=$('ph').innerHTML='';scores();ui()};
+addEventListener('keydown',e=>{
+  if(game!='bj')return;const k=e.key.toLowerCase();
+  if(k=='h')hit();if(k=='s')stand();if(k=='d')double();
+  if(k=='enter'&&e.target==document.body)deal();
+});
+let game='bj',busy=false,chipV=5,bets={},angle=0;
+const fmt=v=>v.toLocaleString('de-DE')+' €';
+const win=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*100));
+function refill(el){if(money<5&&!Object.keys(bets).length){money=1000;el.textContent+=' Neue 1.000 € vom Haus.';ui()}}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  if(busy||phase!='bet')return;
+  money+=bet;bet=0;clearBets();game=t.dataset.g;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x==t));
+  for(const id of ['bj','ro','sl'])$(id).hidden=id!=game;
+  ui();
+});
+
+/* Roulette */
+const ORDER=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const colr=n=>n==0?'#0c7a3e':REDS.includes(n)?'#a3101d':'#151518';
+const cx=$('wheel').getContext('2d'),STEP=Math.PI*2/37;
+function circle(x,y,r,f){cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=f;cx.fill()}
+function metal(r,a,b){const g=cx.createLinearGradient(-r,-r,r,r);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,a);return g}
+function drawWheel(w,ball,br){
+  cx.setTransform(1,0,0,1,360,360);
+  circle(0,0,360,metal(360,'#8a4a22','#2c1206'));
+  circle(0,0,322,metal(322,'#f7df95','#8c651d'));
+  circle(0,0,312,'#3a1b0c');
+  cx.rotate(w);
+  ORDER.forEach((n,i)=>{
+    const a=i*STEP;
+    cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,275,a-STEP/2,a+STEP/2);
+    cx.fillStyle=colr(n);cx.fill();cx.strokeStyle='#e7c46f';cx.lineWidth=2;cx.stroke();
+    cx.save();cx.rotate(a+Math.PI/2);cx.fillStyle='#fff';cx.font='bold 24px Georgia';cx.textAlign='center';cx.fillText(n,0,-243);cx.restore();
+  });
+  circle(0,0,190,'#0005');
+  circle(0,0,160,metal(160,'#6b3416','#b8743a'));
+  cx.fillStyle=metal(100,'#fff0b8','#8c651d');
+  for(let i=0;i<4;i++){cx.rotate(Math.PI/2);cx.fillRect(-7,0,14,110);circle(0,110,14,cx.fillStyle)}
+  circle(0,0,40,metal(40,'#fff6d0','#9a7124'));
+  cx.setTransform(1,0,0,1,360,360);
+  if(ball!=null){
+    cx.shadowColor='#000';cx.shadowBlur=8;
+    circle(Math.cos(ball)*br,Math.sin(ball)*br,11,'#fffdf5');cx.shadowBlur=0;
+  }
+}
+const FIELDS=[['0','0',12,n=>n==0,36]];
+for(let n=1;n<=36;n++)FIELDS.push(['n'+n,n,1,x=>x==n,36]);
+[1,2,3].forEach(d=>FIELDS.push(['d'+d,d+'. Dutzend',4,n=>n>0&&Math.ceil(n/12)==d,3]));
+FIELDS.push(['lo','1–18',2,n=>n>0&&n<19,2],['ev','Gerade',2,n=>n>0&&n%2==0,2],['re','Rot',2,n=>REDS.includes(n),2],['bl','Schwarz',2,n=>n>0&&!REDS.includes(n),2],['od','Ungerade',2,n=>n%2==1,2],['hi','19–36',2,n=>n>18,2]);
+function table(){
+  $('table').innerHTML='';
+  for(const [id,label,span] of FIELDS){
+    const b=document.createElement('button');
+    b.style.gridColumn='span '+span;b.textContent=label;
+    if(typeof label=='number')b.className=REDS.includes(label)?'r':'k';
+    if(id=='re')b.className='r';if(id=='bl')b.className='k';
+    if(bets[id])b.insertAdjacentHTML('beforeend',`<i>${bets[id]}</i>`);
+    b.onclick=()=>{if(busy||money<chipV)return;money-=chipV;bets[id]=(bets[id]||0)+chipV;beep(1400);table();ui()};
+    $('table').append(b);
+  }
+}
+function clearBets(){if(busy)return;for(const v of Object.values(bets))money+=v;bets={};table()}
+for(const v of [5,25,100,500]){
+  const c=chip(v,()=>{chipV=v;document.querySelectorAll('#rchips .chip').forEach(x=>x.classList.toggle('sel',x==c))});
+  if(v==5)c.classList.add('sel');$('rchips').append(c);
+}
+$('clear').onclick=()=>{clearBets();ui()};
+$('spin').onclick=()=>{
+  if(busy)return;
+  if(!Object.keys(bets).length){$('rmsg').textContent='Setze zuerst einen Chip';return}
+  busy=true;$('rmsg').textContent='Nichts geht mehr';
+  const i=Math.random()*37|0,n=ORDER[i],w0=angle,t0=performance.now();
+  let last=0;
+  (function frame(t){
+    const k=Math.min(1,(t-t0)/6000),e=1-(1-k)**3;
+    angle=w0+e*14;
+    const rel=i*STEP-(1-e)*55,drop=Math.min(1,Math.max(0,(k-.55)/.35));
+    const br=298-drop*88+Math.abs(Math.sin(drop*9))*18*(1-drop);
+    drawWheel(angle,angle+rel,br);
+    const tick=Math.floor(rel/STEP);
+    if(tick!=last&&k<.95){last=tick;beep(900,.02,'square')}
+    if(k<1)return requestAnimationFrame(frame);
+    let pay=0,stake=0;
+    for(const [id,,,hit,x] of FIELDS)if(bets[id]){stake+=bets[id];if(hit(n))pay+=bets[id]*x}
+    money+=pay;bets={};busy=false;
+    $('rmsg').textContent=`${n} ${n==0?'Grün':REDS.includes(n)?'Rot':'Schwarz'}. ${pay?'Auszahlung '+fmt(pay)+' bei '+fmt(stake)+' Einsatz':'Kein Gewinn'}`;
+    pay>stake?win():beep(150,.3,'sine');
+    table();ui();refill($('rmsg'));
+  })(t0);
+};
+
+/* Spielautomat */
+const SYM=['🍒','🍋','🔔','⭐','💎','7'],WEIGHT=[6,5,4,3,2,1],PAY=[8,10,15,25,60,150];
+const BAG=WEIGHT.flatMap((w,i)=>Array(w).fill(i));
+const rnd=()=>BAG[Math.random()*BAG.length|0];
+const cells=a=>a.map(i=>`<div>${SYM[i]}</div>`).join('');
+let shown=[5,5,5];
+for(let i=0;i<3;i++)$('reels').insertAdjacentHTML('beforeend',`<div class="reel"><div style="transform:translateY(-50px)">${cells([0,5,1])}</div></div>`);
+$('pull').onclick=async()=>{
+  const stake=+$('sbet').value;
+  if(busy)return;
+  if(money<stake){$('smsg').textContent='Nicht genug Guthaben für diesen Einsatz';return}
+  busy=true;money-=stake;ui();$('smsg').textContent='…';
+  const res=[rnd(),rnd(),rnd()];
+  document.querySelectorAll('.reel>div').forEach((el,r)=>{
+    const len=20+r*8,strip=[rnd(),shown[r],...Array.from({length:len},rnd),res[r],rnd()];
+    el.style.transition='none';el.innerHTML=cells(strip);el.style.transform='translateY(-50px)';
+    el.offsetHeight;
+    el.style.transition=`transform ${1.6+r*.6}s cubic-bezier(.15,.6,.25,1.04)`;
+    el.style.transform=`translateY(${50-(len+2)*100}px)`;
+    setTimeout(()=>beep(300,.12),1600+r*600);
+  });
+  shown=res;await wait(3000);
+  const [a,b,c]=res,x=a==b&&b==c?PAY[a]:res.filter(v=>v==0).length==2?2:0;
+  money+=stake*x;busy=false;
+  $('smsg').textContent=x?'Gewinn: '+fmt(stake*x):'Leider nichts';
+  if(x)win();
+  ui();refill($('smsg'));
+};
+
+table();drawWheel(0);
+shuffle();ui();
+</script>
+</body>
+</html>
