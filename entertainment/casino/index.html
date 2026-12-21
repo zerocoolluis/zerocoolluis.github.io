@@ -223,6 +223,8 @@ button{font-family:inherit}
   #toast{top:58px}
   .card-box{padding:24px 18px 20px}
 }
+
+#gamePanel{display:none!important}
 </style>
 </head>
 <body>
@@ -286,7 +288,6 @@ button{font-family:inherit}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE){document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/scr'+'ipt>');}</script>
 <script>
-'use strict';
 /* =====================================================================
    ROYAL VEGAS 3D – Core: Helpers, State, UI, Texturen, Karten, Figuren
    ===================================================================== */
@@ -634,24 +635,270 @@ function makeChair() {
   return g;
 }
 /* =====================================================================
+   UI3D – Klickbare 3D-Oberfläche direkt auf dem Tisch
+   (Plaketten, Chips, Anzeigetafeln, Raycast-Klicks)
+   ===================================================================== */
+const UI = { items: [], hovered: null };
+
+/* ---------- Gruppen aufräumen ---------- */
+function clearGroup(group) {
+  if (!group) return;
+  while (group.children.length) {
+    const c = group.children.pop();
+    c.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) { if (m.map && !m.map.userData.shared) { /* gecachte Texturen bleiben */ } m.dispose(); }
+      }
+    });
+  }
+}
+
+/* ---------- Klick-Register ---------- */
+function uiReset() {
+  if (UI.hovered && UI.hovered.parent) UI.hovered.position.y = UI.hovered.userData.ui.baseY;
+  UI.hovered = null; UI.items = [];
+  if (canvas) canvas.style.cursor = '';
+}
+function uiAdd(obj, onClick, opts = {}) {
+  obj.userData.ui = { onClick, lift: opts.lift === undefined ? 0.03 : opts.lift, baseY: obj.position.y };
+  UI.items.push(obj);
+  return obj;
+}
+function uiPick(clientX, clientY) {
+  if (!UI.items.length) return null;
+  pointerV.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerV.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerV, camera);
+  const hits = raycaster.intersectObjects(UI.items, true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !(o.userData && o.userData.ui)) o = o.parent;
+    if (o && o.userData.ui) return { obj: o, hit: h };
+  }
+  return null;
+}
+function uiHover(obj) {
+  if (UI.hovered === obj) return;
+  if (UI.hovered && UI.hovered.parent) UI.hovered.position.y = UI.hovered.userData.ui.baseY;
+  UI.hovered = obj;
+  if (obj) obj.position.y = obj.userData.ui.baseY + obj.userData.ui.lift;
+  if (canvas) canvas.style.cursor = obj ? 'pointer' : '';
+}
+function uiHandleClick(e) {
+  const p = uiPick(e.clientX, e.clientY);
+  if (!p) return false;
+  sfx('click');
+  try { p.obj.userData.ui.onClick(p.obj, p.hit); } catch (err) { console.error(err); }
+  return true;
+}
+function uiHandleMove(e) {
+  if (mode !== 'game') { uiHover(null); return; }
+  const p = uiPick(e.clientX, e.clientY);
+  uiHover(p ? p.obj : null);
+}
+
+/* ---------- Stile ---------- */
+const UI_STYLES = {
+  gold: { top: '#ffe9a0', bot: '#d99b2b', text: '#2a1706', border: '#fff3c9' },
+  selected: { top: '#fff8d4', bot: '#f5c451', text: '#2a1706', border: '#ffffff' },
+  green: { top: '#7df2b0', bot: '#16a35c', text: '#03200f', border: '#d6ffe8' },
+  red: { top: '#ff98a3', bot: '#c92a3f', text: '#ffffff', border: '#ffd9dd' },
+  blue: { top: '#86b6ff', bot: '#2a5fc9', text: '#04122e', border: '#dbe8ff' },
+  pink: { top: '#ffb3ec', bot: '#c93aa8', text: '#2a0624', border: '#ffe0f7' },
+  ghost: { top: '#3a2a52', bot: '#1d132b', text: '#ffe9a8', border: '#b08a3a' },
+  dark: { top: '#1f1530', bot: '#0d0818', text: '#ffe9a8', border: '#b08a3a' },
+  disabled: { top: '#342e3e', bot: '#1c1824', text: '#8d8598', border: '#4a4454' },
+  off: { top: '#2a2040', bot: '#150e22', text: '#d5c8e8', border: '#8a6a32' }
+};
+
+const UI_FAM_SERIF = 'Georgia, "Times New Roman", serif';
+const UI_FAM_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+function uiFitText(g, text, maxW, size, weight, family) {
+  let s = size;
+  g.font = `${weight} ${s}px ${family}`;
+  const w = g.measureText(String(text)).width;
+  if (w > maxW) { s = Math.max(12, Math.floor(s * maxW / w)); g.font = `${weight} ${s}px ${family}`; }
+  return s;
+}
+
+/* ---------- Plaketten (liegend auf dem Filz) ---------- */
+const uiPlateCache = {};
+function uiPlateTexture(lines, w, d, style) {
+  const key = lines.join('§') + '|' + w + '|' + d + '|' + style;
+  if (uiPlateCache[key]) return uiPlateCache[key];
+  const W = 512, H = Math.max(96, Math.round(512 * d / w));
+  const st = UI_STYLES[style] || UI_STYLES.gold;
+  const t = makeTex(W, H, (g) => {
+    g.clearRect(0, 0, W, H);
+    const r = Math.min(30, H * 0.3);
+    g.fillStyle = 'rgba(0,0,0,.45)'; roundRect(g, 12, 16, W - 24, H - 22, r); g.fill();
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, st.top); grd.addColorStop(1, st.bot);
+    g.fillStyle = grd; roundRect(g, 8, 4, W - 16, H - 16, r); g.fill();
+    g.strokeStyle = st.border; g.lineWidth = Math.max(4, H * 0.045); roundRect(g, 8, 4, W - 16, H - 16, r); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.15)'; roundRect(g, 24, 13, W - 48, H * 0.22, r * 0.6); g.fill();
+    g.fillStyle = st.text; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const n = lines.length;
+    lines.forEach((ln, i) => {
+      const isSub = i > 0;
+      const fam = isSub ? UI_FAM_SANS : UI_FAM_SERIF;
+      const weight = isSub ? '800' : '900';
+      const size = isSub ? Math.round(H * 0.26) : Math.round(H * (n > 1 ? 0.36 : 0.43));
+      uiFitText(g, ln, W - 76, size, weight, fam);
+      const y = n === 1 ? H * 0.5 : (i === 0 ? H * 0.37 : H * 0.71);
+      g.fillText(String(ln), W / 2, y);
+    });
+  });
+  t.userData = { shared: true };
+  uiPlateCache[key] = t;
+  return t;
+}
+
+function makePlaque(lines, opts = {}) {
+  const w = opts.w || 0.7, d = opts.d || 0.24, h = opts.h || 0.04, style = opts.style || 'gold';
+  const list = (Array.isArray(lines) ? lines : [lines]).map(String);
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(w * 0.92, h, d * 0.88), new THREE.MeshStandardMaterial({ color: 0x1a1226, roughness: .6, metalness: .25 }));
+  base.position.y = h / 2; g.add(base);
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: uiPlateTexture(list, w, d, style), transparent: true, alphaTest: 0.08 }));
+  top.rotation.x = -Math.PI / 2; top.position.y = h + 0.002; top.renderOrder = 2;
+  g.add(top);
+  return g;
+}
+
+/* Klickbare Plakette an Position setzen und registrieren */
+function addButton(parent, lines, opts, onClick) {
+  const p = makePlaque(lines, opts);
+  p.position.set(opts.pos[0], opts.pos[1] === undefined ? 0.848 : opts.pos[1], opts.pos[2]);
+  if (opts.rotY) p.rotation.y = opts.rotY;
+  parent.add(p);
+  if (onClick) uiAdd(p, onClick, { lift: opts.lift === undefined ? 0.035 : opts.lift });
+  return p;
+}
+
+/* ---------- Chips ---------- */
+const CHIP_COLORS = {
+  1: ['#f6f6fa', '#9a9aa8', '#26262e'], 5: ['#ff8f8f', '#a81f2e', '#ffffff'], 10: ['#8ab8ff', '#1f4fb8', '#ffffff'],
+  25: ['#7fe3a4', '#127a44', '#ffffff'], 50: ['#d6a4ff', '#5a2496', '#ffffff'], 100: ['#4a4a56', '#0a0a10', '#f2c14e']
+};
+const chipTexCache = {};
+function chipTexture(v, selected) {
+  const key = v + (selected ? 's' : '');
+  if (chipTexCache[key]) return chipTexCache[key];
+  const cols = CHIP_COLORS[v] || CHIP_COLORS[5];
+  const t = makeTex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const cx = 128, cy = 128, R = 122;
+    const grd = g.createRadialGradient(cx - 32, cy - 36, 8, cx, cy, R);
+    grd.addColorStop(0, cols[0]); grd.addColorStop(1, cols[1]);
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+    for (let i = 0; i < 12; i++) {
+      const a0 = i / 12 * Math.PI * 2, a1 = a0 + Math.PI / 12;
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 15;
+      g.beginPath(); g.arc(cx, cy, R - 11, a0, a1); g.stroke();
+    }
+    g.strokeStyle = selected ? '#fff3b0' : 'rgba(0,0,0,.45)'; g.lineWidth = selected ? 12 : 6;
+    g.beginPath(); g.arc(cx, cy, R - 28, 0, Math.PI * 2); g.stroke();
+    if (selected) { g.strokeStyle = '#ffe9a8'; g.lineWidth = 10; g.beginPath(); g.arc(cx, cy, R - 2, 0, Math.PI * 2); g.stroke(); }
+    g.fillStyle = cols[2]; g.font = '900 96px ' + UI_FAM_SANS; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(v), cx, cy + 4);
+  }, { flipY: false });
+  t.userData = { shared: true };
+  chipTexCache[key] = t;
+  return t;
+}
+function makeChip(v, opts = {}) {
+  const r = opts.r || 0.1, h = opts.h || 0.036;
+  const cols = CHIP_COLORS[v] || CHIP_COLORS[5];
+  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(cols[1]), roughness: .45, metalness: .15, emissive: new THREE.Color(opts.selected ? 0x553300 : 0x000000) });
+  const topMat = new THREE.MeshBasicMaterial({ map: chipTexture(v, !!opts.selected) });
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 36), [side, topMat, side]);
+  mesh.position.y = h / 2;
+  const g = new THREE.Group();
+  g.add(mesh);
+  return g;
+}
+/* Reihe auswählbarer Chips am unteren Tischrand */
+function addChipsRow(parent, values, current, z, onPick, opts = {}) {
+  const r = opts.r || 0.095;
+  const sp = opts.spacing || 0.34;
+  values.forEach((v, i) => {
+    const x = opts.x0 !== undefined ? opts.x0 + i * sp : (i - (values.length - 1) / 2) * sp;
+    const c = makeChip(v, { r, selected: v === current });
+    c.position.set(x, 0.848 + (v === current ? 0.05 : 0), z);
+    parent.add(c);
+    if (onPick) uiAdd(c, () => onPick(v), { lift: 0.04 });
+  });
+}
+
+/* ---------- Stehende Anzeigetafel (Status / Ergebnis) ---------- */
+function renderBoardTex(rawLines, w, h, style) {
+  const lines = rawLines.filter(l => l !== undefined && l !== null && String(l).length > 0);
+  if (!lines.length) lines.push('');
+  const W = 1024, H = Math.max(150, Math.round(1024 * h / w));
+  const st = UI_STYLES[style] || UI_STYLES.dark;
+  return makeTex(W, H, (g) => {
+    g.clearRect(0, 0, W, H);
+    const r = 38;
+    g.fillStyle = 'rgba(0,0,0,.55)'; roundRect(g, 18, 24, W - 36, H - 40, r); g.fill();
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, st.top); grd.addColorStop(1, st.bot);
+    g.fillStyle = grd; roundRect(g, 14, 10, W - 28, H - 36, r); g.fill();
+    g.strokeStyle = st.border; g.lineWidth = 8; roundRect(g, 14, 10, W - 28, H - 36, r); g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = st.text;
+    const n = lines.length;
+    const innerH = H - 36;
+    lines.forEach((ln, i) => {
+      const fam = i === 0 ? UI_FAM_SERIF : UI_FAM_SANS;
+      const weight = i === 0 ? '900' : '800';
+      const size = Math.round(innerH * (n > 1 ? (i === 0 ? 0.4 : 0.26) : 0.46));
+      uiFitText(g, ln, W - 96, size, weight, fam);
+      const y = 10 + innerH * (n > 1 ? (i === 0 ? 0.34 : 0.71) : 0.5);
+      g.fillText(String(ln), W / 2, y);
+    });
+  });
+}
+function makeBoard(opts = {}) {
+  const w = opts.w || 1.9, h = opts.h || 0.44, style = opts.style || 'dark';
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, alphaTest: 0.05 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  mesh.renderOrder = 3;
+  const g = new THREE.Group();
+  g.add(mesh);
+  g.position.set(opts.pos[0], opts.pos[1], opts.pos[2]);
+  g.rotation.x = opts.tilt === undefined ? -0.32 : opts.tilt;
+  if (opts.rotY) g.rotation.y = opts.rotY;
+  g.userData.board = { w, h, style, mat, mesh, tex: null };
+  setBoard(g, opts.lines || ['']);
+  return g;
+}
+function setBoard(board, lines) {
+  const b = board.userData.board;
+  if (b.tex) b.tex.dispose();
+  b.tex = renderBoardTex(lines, b.w, b.h, b.style);
+  b.mat.map = b.tex; b.mat.needsUpdate = true;
+}
+/* =====================================================================
    ROYAL VEGAS 3D – Casino-Saal, Tische, Kamera, Lobby, Modal
    ===================================================================== */
 const GAMES = {};          // id -> Spielmodul {name, min, build, enter, leave}
 const tables = {};         // id -> {def, group, ...}
 
 const tableDefs = [
-  { id: 'roulette', name: 'Roulette', ico: '🎡', desc: 'Europa-Roulette mit 37 Zahlen, Rot/Schwarz, Dutzende & Kolonnen.', color: '#0b6b3a',
-    felt: ['ROULETTE'], pos: [-9.2, -4.2], rotY: 0.42, cam: [0, 1.82, 2.7], look: [0, 0.82, -0.22] },
+  { id: 'roulette', name: 'Roulette', ico: '🎡', desc: 'Europa-Roulette mit 37 Zahlen. Setzen direkt auf dem 3D-Tisch, der Kessel dreht sich vor dir.', color: '#0b6b3a',
+    felt: [], pos: [-9.2, -4.2], rotY: 0.42, cam: [0, 2.95, 2.0], look: [0, 0.84, 0.03] },
   { id: 'blackjack', name: 'Blackjack', ico: '🃏', desc: '21 gegen den Dealer. Zwei Bots (oder ein Freund) sitzen mit am Tisch.', color: '#0f5c3a',
-    felt: ['BLACKJACK', 'ZAHLT 3 ZU 2'], pos: [-3.1, -7.2], rotY: 0.14, cam: [0, 1.62, 2.2], look: [0, 0.82, -0.45] },
+    felt: [], pos: [-3.1, -7.2], rotY: 0.14, cam: [0, 2.85, 2.05], look: [0, 0.84, 0.06] },
   { id: 'poker', name: 'Texas Hold\'em', ico: '♠', desc: 'Poker gegen drei Bots mit Blinds, Raises und Showdown.', color: '#22307a',
-    felt: ['TEXAS HOLD\'EM', 'BLINDS 10 / 20'], pos: [3.1, -7.2], rotY: -0.14, cam: [0, 2.02, 2.9], look: [0, 0.8, -0.15] },
+    felt: [], pos: [3.1, -7.2], rotY: -0.14, cam: [0, 3.0, 2.2], look: [0, 0.84, 0.0] },
   { id: 'baccarat', name: 'Baccarat', ico: '🀄', desc: 'Setze auf Player, Banker oder Tie – wer kommt näher an die 9?', color: '#7a1a1a',
-    felt: ['BACCARAT', 'PLAYER · BANKER · TIE'], pos: [9.2, -4.2], rotY: -0.42, cam: [0, 1.62, 2.4], look: [0, 0.82, -0.2] },
+    felt: [], pos: [9.2, -4.2], rotY: -0.42, cam: [0, 2.85, 2.05], look: [0, 0.84, 0.06] },
   { id: 'craps', name: 'Craps', ico: '🎲', desc: 'Würfeln mit zwei Würfeln: Pass Line und Field.', color: '#0d5a70',
-    felt: ['CRAPS', 'PASS LINE · FIELD'], pos: [-6.4, 3.4], rotY: 0.3, cam: [0, 2.0, 2.55], look: [0, 0.82, 0.02] },
+    felt: [], pos: [-6.4, 3.4], rotY: 0.3, cam: [0, 2.9, 2.05], look: [0, 0.84, 0.05] },
   { id: 'slots', name: 'Spielautomat', ico: '🎰', desc: 'Drei Walzen, ein Jackpot. Drei Siebenen zahlen das 50-Fache.', color: '#3a1d5c',
-    felt: ['LUCKY SEVENS'], pos: [6.4, 3.4], rotY: -0.3, cam: [0, 1.62, 3.1], look: [0, 1.3, -0.3] }
+    felt: [], pos: [6.4, 3.4], rotY: -0.3, cam: [0, 2.8, 2.75], look: [0, 1.0, -0.06] }
 ];
 
 /* ---------- Koordinaten ---------- */
@@ -777,6 +1024,10 @@ function buildHall() {
     group.rotation.y = def.rotY;
     group.userData.tableId = def.id;
     const t = { def, group, feltColor: def.color, built: false };
+    t.uiGroup = new THREE.Group();      // klickbare 3D-Bedienelemente (werden pro Zug neu gebaut)
+    group.add(t.uiGroup);
+    t.betGroup = new THREE.Group();     // liegende Chips / Marker
+    group.add(t.betGroup);
     tables[def.id] = t;
     buildTableBase(t);
 
@@ -857,6 +1108,7 @@ function leaveCurrentGame() {
     try { GAMES[activeGame].leave(); } catch (e) { console.error(e); }
   }
   activeGame = null;
+  uiReset();
 }
 
 function renderLobby() {
@@ -881,7 +1133,7 @@ function renderLobby() {
 function goLobby() {
   if (mode === 'lobby') return;
   const wasGame = mode === 'game';
-  if (activeGame) leaveCurrentGame();
+  if (activeGame) leaveCurrentGame(); else uiReset();
   camAnim = null;
   fadeTo(() => {
     mode = 'lobby'; activeScene = hall;
@@ -907,16 +1159,17 @@ function enterGame(id) {
   if (state.balance < 1) { openBrokeModal('Du hast kein Geld mehr für das Casino.'); return; }
   if (activeGame && GAMES[activeGame] && GAMES[activeGame].leave) { try { GAMES[activeGame].leave(); } catch (e) { console.error(e); } }
   activeGame = null; camAnim = null;
+  uiReset();
   fadeTo(() => {
     mode = 'game'; activeGame = id; activeScene = hall;
     $('#lobbyPanel').classList.add('hidden');
     $('#streetPanel').classList.add('hidden');
     $('#modal').classList.add('hidden');
-    $('#gamePanel').classList.remove('hidden');
+    $('#gamePanel').classList.add('hidden');
     const t = tables[id];
     const targetPos = toWorld(t.def, t.def.cam);
     const targetLook = toWorld(t.def, t.def.look);
-    const startPos = toWorld(t.def, [t.def.cam[0], t.def.cam[1] + 0.45, t.def.cam[2] + 0.35]);
+    const startPos = toWorld(t.def, [t.def.cam[0], t.def.cam[1] + 0.5, t.def.cam[2] + 0.8]);
     camera.position.copy(startPos); camLook.copy(targetLook); camera.lookAt(camLook);
     flyTo(targetPos, targetLook, .9);
     $('#gamePanel').innerHTML = '';
@@ -928,42 +1181,43 @@ function enterGame(id) {
 /* ---------- Bildausschnitt: Tisch mittig im freien Bereich neben/über dem Panel ---------- */
 function updateViewOffset() {
   const W = window.innerWidth, H = window.innerHeight;
-  // Porträt/hohe Fenster: Blickwinkel weiten, damit der Tisch nicht abgeschnitten wird
+  // Porträt/hohe Fenster: Blickwinkel weiten, damit der ganze Tisch ins Bild passt
   const aspect = W / H;
   let fov = 56;
   if (aspect < 1.25) {
     const t = Math.tan(THREE.MathUtils.degToRad(28)) * (1.25 / Math.max(0.5, aspect));
-    fov = Math.min(80, THREE.MathUtils.radToDeg(2 * Math.atan(t)));
+    fov = Math.min(86, THREE.MathUtils.radToDeg(2 * Math.atan(t)));
   }
   camera.fov = fov;
-  const panel = mode === 'game' ? $('#gamePanel') : mode === 'lobby' ? $('#lobbyPanel') : null;
+  // In der Lobby schiebt das untere Panel den Blick nach oben, damit die Tische frei sichtbar bleiben
+  const panel = mode === 'lobby' ? $('#lobbyPanel') : null;
   if (panel && !panel.classList.contains('hidden')) {
     const r = panel.getBoundingClientRect();
-    if (mode === 'game' && W >= 980 && W > H) {
-      const pw = Math.max(0, Math.round(W - r.left));
-      if (pw > 40) camera.setViewOffset(W + pw, H, pw, 0, W, H);
-      else camera.clearViewOffset();
-    } else {
-      const ph = Math.max(0, Math.round(H - r.top));
-      if (ph > 40) camera.setViewOffset(W, H + ph, 0, ph, W, H);
-      else camera.clearViewOffset();
-    }
+    const ph = Math.max(0, Math.round(H - r.top));
+    if (ph > 40) camera.setViewOffset(W, H + ph, 0, ph, W, H);
+    else { camera.clearViewOffset(); camera.aspect = aspect; }
   } else {
-    camera.clearViewOffset();
+    camera.clearViewOffset(); camera.aspect = aspect;
   }
   camera.updateProjectionMatrix();
 }
 
-/* ---------- Klick auf 3D-Tische (nur Lobby) ---------- */
+/* ---------- Klick auf 3D-Tische (Lobby) und 3D-Bedienung (Spiel) ---------- */
 const raycaster = new THREE.Raycaster();
 const pointerV = new THREE.Vector2();
 let downXY = null;
 canvas.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointermove', e => { uiHandleMove(e); });
 canvas.addEventListener('pointerup', e => {
-  if (mode !== 'lobby' || !downXY) return;
+  if (!downXY) return;
   const dx = e.clientX - downXY[0], dy = e.clientY - downXY[1];
   downXY = null;
-  if (Math.hypot(dx, dy) > 8) return;
+  if (Math.hypot(dx, dy) > 10) return;
+  if (mode === 'game') {
+    uiHandleClick(e);
+    return;
+  }
+  if (mode !== 'lobby') return;
   pointerV.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointerV.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointerV, camera);
@@ -976,15 +1230,73 @@ canvas.addEventListener('pointerup', e => {
   }
 });
 /* =====================================================================
-   ROULETTE – Europa-Roulette mit 3D-Kessel
+   ROULETTE – Europa-Roulette, komplett auf dem 3D-Tisch bedienbar
    ===================================================================== */
 const RT_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 const WHEEL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const RT_BALL_END = 0.6;
+const RT_CHIPS = [1, 5, 10, 25, 100];
+const RT_MAT = { x0: -1.45, z0: -0.04, w: 2.9, d: 0.92, cx: 0, cz: 0.42 };
 const RT = { chip: 5, bets: [], spinning: false, history: [], lastResult: null };
 
 function rtColor(n) { return n === 0 ? 'green' : RT_RED.has(n) ? 'red' : 'black'; }
 function rtColorName(n) { return n === 0 ? 'Grün' : RT_RED.has(n) ? 'Rot' : 'Schwarz'; }
+
+/* ---------- Spielfeld: Zellen des Einsatzares (u/v in 0..1) ---------- */
+const RT_CELLS = [];
+(function buildRtCells() {
+  const GX0 = 0, GX1 = 0.90, GY0 = 0, GY1 = 0.64;
+  // 12 Spalten x 3 Reihen (oben 3,6,..36 / Mitte 2,5,..35 / unten 1,4,..34)
+  for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) {
+    const n = c * 3 + (3 - r);
+    RT_CELLS.push({ key: 'straight:' + n, u0: GX0 + c / 12 * (GX1 - GX0), u1: GX0 + (c + 1) / 12 * (GX1 - GX0), v0: GY0 + r / 3 * (GY1 - GY0), v1: GY0 + (r + 1) / 3 * (GY1 - GY0), text: String(n), kind: 'num', num: n });
+  }
+  // Zero rechts neben dem Zahlenraster
+  RT_CELLS.push({ key: 'straight:0', u0: 0.90, u1: 1.0, v0: 0, v1: 0.64, text: '0', kind: 'zero', num: 0 });
+  // Dutzende
+  for (let d = 1; d <= 3; d++) RT_CELLS.push({ key: 'dozen:' + d, u0: (d - 1) * 0.30, u1: d * 0.30, v0: 0.64, v1: 0.79, text: d + '. DUTZEND (2:1)', kind: 'out' });
+  // Einfache Chancen
+  const outs = [['red', 'ROT'], ['black', 'SCHWARZ'], ['even', 'GERADE'], ['odd', 'UNGERADE'], ['low', '1 – 18'], ['high', '19 – 36']];
+  outs.forEach(([k, label], i) => RT_CELLS.push({ key: k, u0: i * 0.15, u1: (i + 1) * 0.15, v0: 0.79, v1: 1.0, text: label, kind: k === 'red' ? 'red' : k === 'black' ? 'black' : 'out' }));
+  // Kolonnen
+  for (let c = 1; c <= 3; c++) RT_CELLS.push({ key: 'column:' + c, u0: 0.90, u1: 1.0, v0: 0.64 + (c - 1) * 0.12, v1: 0.64 + c * 0.12, text: 'K' + c, sub: '2:1', kind: 'out' });
+})();
+
+function rtMatTexture() {
+  const W = 1450, H = 460;
+  return makeTex(W, H, (g) => {
+    g.fillStyle = '#06281a'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .035})`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+    g.strokeStyle = 'rgba(242,193,78,.85)'; g.lineWidth = 8; roundRect(g, 4, 4, W - 8, H - 8, 16); g.stroke();
+    const gap = 5;
+    for (const c of RT_CELLS) {
+      const x = c.u0 * W + gap, y = c.v0 * H + gap, w = (c.u1 - c.u0) * W - gap * 2, h = (c.v1 - c.v0) * H - gap * 2;
+      let fill, border = 'rgba(255,255,255,.5)';
+      if (c.kind === 'zero') fill = '#0e8a4c';
+      else if (c.kind === 'red') { fill = '#b52a2a'; border = '#ffb3b3'; }
+      else if (c.kind === 'black') { fill = '#141419'; border = '#8a8a9a'; }
+      else if (c.kind === 'num') fill = RT_RED.has(c.num) ? '#c0392b' : '#18181f';
+      else fill = '#0f4a30';
+      g.fillStyle = fill;
+      roundRect(g, x, y, w, h, Math.min(14, h * 0.18)); g.fill();
+      g.strokeStyle = border; g.lineWidth = c.kind === 'out' ? 3 : 2.5;
+      roundRect(g, x, y, w, h, Math.min(14, h * 0.18)); g.stroke();
+      g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      if (c.kind === 'zero') {
+        g.font = '900 92px Georgia'; g.fillText('0', x + w / 2, y + h / 2 + 4);
+      } else if (c.kind === 'num') {
+        g.font = '900 50px Georgia'; g.fillText(c.text, x + w / 2, y + h / 2 + 3);
+      } else if (c.sub) {
+        g.fillStyle = '#ffe9a8'; g.font = '900 44px Georgia'; g.fillText(c.text, x + w / 2, y + h * 0.36);
+        g.font = '700 27px Georgia'; g.fillText(c.sub, x + w / 2, y + h * 0.72);
+      } else {
+        g.fillStyle = c.kind === 'black' ? '#ffe9a8' : '#ffffff';
+        uiFitText(g, c.text, w - 24, Math.round(h * 0.42), '900', 'Georgia, serif');
+        g.fillText(c.text, x + w / 2, y + h / 2 + 2);
+      }
+    }
+  });
+}
 
 function rtWheelTexture() {
   return makeTex(1024, 1024, (c, w, h) => {
@@ -1006,7 +1318,7 @@ function rtWheelTexture() {
       c.save();
       c.translate(cx + Math.sin(mid) * rT, cy - Math.cos(mid) * rT);
       c.rotate(mid);
-      c.fillStyle = '#fff'; c.font = 'bold 40px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff'; c.font = 'bold 44px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(num), 0, 2);
       c.restore();
     }
@@ -1017,41 +1329,22 @@ function rtWheelTexture() {
   });
 }
 
-function rtMatTexture() {
-  return makeTex(768, 256, (c, w, h) => {
-    const grd = c.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, '#0f7a45'); grd.addColorStop(1, '#08502c');
-    c.fillStyle = grd; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 1400; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .04})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    c.strokeStyle = 'rgba(242,193,78,.85)'; c.lineWidth = 8; roundRect(c, 12, 12, w - 24, h - 24, 22); c.stroke();
-    // Zahlenraster andeuten
-    c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 2;
-    for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) {
-      c.strokeRect(150 + i * 46, 70 + j * 40, 46, 40);
-    }
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.strokeRect(86, 70, 64, 120);
-    c.fillStyle = '#ffe9a8'; c.font = 'bold 30px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('ROULETTE', 110, 34);
-    c.font = 'bold 16px Georgia'; c.fillStyle = 'rgba(255,233,168,.8)';
-    c.fillText('0', 118, 130);
-    c.fillText('1 – 18', 60, 218); c.fillText('19 – 36', 170, 218);
-    c.fillText('ROT', 420, 232); c.fillText('SCHWARZ', 590, 232); c.fillText('GERADE', 700, 232);
-  });
-}
-
 GAMES.roulette = {
   name: 'Roulette', min: 1,
   build(t) {
     const g = t.group;
-    // Wettmatte
-    const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.52, 0.5), new THREE.MeshStandardMaterial({ map: rtMatTexture(), roughness: .85 }));
+    // Einsatzmatte (klickbar)
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(RT_MAT.w, RT_MAT.d), new THREE.MeshBasicMaterial({ map: rtMatTexture() }));
     mat.rotation.x = -Math.PI / 2;
-    mat.position.set(0, 0.848, 0.68);
+    mat.position.set(RT_MAT.cx, 0.8485, RT_MAT.cz);
+    mat.renderOrder = 1;
     g.add(mat);
+    t.matMesh = mat;
 
     // Kessel
     const wheel = new THREE.Group();
-    wheel.position.set(0, 0.84, -0.42);
+    wheel.position.set(0, 0.84, -0.68);
+    wheel.scale.setScalar(0.82);
     g.add(wheel);
     const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.56, 0.17, 44), woodMat);
     bowl.position.y = 0.085; bowl.castShadow = true; wheel.add(bowl);
@@ -1067,128 +1360,127 @@ GAMES.roulette = {
     cone.position.y = 0.29; rotor.add(cone);
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.06, 20), goldMat);
     hub.position.y = 0.19; rotor.add(hub);
-    // Griff-Spinnen (dekorativ)
     for (let i = 0; i < 4; i++) {
       const a = i / 4 * Math.PI * 2;
       const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.34), goldMat);
       spoke.position.set(Math.sin(a) * 0.2, 0.275, -Math.cos(a) * 0.2);
       spoke.rotation.y = a; rotor.add(spoke);
     }
-    // Kugel
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .18, metalness: .35, emissive: 0x333333 }));
     ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.19, -Math.cos(RT_BALL_END) * 0.452);
     wheel.add(ball);
-
     t.wheelGroup = wheel; t.rotor = rotor; t.ball = ball; t.wheelSpin = null;
 
-    // Zwei Sitze / Deko: Bankhalter
+    // Croupier hinter dem Kessel
     const dealer = makePerson(0x7a1c2e, SKIN[2]);
-    dealer.position.set(0, 0, -1.75);
-    dealer.rotation.y = 0;
+    dealer.position.set(0, 0, -2.15);
     g.add(dealer);
     addNameTag(dealer, 'Croupier', 1.78);
+
+    // Anzeigetafel
+    t.board = makeBoard({ pos: [0, 1.34, -1.12], w: 1.75, h: 0.44, tilt: -0.22, style: 'dark', lines: ['EUROPA-ROULETTE', 'Chip wählen · Feld antippen · DREHEN'] });
+    g.add(t.board);
   },
   enter(t) {
     RT.chip = RT.chip || 5;
+    if (t.wheelSpin) t.wheelSpin = null;
     rtRender();
   },
   leave() { /* laufende Drehung wird im Hintergrund zu Ende gespielt */ }
 };
 
-function rtRender() {
-  const p = $('#gamePanel'); if (!p) return;
-  const nums = [];
-  for (let n = 1; n <= 36; n++) nums.push(`<button class="rt-num ${RT_RED.has(n) ? 'red' : 'black'}" data-bet="straight:${n}">${n}</button>`);
+function rtCellAt(t, worldPoint) {
+  const p = t.group.worldToLocal(worldPoint.clone());
+  const u = (p.x - RT_MAT.x0) / RT_MAT.w, v = (p.z - RT_MAT.z0) / RT_MAT.d;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return null;
+  for (const c of RT_CELLS) if (u >= c.u0 && u < c.u1 && v >= c.v0 && v < c.v1) return c;
+  return null;
+}
+function rtCellCenter(c) {
+  return { x: RT_MAT.x0 + (c.u0 + c.u1) / 2 * RT_MAT.w, z: RT_MAT.z0 + (c.v0 + c.v1) / 2 * RT_MAT.d };
+}
+function rtBoardLines() {
+  if (RT.spinning) return ['KUGEL LÄUFT …', `Einsatz ${fmt(RT.bets.reduce((s, b) => s + b.chip, 0))}`];
   const lr = RT.lastResult;
-  const lastHtml = lr
-    ? `<span class="pill ${rtColor(lr.n)}">${lr.n}</span> <strong>${rtColorName(lr.n)}</strong> · ${lr.win > 0 ? `Auszahlung <strong style="color:#8dffbf">${fmt(lr.win)}</strong> · Netto <strong style="color:${lr.win - lr.totalBet >= 0 ? '#8dffbf' : '#ffb3bb'}">${lr.win - lr.totalBet >= 0 ? '+' : ''}${fmt(lr.win - lr.totalBet)}</strong>` : 'Einsatz verloren.'}`
-    : 'Setze Chips auf das Feld und drücke „Drehen!“. Einfache Chancen zahlen 1:1, Dutzende/Kolonnen 2:1, eine Zahl 35:1.';
-  p.innerHTML = `
-  <div class="panel-title">
-    <span>🎡 Roulette <small class="muted">· Europa · 37 Zahlen</small></span>
-    <span class="rt-hist" id="rtHist">${RT.history.map(n => `<span class="pill ${rtColor(n)}">${n}</span>`).join('')}</span>
-  </div>
-  <div class="rt-wrap">
-    <div class="rt-left">
-      <div class="rt-layout">
-        <div class="rt-zero" data-bet="straight:0">0</div>
-        <div class="rt-grid">${nums.join('')}</div>
-      </div>
-      <div class="rt-outside six">
-        <button class="rt-out" data-bet="red">Rot</button>
-        <button class="rt-out" data-bet="black">Schwarz</button>
-        <button class="rt-out" data-bet="even">Gerade</button>
-        <button class="rt-out" data-bet="odd">Ungerade</button>
-        <button class="rt-out" data-bet="low">1 – 18</button>
-        <button class="rt-out" data-bet="high">19 – 36</button>
-      </div>
-    </div>
-    <div class="rt-right">
-      <div class="rt-outside">
-        ${[1, 2, 3].map(d => `<button class="rt-out" data-bet="dozen:${d}">${d}. Dutzend <small>(2:1)</small></button>`).join('')}
-        ${[1, 2, 3].map(c => `<button class="rt-out" data-bet="column:${c}">Kolonne ${c} <small>(2:1)</small></button>`).join('')}
-      </div>
-      <div class="row" id="rtChips">
-        ${[1, 5, 10, 25, 100].map(v => `<button class="chip-btn c${v}" data-chip="${v}">${v}</button>`).join('')}
-      </div>
-      <div class="row between">
-        <span class="muted">Einsatz: <strong id="rtTotal" style="color:#ffe9a8;font-size:15px">0 €</strong></span>
-        <div class="row">
-          <button class="btn ghost small" id="rtClear">Zurück</button>
-          <button class="btn green" id="rtSpin">Drehen!</button>
-        </div>
-      </div>
-      <div class="muted" id="rtLast">${lastHtml}</div>
-    </div>
-  </div>`;
-
-  $$('[data-bet]', p).forEach(el => {
-    el.addEventListener('click', () => {
-      if (RT.spinning) return;
-      if (state.balance < RT.chip) {
-        toast('Nicht genug Geld für diesen Chip.', 'loss'); sfx('lose');
-        if (state.balance < 1) brokeCheck();
-        return;
-      }
-      takeMoney(RT.chip);
-      RT.bets.push({ key: el.dataset.bet, amount: RT.chip });
-      sfx('chip');
-      rtUpdateBets();
-    });
-  });
-  $$('#rtChips .chip-btn', p).forEach(b => {
-    b.addEventListener('click', () => { if (RT.spinning) return; RT.chip = +b.dataset.chip; sfx('click'); rtUpdateBets(); });
-  });
-  $('#rtClear').addEventListener('click', () => {
-    if (RT.spinning || !RT.bets.length) return;
-    const sum = RT.bets.reduce((s, b) => s + b.amount, 0);
-    addMoney(sum); RT.bets = []; sfx('click'); rtUpdateBets();
-  });
-  $('#rtSpin').addEventListener('click', rtSpin);
-  rtUpdateBets();
+  if (lr) {
+    const net = lr.win - lr.totalBet;
+    return [`LETZTE ZAHL: ${lr.n} ${rtColorName(lr.n).toUpperCase()}`, lr.win > 0 ? `AUSZAHLUNG ${fmt(lr.win)} · NETTO ${net >= 0 ? '+' : ''}${fmt(net)}` : 'EINSATZ VERLOREN'];
+  }
+  return ['EUROPA-ROULETTE', 'Chip wählen · Feld antippen · DREHEN'];
 }
 
-function rtUpdateBets() {
-  const panel = $('#gamePanel'); if (!panel || !panel.querySelector('.rt-layout')) return;
-  const sums = {};
-  for (const b of RT.bets) sums[b.key] = (sums[b.key] || 0) + b.amount;
-  $$('[data-bet]', panel).forEach(el => {
-    const v = sums[el.dataset.bet] || 0;
-    el.classList.toggle('has-bet', v > 0);
-    let badge = el.querySelector('.bet-badge');
-    if (v > 0) {
-      if (!badge) { badge = document.createElement('span'); badge.className = 'bet-badge'; el.appendChild(badge); }
-      badge.textContent = v;
-    } else if (badge) badge.remove();
-  });
-  const total = RT.bets.reduce((s, b) => s + b.amount, 0);
-  const totEl = $('#rtTotal'); if (totEl) totEl.textContent = fmt(total);
-  const spin = $('#rtSpin'); if (spin) spin.disabled = RT.spinning || total <= 0;
-  const clr = $('#rtClear'); if (clr) clr.disabled = RT.spinning || !RT.bets.length;
-  $$('#rtChips .chip-btn', panel).forEach(b => {
-    b.classList.toggle('sel', +b.dataset.chip === RT.chip);
-    b.disabled = RT.spinning;
-  });
+function rtPlaceBet(cell) {
+  if (RT.spinning) return;
+  if (state.balance < RT.chip) {
+    toast('Nicht genug Geld für diesen Chip.', 'loss'); sfx('lose');
+    if (state.balance < 1) brokeCheck();
+    return;
+  }
+  takeMoney(RT.chip);
+  RT.bets.push({ key: cell.key, chip: RT.chip });
+  sfx('chip');
+  rtRender();
+}
+
+function rtRender() {
+  const t = tables.roulette; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup); clearGroup(t.betGroup);
+  const g = t.uiGroup;
+
+  // Chip-Auswahl
+  addChipsRow(g, RT_CHIPS, RT.chip, 1.09, (v) => { if (RT.spinning) return; RT.chip = v; sfx('chip'); rtRender(); });
+
+  // Buttons: Einsatz zurücknehmen / Drehen
+  const canBack = RT.bets.length > 0 && !RT.spinning;
+  addButton(g, ['ZURÜCK', 'Einsatz'], { w: 0.46, d: 0.25, style: canBack ? 'ghost' : 'disabled', pos: [-0.93, 0.848, 1.0] },
+    canBack ? () => {
+      const sum = RT.bets.reduce((s, b) => s + b.chip, 0);
+      addMoney(sum); RT.bets = []; sfx('chip'); rtRender();
+    } : null);
+  const canSpin = !RT.spinning && RT.bets.length > 0;
+  addButton(g, RT.spinning ? ['LÄUFT …'] : ['DREHEN', 'Kugel rollt'], { w: 0.54, d: 0.26, style: RT.spinning ? 'disabled' : (canSpin ? 'green' : 'off'), pos: [0.93, 0.848, 1.0] },
+    RT.spinning ? null : () => rtSpin());
+
+  // Klick auf die Matte
+  uiAdd(t.matMesh, (obj, hit) => {
+    if (RT.spinning) return;
+    const cell = rtCellAt(t, hit.point);
+    if (cell) rtPlaceBet(cell);
+  }, { lift: 0 });
+
+  // Anzeigetafel
+  setBoard(t.board, rtBoardLines());
+
+  // Liegende Chips auf den Feldern
+  let totalBet = 0;
+  const byKey = {};
+  for (const b of RT.bets) { (byKey[b.key] = byKey[b.key] || []).push(b.chip); totalBet += b.chip; }
+  for (const key of Object.keys(byKey)) {
+    const cell = RT_CELLS.find(c => c.key === key); if (!cell) continue;
+    const ctr = rtCellCenter(cell);
+    byKey[key].forEach((chip, i) => {
+      const m = makeChip(chip, { r: 0.06, h: 0.024 });
+      m.position.set(ctr.x, 0.852 + i * 0.027, ctr.z);
+      t.betGroup.add(m);
+    });
+  }
+  // Marker auf der letzten Gewinnzahl
+  if (RT.lastResult && !RT.spinning) {
+    const cell = RT_CELLS.find(c => c.key === 'straight:' + RT.lastResult.n);
+    if (cell) {
+      const ctr = rtCellCenter(cell);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.017, 10, 28), new THREE.MeshBasicMaterial({ color: 0xffe9a8 }));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(ctr.x, 0.875, ctr.z);
+      t.betGroup.add(ring);
+    }
+  }
+  // Hinweis, falls kein Einsatz liegt
+  if (!RT.spinning && !RT.bets.length && !RT.lastResult) {
+    const tip = makePlaque(['CHIP WÄHLEN, DANN FELD ANTIPPEN'], { w: 1.5, d: 0.15, style: 'dark', h: 0.012 });
+    tip.position.set(0, 0.852, -0.17);
+    t.betGroup.add(tip);
+  }
 }
 
 function rtPayout(bet, n) {
@@ -1220,21 +1512,19 @@ function rtStartSpinAnim(result, dur) {
 
 async function rtSpin() {
   if (RT.spinning) return;
-  const bets = RT.bets.filter(b => b.amount > 0);
-  if (!bets.length) { toast('Setze zuerst einen Einsatz.'); return; }
+  const bets = RT.bets.slice();
+  if (!bets.length) { toast('Tippe zuerst mit einem Chip auf ein Feld.'); return; }
   RT.spinning = true;
-  rtUpdateBets();
-  const totalBet = bets.reduce((s, b) => s + b.amount, 0);
+  const totalBet = bets.reduce((s, b) => s + b.chip, 0);
   state.stats.rounds++;
   const result = ri(0, 36);
-  const last = $('#rtLast'); if (last) last.textContent = 'Die Kugel rollt …';
-  const hist = $('#rtHist'); if (hist) hist.style.opacity = '.35';
   rtStartSpinAnim(result, 4200);
   sfx('click');
+  rtRender();
   await wait(4420);
   rtFinishSpin();
   let win = 0;
-  for (const b of bets) win += rtPayout(b, result);
+  for (const b of bets) win += rtPayout({ key: b.key, amount: b.chip }, result);
   if (win > 0) addMoney(win);
   RT.history.unshift(result); RT.history = RT.history.slice(0, 16);
   RT.lastResult = { n: result, win, totalBet };
@@ -1267,12 +1557,14 @@ function rtUpdateSpin(dt) {
   if (k >= 1) t.wheelSpin = null;
 }
 /* =====================================================================
-   BLACKJACK – gegen den Dealer, mit Bots oder einem Freund am Tisch
+   BLACKJACK – gegen den Dealer, mit Bots oder Freund – 3D-Tisch-Bedienung
    ===================================================================== */
+const BJ_CHIPS = [1, 5, 10, 25, 100];
 const BJ = {
   bet: 25, phase: 'idle', busy: false, aborted: false, activeSeat: null,
   resolve: null, dealer: null, seats: [], cards: [], deck: [], lastSummary: null,
-  shoePos: [0.75, 1.06, -0.82]
+  shoePos: [0.8, 1.06, -0.86],
+  platePos: { you: [-0.74, 0.68], bot1: [-1.08, 0.52], bot2: [1.08, 0.52], friend: [1.08, 0.52] }
 };
 const BJ_RES = {
   win: ['Gewonnen', 'win'], lose: ['Verloren', 'lose'], push: ['Push', 'push'],
@@ -1296,30 +1588,33 @@ GAMES.blackjack = {
     const g = t.group;
     BJ.table = t;
     const dealer = makePerson(0x5c1a2b, SKIN[1]);
-    dealer.position.set(0, 0, -2.05); g.add(dealer); addNameTag(dealer, 'Dealer', 1.8);
+    dealer.position.set(0, 0, -2.15); g.add(dealer); addNameTag(dealer, 'Dealer', 1.8);
     const lena = makePerson(0xb03a5e, SKIN[2]);
-    lena.position.set(-1.78, 0, -1.02); lena.rotation.y = 1.2; g.add(lena); addNameTag(lena, 'Lena 🤖', 1.82);
+    lena.position.set(-1.62, 0, -0.72); lena.rotation.y = 1.0; g.add(lena); addNameTag(lena, 'Lena 🤖', 1.82);
     const marco = makePerson(0x8a6a1f, SKIN[3]);
-    marco.position.set(1.78, 0, -1.02); marco.rotation.y = -1.2; g.add(marco); addNameTag(marco, 'Marco 🤖', 1.82);
+    marco.position.set(1.62, 0, -0.72); marco.rotation.y = -1.0; g.add(marco); addNameTag(marco, 'Marco 🤖', 1.82);
     const freund = makePerson(0x2f8a63, SKIN[0]);
-    freund.position.set(1.78, 0, -1.02); freund.rotation.y = -1.2; freund.visible = false; g.add(freund); addNameTag(freund, 'Freund 👤', 1.82);
+    freund.position.set(1.62, 0, -0.72); freund.rotation.y = -1.0; freund.visible = false; g.add(freund); addNameTag(freund, 'Freund 👤', 1.82);
     BJ.people = { lena, marco, freund };
     // Kartenschlitten
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.46), darkWoodMat);
-    shoe.position.set(0.98, 0.93, -0.7); shoe.rotation.y = -0.5; g.add(shoe);
-    const shoeTop = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.3), goldMat);
-    shoeTop.position.set(0.98, 1.01, -0.7); shoeTop.rotation.y = -0.5; g.add(shoeTop);
-    // Chip-Stapel Deko
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.42), darkWoodMat);
+    shoe.position.set(0.98, 0.92, -0.78); shoe.rotation.y = -0.5; g.add(shoe);
+    const shoeTop = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.28), goldMat);
+    shoeTop.position.set(0.98, 0.99, -0.78); shoeTop.rotation.y = -0.5; g.add(shoeTop);
+    // Deko-Chipstapel rechts
     const chipCols = [0xc0392b, 0x2874c9, 0x1f9d55, 0x1b1b22];
     for (let i = 0; i < 4; i++) {
       const st = new THREE.Group();
       const stack = 3 + (i % 3);
       for (let j = 0; j < stack; j++) {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.018, 18), new THREE.MeshStandardMaterial({ color: chipCols[i], roughness: .5 }));
-        c.position.y = 0.856 + j * 0.02; st.add(c);
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.018, 18), new THREE.MeshStandardMaterial({ color: chipCols[i], roughness: .5 }));
+        c.position.y = 0.86 + j * 0.02; st.add(c);
       }
-      st.position.set(-0.9 + i * 0.13, 0, 0.78); g.add(st);
+      st.position.set(0.86 + i * 0.11, 0, -0.3); g.add(st);
     }
+    // Anzeigetafel
+    t.board = makeBoard({ pos: [0, 1.36, -1.12], w: 1.8, h: 0.44, tilt: -0.26, style: 'dark', lines: ['BLACKJACK', 'Chips wählen · KARTEN GEBEN · 3:2'] });
+    g.add(t.board);
   },
   enter(t) {
     BJ.table = t;
@@ -1336,15 +1631,15 @@ GAMES.blackjack = {
 
 function bjSetupSeats() {
   BJ.seats = [
-    { id: 'you', name: state.name || 'Du', human: true, isPlayer: true, spot: [0, 0.52], dir: 1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] },
-    { id: 'bot1', name: 'Lena', human: false, spot: [-1.25, 0.1], dir: 1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] }
+    { id: 'you', name: state.name || 'Du', human: true, isPlayer: true, h: true, spot: [-0.12, 0.52], dir: 1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] },
+    { id: 'bot1', name: 'Lena', human: false, h: false, spot: [-1.08, 0.1], dir: 1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] }
   ];
   if (state.friend) {
-    BJ.seats.push({ id: 'friend', name: 'Freund', human: true, isFriend: true, spot: [1.25, 0.1], dir: -1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] });
+    BJ.seats.push({ id: 'friend', name: 'Freund', human: true, isFriend: true, h: false, spot: [1.08, 0.1], dir: -1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] });
   } else {
-    BJ.seats.push({ id: 'bot2', name: 'Marco', human: false, spot: [1.25, 0.1], dir: -1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] });
+    BJ.seats.push({ id: 'bot2', name: 'Marco', human: false, h: false, spot: [1.08, 0.1], dir: -1, cards: [], bet: 0, status: '', done: false, result: '', active: false, meshes: [] });
   }
-  BJ.dealer = { cards: [], meshes: [], spot: [0.02, -0.62], dir: 1, hidden: true };
+  BJ.dealer = { cards: [], meshes: [], spot: [-0.12, -0.66], dir: 1, h: true, hidden: true };
   if (BJ.people) { BJ.people.marco.visible = !state.friend; BJ.people.freund.visible = !!state.friend; }
   BJ.phase = 'idle'; BJ.busy = false; BJ.aborted = false; BJ.activeSeat = null; BJ.resolve = null;
   bjClearCards();
@@ -1358,7 +1653,9 @@ function bjClearCards() {
 }
 
 function bjCardPos(owner, i) {
-  return new THREE.Vector3(owner.spot[0] + owner.dir * i * 0.16, 0.854 + i * 0.004, owner.spot[1] - i * 0.05);
+  const sp = owner.h ? 0.24 : 0.22;
+  const dz = owner.h ? 0.075 : 0.06;
+  return new THREE.Vector3(owner.spot[0] + owner.dir * i * sp, 0.854 + i * 0.004, owner.spot[1] - i * dz);
 }
 
 async function bjDealTo(owner, faceDown = false) {
@@ -1403,13 +1700,12 @@ async function bjStartRound() {
   BJ.busy = true; BJ.aborted = false; BJ.activeSeat = null; BJ.resolve = null;
   bjClearCards();
   BJ.deck = makeDeck(4);
-  BJ.dealer = { cards: [], meshes: [], spot: [0.02, -0.62], dir: 1, hidden: true };
+  BJ.dealer = { cards: [], meshes: [], spot: [-0.12, -0.66], dir: 1, h: true, hidden: true };
   BJ.seats.forEach(s => { s.cards = []; s.meshes = []; s.status = ''; s.result = ''; s.done = false; s.active = false; s.bet = s.human ? BJ.bet : 0; });
   takeMoney(cost);
   state.stats.rounds++;
   BJ.phase = 'play'; BJ.lastSummary = null;
   bjRender();
-  // Geben: Spieler, Lena, rechts, Dealer
   for (let round = 0; round < 2; round++) {
     for (const s of BJ.seats) {
       if (BJ.aborted) return;
@@ -1547,15 +1843,35 @@ function bjSettle() {
   sfx(net > 0 ? 'win' : net < 0 ? 'lose' : 'click');
   BJ.phase = 'idle'; BJ.busy = false; BJ.activeSeat = null; BJ.resolve = null;
   bjRender();
-  setTimeout(() => {
-    if (mode === 'game' && activeGame === 'blackjack') brokeCheck();
-    else if (state.balance < 1 && mode !== 'street' && $('#modal').classList.contains('hidden') && BJ.aborted === false) { /* Lobby/Straße übernimmt */ }
-  }, 450);
+  setTimeout(() => { if (mode === 'game' && activeGame === 'blackjack') brokeCheck(); }, 450);
 }
 
+function bjBoardLines() {
+  if (BJ.phase === 'play') {
+    const act = BJ.activeSeat;
+    if (!act) return ['KARTEN WERDEN GEGEBEN …', `Einsatz ${fmt(BJ.bet * BJ.seats.filter(s => s.human).length)}`];
+    if (act === BJ.dealer) return ['DEALER IST DRAN', 'Dealer hält bei 17'];
+    if (act.human) return [`${act.name.toUpperCase()} IST DRAN`, 'ZIEHEN · HALTEN · VERDOPPELN'];
+    return [`${act.name.toUpperCase()} ÜBERLEGT …`, ''];
+  }
+  const lr = BJ.lastSummary;
+  if (lr) {
+    const det = lr.lines.map(l => `${l.name}: ${BJ_RES[l.res] ? BJ_RES[l.res][0] : ''}`).join(' · ');
+    let title;
+    if (lr.lines.every(l => l.res === 'lose' || l.res === 'bust')) title = `DEALER GEWINNT MIT ${lr.dv}`;
+    else if (lr.net > 0) title = `GEWINN +${fmt(lr.net)}`;
+    else if (lr.net === 0) title = 'PUSH – EINSATZ ZURÜCK';
+    else title = `VERLUST ${fmt(lr.net)}`;
+    return [title, `Dealer ${lr.dv} · ${det}`];
+  }
+  return ['BLACKJACK', 'Chips wählen · KARTEN GEBEN · 3:2'];
+}
+
+/* ---------- 3D-Oberfläche ---------- */
 function bjRender() {
-  const p = $('#gamePanel'); if (!p) return;
-  if ($('#modal').classList.contains('hidden') === false && activeGame !== 'blackjack') return;
+  const t = BJ.table; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup);
+  const g = t.uiGroup;
   const phase = BJ.phase;
   const d = BJ.dealer;
   const humans = BJ.seats.filter(s => s.human);
@@ -1564,87 +1880,49 @@ function bjRender() {
     const fit = [100, 50, 25, 10, 5, 1].find(c => c * humans.length <= state.balance);
     if (fit) BJ.bet = fit;
   }
+
+  // Wert-Plaketten
   const dHidden = d && d.hidden && d.cards.length > 1;
-  const dVal = d && d.cards.length ? (dHidden ? bjValue(d.cards.slice(0, 1)) + ' + ?' : String(bjValue(d.cards))) : '–';
-  const dTag = (d && d.cards.length && !dHidden && isBlackjack(d.cards)) ? '<span class="tag bj">Blackjack</span>' : '';
+  const dVal = !d || !d.cards.length ? '–' : (dHidden ? bjValue(d.cards.slice(0, 1)) + ' + ?' : String(bjValue(d.cards)));
+  const dealerStyle = (d && d.cards.length && !dHidden && isBlackjack(d.cards)) ? 'gold' : (BJ.activeSeat === d && phase === 'play' ? 'selected' : 'dark');
+  const dp = makePlaque(['DEALER: ' + dVal], { w: 0.66, d: 0.17, style: dealerStyle, h: 0.02 });
+  dp.position.set(-0.74, 0.852, -0.95); g.add(dp);
 
-  let seatsHtml = `<div class="seat ${BJ.activeSeat === d && phase === 'play' ? 'active' : ''}">
-      <div class="sname"><span>🎩 Dealer</span><span>${dTag}</span></div>
-      <div class="scards">${d && d.cards.length ? cardsHtml(d.cards, dHidden ? 1 : -1) : '<span class="muted">–</span>'}</div>
-      <div class="sval">Wert: <strong>${dVal}</strong> · hält bei 17</div>
-    </div>`;
   for (const s of BJ.seats) {
-    const v = s.cards.length ? bjValue(s.cards) : null;
-    let tag = '';
-    if (s.result && BJ_RES[s.result]) tag = `<span class="tag ${BJ_RES[s.result][1]}">${BJ_RES[s.result][0]}</span>`;
-    else if (s.active) tag = `<span class="tag hot">am Zug</span>`;
-    else if (s.status) tag = `<span class="tag hot">${s.status}</span>`;
-    const ai = s.human ? (s.isPlayer ? '👤' : '🧑‍🤝‍🧑') : '🤖';
-    seatsHtml += `<div class="seat ${s.active ? 'active' : ''}">
-      <div class="sname"><span>${ai} ${s.name}</span><span>${tag}</span></div>
-      <div class="scards">${s.cards.length ? cardsHtml(s.cards) : '<span class="muted">–</span>'}</div>
-      <div class="sval">${v !== null ? 'Wert: <strong>' + v + '</strong>' : 'wartet'} · Einsatz: ${s.human && s.bet ? fmt(s.bet) : '–'}</div>
-    </div>`;
+    const val = s.cards.length ? bjValue(s.cards) : null;
+    const tag = s.result && BJ_RES[s.result] ? BJ_RES[s.result][0] : (s.active ? 'AM ZUG' : (s.status ? s.status : ''));
+    let label = s.name.toUpperCase() + (val !== null ? ': ' + val : '');
+    if (tag) label += ' · ' + tag;
+    let style = 'dark';
+    if (s.result && BJ_RES[s.result]) style = (s.result === 'win' || s.result === 'blackjack') ? 'green' : (s.result === 'push' ? 'gold' : 'red');
+    else if (s.active) style = 'selected';
+    const p = makePlaque([label], { w: s.isPlayer ? 0.74 : 0.6, d: 0.16, style, h: 0.02 });
+    const pos = BJ.platePos[s.id] || [0, 0.68];
+    p.position.set(pos[0], 0.852, pos[1]); g.add(p);
   }
 
-  let status = '';
-  if (phase === 'play') {
-    if (BJ.activeSeat && BJ.activeSeat.cards && BJ.activeSeat.human) status = `${BJ.activeSeat.name} ist dran`;
-    else if (BJ.activeSeat && BJ.activeSeat.cards) status = `${BJ.activeSeat.name} überlegt …`;
-    else if (BJ.activeSeat === d) status = 'Dealer ist dran …';
-    else status = 'Karten werden gegeben …';
-  }
+  setBoard(t.board, bjBoardLines());
 
-  let html = '';
   if (phase === 'idle') {
-    const lr = BJ.lastSummary;
-    let sumHtml = '';
-    if (lr && lr.lines && lr.lines.length) {
-      sumHtml = `<span class="muted">Letzte Runde:</span> ` + lr.lines.map(l => {
-        const lab = BJ_RES[l.res] || ['–', ''];
-        return `<span class="tag ${lab[1]}">${l.name}: ${lab[0]}${l.ret > 0 ? ' · ' + fmt(l.ret) : ''}</span>`;
-      }).join(' ');
-    }
-    html = `
-      <div class="panel-title"><span>🃏 Blackjack <small class="muted">· 21 gewinnt · Blackjack zahlt 3:2</small></span><span class="muted">${cost ? 'Einsatz gesamt: <strong style="color:#ffe9a8">' + fmt(cost) + '</strong>' : ''}</span></div>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn green" id="bjDeal">Karten geben · ${fmt(BJ.bet)}${humans.length > 1 ? ' pro Spieler' : ''}</button>
-        <div class="row" id="bjChips">
-          ${[1, 5, 10, 25, 100].map(v => `<button class="chip-btn c${v} ${BJ.bet === v ? 'sel' : ''}" data-chip="${v}">${v}</button>`).join('')}
-        </div>
-        <span class="muted">${state.friend ? 'Du und dein Freund spielen aus derselben Kasse.' : 'Lena und Marco sind Bots. Schalte in der Lobby den Freund-Modus ein, um mit einem Freund zu spielen.'}</span>
-      </div>
-      ${sumHtml ? `<div class="muted" style="margin-bottom:8px">${sumHtml}</div>` : ''}`;
+    addChipsRow(g, BJ_CHIPS, BJ.bet, 0.99, (v) => { if (BJ.phase !== 'idle' || BJ.busy) return; BJ.bet = v; sfx('chip'); bjRender(); });
+    const canDeal = !BJ.busy && state.balance >= cost && state.balance >= 1;
+    addButton(g, ['KARTEN GEBEN', cost ? `Einsatz ${fmt(cost)}` : ''], { w: 0.8, d: 0.24, style: canDeal ? 'green' : 'off', pos: [0, 0.848, 1.2] },
+      canDeal ? () => bjStartRound() : null);
   } else {
     const act = BJ.activeSeat;
-    const humanTurn = act && act.human;
+    const humanTurn = !!(act && act.cards && act.human && !act.done);
     const canDouble = humanTurn && act.cards.length === 2 && state.balance >= act.bet;
-    html = `
-      <div class="panel-title"><span>🃏 Blackjack <small class="muted">· 21 gewinnt · Blackjack zahlt 3:2</small></span><span class="muted">${status}</span></div>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn green" data-bjact="hit" ${humanTurn ? '' : 'disabled'}>Ziehen</button>
-        <button class="btn" data-bjact="stand" ${humanTurn ? '' : 'disabled'}>Halten</button>
-        <button class="btn ghost" data-bjact="double" ${canDouble ? '' : 'disabled'}>Verdoppeln</button>
-        <span class="muted" id="bjHint">${humanTurn ? `${act.name}: Was möchtest du tun?` : 'Bitte warten …'}</span>
-      </div>`;
-  }
-
-  p.innerHTML = `<div id="bjTop"></div>${html}<div class="sep"></div><div class="seat-list">${seatsHtml}</div>`;
-
-  const dealBtn = $('#bjDeal', p);
-  if (dealBtn) dealBtn.onclick = () => { sfx('click'); bjStartRound(); };
-  if (phase === 'idle') {
-    $$('#bjChips .chip-btn', p).forEach(b => {
-      b.onclick = () => { BJ.bet = +b.dataset.chip; sfx('click'); bjRender(); };
-    });
-  } else {
-    $$('[data-bjact]', p).forEach(b => { b.onclick = () => bjSendAction(b.dataset.bjact); });
+    addButton(g, ['ZIEHEN'], { w: 0.5, d: 0.24, style: humanTurn ? 'gold' : 'disabled', pos: [-0.63, 0.848, 1.1] }, humanTurn ? () => bjSendAction('hit') : null);
+    addButton(g, ['HALTEN'], { w: 0.5, d: 0.24, style: humanTurn ? 'gold' : 'disabled', pos: [-0.07, 0.848, 1.1] }, humanTurn ? () => bjSendAction('stand') : null);
+    addButton(g, ['VERDOPPELN'], { w: 0.66, d: 0.24, style: canDouble ? 'ghost' : 'disabled', pos: [0.56, 0.848, 1.1] }, canDouble ? () => bjSendAction('double') : null);
   }
 }
 /* =====================================================================
-   BACCARAT – Player, Banker oder Tie
+   BACCARAT – Player, Banker oder Tie – 3D-Tisch-Bedienung
    ===================================================================== */
 const BAC_THIRD = { 3: [0, 1, 2, 3, 4, 5, 6, 7, 9], 4: [2, 3, 4, 5, 6, 7], 5: [4, 5, 6, 7], 6: [6, 7] };
+const BAC_NAMES = { player: 'Player', banker: 'Banker', tie: 'Tie' };
+const BAC_CHIPS = [5, 10, 25, 50, 100];
 const BAC = { betType: 'player', bet: 25, busy: false, aborted: false, p: [], b: [], cards: [], deck: [], result: null, history: [] };
 
 function bacVal(card) { return cardVal(card) % 10; }
@@ -1654,25 +1932,18 @@ GAMES.baccarat = {
   name: 'Baccarat', min: 1,
   build(t) {
     const g = t.group;
+    BAC.table = t;
     const dealer = makePerson(0x4a1f6e, SKIN[0]);
-    dealer.position.set(0, 0, -2.02); g.add(dealer); addNameTag(dealer, 'Dealer', 1.8);
-    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.13, 0.46), darkWoodMat);
-    shoe.position.set(0.9, 0.93, -0.78); shoe.rotation.y = -0.45; g.add(shoe);
-    // Zwei Chips-Stapel als Deko für Player (blau) und Banker (rot)
-    for (const [side, col] of [[-1, 0x2a5fc9], [1, 0xc0392b]]) {
-      const stack = new THREE.Group();
-      for (let j = 0; j < 5; j++) {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.018, 18), new THREE.MeshStandardMaterial({ color: col, roughness: .5 }));
-        c.position.y = 0.856 + j * 0.02; stack.add(c);
-      }
-      stack.position.set(side * 0.72, 0, 0.46); g.add(stack);
-    }
+    dealer.position.set(0, 0, -2.15); g.add(dealer); addNameTag(dealer, 'Dealer', 1.8);
+    const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.12, 0.42), darkWoodMat);
+    shoe.position.set(0.92, 0.92, -0.86); shoe.rotation.y = -0.45; g.add(shoe);
+    t.board = makeBoard({ pos: [0, 1.36, -1.12], w: 1.85, h: 0.44, tilt: -0.26, style: 'dark', lines: ['BACCARAT', 'Player 1:1 · Banker 1:0,95 · Tie 8:1'] });
+    g.add(t.board);
   },
   enter(t) {
     BAC.table = t;
     BAC.aborted = false;
-    bacClearCards();
-    BAC.p = []; BAC.b = []; BAC.result = null;
+    if (!BAC.busy) { BAC.p = []; BAC.b = []; BAC.result = null; bacClearCards(); }
     bacRender();
   },
   leave() { BAC.aborted = true; if (!BAC.busy) BAC.aborted = false; }
@@ -1684,9 +1955,9 @@ function bacClearCards() {
 }
 
 function bacCardPos(side, idx) {
-  const baseX = side === 'p' ? -0.52 : 0.52;
+  const baseX = side === 'p' ? -0.5 : 0.5;
   const dir = side === 'p' ? 1 : -1;
-  return new THREE.Vector3(baseX + dir * idx * 0.16, 0.854 + idx * 0.004, 0.1 - idx * 0.05);
+  return new THREE.Vector3(baseX + dir * idx * 0.24, 0.854 + idx * 0.004, 0.06 - idx * 0.06);
 }
 
 async function bacDealOne(side) {
@@ -1695,7 +1966,7 @@ async function bacDealOne(side) {
   const idx = arr.length;
   arr.push(card);
   const mesh = makeCardMesh(card, true);
-  mesh.position.set(0.72, 1.06, -0.84); mesh.rotation.z = rnd(-0.6, 0.6);
+  mesh.position.set(0.92, 1.05, -0.86); mesh.rotation.z = rnd(-0.6, 0.6);
   BAC.table.group.add(mesh); BAC.cards.push(mesh);
   animPos(mesh, bacCardPos(side, idx), 0.42, rnd(-0.06, 0.06));
   sfx('card');
@@ -1723,7 +1994,7 @@ async function bacDeal() {
   await bacDealOne('b'); if (abort()) return;
   await bacDealOne('p'); if (abort()) return;
   await bacDealOne('b'); if (abort()) return;
-  bacRender(); await wait(380); if (abort()) return;
+  bacRender(); await wait(420); if (abort()) return;
 
   let pv = bacTotal(BAC.p), bv = bacTotal(BAC.b);
   const natural = pv >= 8 || bv >= 8;
@@ -1731,7 +2002,7 @@ async function bacDeal() {
   if (!natural && pv <= 5) {
     await bacDealOne('p');
     pThird = bacVal(BAC.p[2]); pv = bacTotal(BAC.p);
-    bacRender(); await wait(320); if (abort()) return;
+    bacRender(); await wait(360); if (abort()) return;
   }
   let bankerDraw = false;
   bv = bacTotal(BAC.b);
@@ -1743,7 +2014,7 @@ async function bacDeal() {
   }
   if (bankerDraw) {
     await bacDealOne('b'); bv = bacTotal(BAC.b);
-    bacRender(); await wait(340); if (abort()) return;
+    bacRender(); await wait(380); if (abort()) return;
   }
   pv = bacTotal(BAC.p); bv = bacTotal(BAC.b);
   const outcome = pv > bv ? 'player' : bv > pv ? 'banker' : 'tie';
@@ -1758,72 +2029,86 @@ async function bacDeal() {
   const net = Math.round((ret - BAC.bet) * 100) / 100;
   BAC.result = { outcome, pv, bv, ret, net, betType: BAC.betType, bet: BAC.bet };
   BAC.history.unshift(outcome); BAC.history = BAC.history.slice(0, 14);
-  const names = { player: 'Player', banker: 'Banker', tie: 'Tie' };
-  toast(`${names[outcome]} gewinnt ${pv} : ${bv} · ${net > 0 ? 'Gewinn +' + fmt(net) : net === 0 ? 'Push – Einsatz zurück' : 'Verlust ' + fmt(net)}`, net > 0 ? 'win' : net < 0 ? 'loss' : '');
+  toast(`${BAC_NAMES[outcome]} gewinnt ${pv} : ${bv} · ${net > 0 ? 'Gewinn +' + fmt(net) : net === 0 ? 'Push – Einsatz zurück' : 'Verlust ' + fmt(net)}`, net > 0 ? 'win' : net < 0 ? 'loss' : '');
   sfx(net > 0 ? 'win' : net < 0 ? 'lose' : 'click');
   BAC.busy = false;
   bacRender();
   setTimeout(() => { if (mode === 'game' && activeGame === 'baccarat') brokeCheck(); }, 450);
 }
 
+function bacBoardLines() {
+  if (BAC.busy) return ['KARTEN WERDEN GEGEBEN …', `Einsatz ${fmt(BAC.bet)} auf ${BAC_NAMES[BAC.betType]}`];
+  const res = BAC.result;
+  if (res) {
+    const l1 = `${BAC_NAMES[res.outcome].toUpperCase()} GEWINNT ${res.pv} : ${res.bv}`;
+    const l2 = res.net > 0 ? `GEWINN +${fmt(res.net)}` : res.net === 0 ? 'PUSH – EINSATZ ZURÜCK' : `VERLOREN ${fmt(res.net)}`;
+    return [l1, l2];
+  }
+  return ['BACCARAT', 'Player 1:1 · Banker 1:0,95 · Tie 8:1'];
+}
+
+/* ---------- 3D-Oberfläche ---------- */
 function bacRender() {
-  const p = $('#gamePanel'); if (!p) return;
-  const humans = 1;
+  const t = tables.baccarat; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup);
+  const g = t.uiGroup;
   if (!BAC.busy && state.balance > 0 && BAC.bet > state.balance) {
-    const fit = [100, 50, 25, 10, 5, 1].find(c => c <= state.balance);
+    const fit = [100, 50, 25, 10, 5].find(c => c <= state.balance);
     if (fit) BAC.bet = fit;
   }
-  const pv = BAC.p.length ? bacTotal(BAC.p) : null, bv = BAC.b.length ? bacTotal(BAC.b) : null;
   const res = BAC.result;
-  let resHtml = '<span class="muted">Wähle deinen Einsatz und drücke „Karten geben“.</span>';
-  if (res) {
-    const names = { player: 'Player', banker: 'Banker', tie: 'Tie' };
-    const cls = res.net > 0 ? 'win' : res.net < 0 ? 'lose' : '';
-    resHtml = `<span class="pill ${res.outcome === 'player' ? '' : ''}" style="background:${res.outcome === 'player' ? '#1f4fb8' : res.outcome === 'banker' ? '#b02a2a' : '#157a52'}">${names[res.outcome]}</span>
-      <strong>${res.pv} : ${res.bv}</strong> · gesetzt auf <strong>${names[res.betType]}</strong> · <strong class="${cls}" style="color:${res.net > 0 ? '#8dffbf' : res.net < 0 ? '#ffb3bb' : '#fff'}">${res.net > 0 ? '+' + fmt(res.net) : res.net === 0 ? 'Push' : fmt(res.net)}</strong>`;
-  }
-  const betS = BAC.betType;
-  p.innerHTML = `
-    <div class="panel-title"><span>🀄 Baccarat <small class="muted">· Player 1:1 · Banker 1:0,95 · Tie 8:1 · bei Tie geht Player/Banker zurück</small></span></div>
-    <div class="row" style="margin-bottom:9px">
-      <div class="seat ${pv !== null ? '' : ''}" style="flex:1;min-width:130px">
-        <div class="sname"><span>🔵 Player</span><span class="tag ${res && res.outcome === 'player' ? 'win' : ''}">${pv !== null ? 'Wert ' + pv : '–'}</span></div>
-        <div class="scards">${BAC.p.length ? cardsHtml(BAC.p) : '<span class="muted">keine Karten</span>'}</div>
-      </div>
-      <div class="seat" style="flex:1;min-width:130px">
-        <div class="sname"><span>🔴 Banker</span><span class="tag ${res && res.outcome === 'banker' ? 'win' : ''}">${bv !== null ? 'Wert ' + bv : '–'}</span></div>
-        <div class="scards">${BAC.b.length ? cardsHtml(BAC.b) : '<span class="muted">keine Karten</span>'}</div>
-      </div>
-    </div>
-    <div class="row" style="margin-bottom:9px">
-      <button class="btn ${betS === 'player' ? '' : 'ghost'}" data-bacbet="player" ${BAC.busy ? 'disabled' : ''} style="${betS === 'player' ? 'background:linear-gradient(180deg,#6ea8ff,#1f4fb8);color:#fff;box-shadow:0 3px 0 #12357e' : ''}">Auf Player <small>(1:1)</small></button>
-      <button class="btn ${betS === 'banker' ? '' : 'ghost'}" data-bacbet="banker" ${BAC.busy ? 'disabled' : ''} style="${betS === 'banker' ? 'background:linear-gradient(180deg,#ff8f8f,#b02a2a);color:#fff;box-shadow:0 3px 0 #7c1a1a' : ''}">Auf Banker <small>(1:0,95)</small></button>
-      <button class="btn ${betS === 'tie' ? '' : 'ghost'}" data-bacbet="tie" ${BAC.busy ? 'disabled' : ''} style="${betS === 'tie' ? 'background:linear-gradient(180deg,#6df0a8,#157a52);color:#04200f;box-shadow:0 3px 0 #0d5136' : ''}">Auf Tie <small>(8:1)</small></button>
-    </div>
-    <div class="row between">
-      <div class="row" id="bacChips">
-        ${[5, 10, 25, 50, 100].map(v => `<button class="chip-btn c${v} ${BAC.bet === v ? 'sel' : ''}" data-chip="${v}" ${BAC.busy ? 'disabled' : ''}>${v}</button>`).join('')}
-      </div>
-      <div class="row">
-        <span class="muted">Einsatz: <strong style="color:#ffe9a8;font-size:15px">${fmt(BAC.bet)}</strong></span>
-        <button class="btn green" id="bacDeal" ${BAC.busy ? 'disabled' : ''}>Karten geben</button>
-      </div>
-    </div>
-    <div class="muted" id="bacRes" style="margin-top:9px">${resHtml}</div>`;
+  const pv = BAC.p.length ? bacTotal(BAC.p) : null, bv = BAC.b.length ? bacTotal(BAC.b) : null;
 
-  $$('[data-bacbet]', p).forEach(b => { b.onclick = () => { if (BAC.busy) return; BAC.betType = b.dataset.bacbet; sfx('chip'); bacRender(); }; });
-  $$('#bacChips .chip-btn', p).forEach(b => { b.onclick = () => { if (BAC.busy) return; BAC.bet = +b.dataset.chip; sfx('click'); bacRender(); }; });
-  const db = $('#bacDeal', p); if (db) db.onclick = () => { sfx('click'); bacDeal(); };
+  // Wert-Plaketten
+  const pStyle = res ? (res.outcome === 'player' ? 'green' : res.outcome === 'tie' ? 'gold' : 'red') : 'dark';
+  const bStyle = res ? (res.outcome === 'banker' ? 'green' : res.outcome === 'tie' ? 'gold' : 'red') : 'dark';
+  const pp = makePlaque(['PLAYER: ' + (pv !== null ? pv : '–')], { w: 0.56, d: 0.17, style: pStyle, h: 0.02 });
+  pp.position.set(-0.72, 0.852, 0.42); g.add(pp);
+  const bp = makePlaque(['BANKER: ' + (bv !== null ? bv : '–')], { w: 0.56, d: 0.17, style: bStyle, h: 0.02 });
+  bp.position.set(0.72, 0.852, 0.42); g.add(bp);
+
+  setBoard(t.board, bacBoardLines());
+
+  // Einsatzfelder
+  const fmtBet = (type) => BAC.betType === type ? 'selected' : 'ghost';
+  const sty = (type, sel) => BAC.betType === type ? sel : (BAC.busy ? 'disabled' : 'ghost');
+  addButton(g, ['PLAYER', '1 : 1'], { w: 0.62, d: 0.26, style: sty('player', 'blue'), pos: [-0.98, 0.848, 0.78] },
+    BAC.busy ? null : () => { if (BAC.betType !== 'player') { BAC.betType = 'player'; sfx('chip'); bacRender(); } });
+  addButton(g, ['TIE', '8 : 1'], { w: 0.5, d: 0.26, style: sty('tie', 'green'), pos: [0, 0.848, 0.78] },
+    BAC.busy ? null : () => { if (BAC.betType !== 'tie') { BAC.betType = 'tie'; sfx('chip'); bacRender(); } });
+  addButton(g, ['BANKER', '1 : 0,95'], { w: 0.62, d: 0.26, style: sty('banker', 'red'), pos: [0.98, 0.848, 0.78] },
+    BAC.busy ? null : () => { if (BAC.betType !== 'banker') { BAC.betType = 'banker'; sfx('chip'); bacRender(); } });
+
+  // Chips
+  addChipsRow(g, BAC_CHIPS, BAC.bet, 1.02, (v) => { if (BAC.busy) return; BAC.bet = v; sfx('chip'); bacRender(); }, { spacing: 0.3, r: 0.09 });
+
+  // Geben
+  const canDeal = !BAC.busy && state.balance >= BAC.bet && state.balance >= 1;
+  addButton(g, ['KARTEN GEBEN', `Einsatz ${fmt(BAC.bet)}`], { w: 0.76, d: 0.22, style: canDeal ? 'green' : 'off', pos: [0, 0.848, 1.25] },
+    canDeal ? () => bacDeal() : null);
+
+  // Marker: gewählte Einsatzfarbe als Chipstapel auf dem Feld
+  const markerPos = { player: [-0.98, 0.78], banker: [0.98, 0.78], tie: [0, 0.55] };
+  const mp = BAC.busy || BAC.result ? null : markerPos[BAC.betType];
+  clearGroup(t.betGroup);
+  if (mp && state.balance >= 1) {
+    const c = makeChip(BAC.bet, { r: 0.07, h: 0.026 });
+    c.position.set(BAC.betType === 'tie' ? 0.0 : mp[0], 0.884, BAC.betType === 'tie' ? 0.5 : 0.9);
+    clearGroup(t.betGroup);
+    t.betGroup.add(c);
+  } else if (t.betGroup) {
+    clearGroup(t.betGroup);
+  }
 }
 /* =====================================================================
-   CRAPS – Zwei Würfel, Pass Line und Field
+   CRAPS – Zwei Würfel, Pass Line und Field – 3D-Tisch-Bedienung
    ===================================================================== */
 const PIP_POS = {
   1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
   4: [[-1, -1], [-1, 1], [1, -1], [1, 1]], 5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]],
   6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]]
 };
-const DICE_ICON = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+const CR_CHIPS = [5, 10, 25, 50, 100];
 const dieMatCache = {};
 function pipMat(n) {
   if (dieMatCache[n]) return dieMatCache[n];
@@ -1848,33 +2133,31 @@ GAMES.craps = {
     const g = t.group;
     CR.table = t;
     const dealer = makePerson(0x1f5c6e, SKIN[4]);
-    dealer.position.set(0, 0, -2.02); g.add(dealer); addNameTag(dealer, 'Stickman', 1.8);
+    dealer.position.set(0, 0, -2.15); g.add(dealer); addNameTag(dealer, 'Stickman', 1.8);
     const size = 0.22;
     const geo = new THREE.BoxGeometry(size, size, size);
     CR.dice = [];
     for (let i = 0; i < 2; i++) {
       const mats = [pipMat(3), pipMat(4), pipMat(1), pipMat(6), pipMat(2), pipMat(5)];
       const mesh = new THREE.Mesh(geo, mats);
-      mesh.position.set(i === 0 ? -0.2 : 0.2, 0.845 + size / 2, -0.05);
+      mesh.position.set(i === 0 ? -0.24 : 0.24, 0.845 + size / 2, -0.05);
       mesh.rotation.set(i === 0 ? 0 : Math.PI, 0, 0);
       mesh.castShadow = true;
       g.add(mesh); CR.dice.push(mesh);
     }
     CR.dieSize = size;
-    // Becher & Chips
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 0.26, 22, 1, true), darkWoodMat);
-    cup.position.set(0.96, 0.98, -0.6); g.add(cup);
-    for (let i = 0; i < 3; i++) {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.018, 18), new THREE.MeshStandardMaterial({ color: [0xc0392b, 0x2874c9, 0x1f9d55][i], roughness: .5 }));
-      c.position.set(-0.92 + i * 0.12, 0.856 + i * 0.02, 0.7); g.add(c);
-    }
+    // Becher am Rand
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.18, 0.24, 22, 1, true), darkWoodMat);
+    cup.position.set(1.16, 0.96, -0.76); g.add(cup);
+    t.board = makeBoard({ pos: [0, 1.34, -1.06], w: 1.9, h: 0.44, tilt: -0.26, style: 'dark', lines: ['COME-OUT', 'Pass 0 € · Field 0 €'] });
+    g.add(t.board);
   },
   enter(t) {
     CR.table = t;
     CR.passBet = 0; CR.fieldBet = 0; CR.point = 0; CR.busy = false; CR.aborted = false;
     CR.rollAnim = null; CR.lastOutcome = null; CR.msg = '';
     CR.dice.forEach((d, i) => {
-      d.position.set(i === 0 ? -0.2 : 0.2, 0.845 + CR.dieSize / 2, -0.05);
+      d.position.set(i === 0 ? -0.24 : 0.24, 0.845 + CR.dieSize / 2, -0.05);
       d.rotation.set(i === 0 ? 0 : Math.PI, 0, 0);
     });
     crRender();
@@ -1889,8 +2172,8 @@ function crStartRoll(d1, d2, dur) {
   const list = [];
   for (let i = 0; i < 2; i++) {
     const mesh = CR.dice[i];
-    const from = new THREE.Vector3(i === 0 ? rnd(-0.48, -0.2) : rnd(0.2, 0.48), 1.62, -0.78);
-    const to = new THREE.Vector3(rnd(-0.58, 0.58), restY, rnd(-0.22, 0.42));
+    const from = new THREE.Vector3(i === 0 ? rnd(-0.5, -0.22) : rnd(0.22, 0.5), 1.7, -0.82);
+    const to = new THREE.Vector3(rnd(-0.62, 0.62), restY, rnd(-0.3, 0.28));
     const base = up[vals[i]];
     const spinX = (Math.random() < .5 ? -1 : 1) * Math.PI * 2 * ri(1, 2);
     const spinZ = (Math.random() < .5 ? -1 : 1) * Math.PI * 2 * ri(1, 2);
@@ -1929,11 +2212,11 @@ function crUpdate(dt) {
 async function crRoll() {
   if (CR.busy) return;
   if (state.balance < 1) { brokeCheck(); return; }
-  if (CR.passBet === 0 && CR.fieldBet === 0) { toast('Setze zuerst auf Pass Line oder Field.'); return; }
+  if (CR.passBet === 0 && CR.fieldBet === 0) { toast('Tippe zuerst auf PASS LINE oder FIELD, um zu setzen.'); return; }
   CR.busy = true; CR.aborted = false; state.stats.rounds++;
   const d1 = ri(1, 6), d2 = ri(1, 6), total = d1 + d2;
   crStartRoll(d1, d2, 1500);
-  CR.msg = `${DICE_ICON[d1]} ${DICE_ICON[d2]} Die Würfel rollen …`;
+  CR.lastOutcome = null;
   crRender();
   sfx('dice');
   await wait(1720);
@@ -1982,51 +2265,62 @@ function crPlaceField() {
   CR.fieldBet += CR.chip; sfx('chip'); crRender();
 }
 
+function crBoardLines() {
+  if (CR.busy) return ['DIE WÜRFEL ROLLEN …', `Pass ${fmt(CR.passBet)} · Field ${fmt(CR.fieldBet)}`];
+  const lo = CR.lastOutcome;
+  if (lo) {
+    const tail = lo.notes.slice(0, 2).join(' · ');
+    return [`WURF: ${lo.d1} + ${lo.d2} = ${lo.total}`, tail];
+  }
+  const betsTxt = `Pass ${fmt(CR.passBet)} · Field ${fmt(CR.fieldBet)}`;
+  if (CR.point) return [`PUNKT: ${CR.point}`, `Weiterwürfeln! · ${betsTxt}`];
+  return ['COME-OUT', `7/11 gewinnt · 2/3/12 verliert · ${betsTxt}`];
+}
+
+/* ---------- 3D-Oberfläche ---------- */
 function crRender() {
-  const p = $('#gamePanel'); if (!p) return;
+  const t = tables.craps; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup); clearGroup(t.betGroup);
+  const g = t.uiGroup;
   if (!CR.busy && state.balance > 0 && CR.chip > state.balance) {
     const fit = [100, 50, 25, 10, 5].find(c => c <= state.balance);
     if (fit) CR.chip = fit;
   }
-  const lo = CR.lastOutcome;
-  let lastHtml = '<span class="muted">Noch kein Wurf. Come-Out: 7 oder 11 gewinnt, 2/3/12 verliert, sonst wird die Zahl zum Punkt.</span>';
-  if (CR.msg) lastHtml = `<strong style="color:#ffe9a8">${CR.msg}</strong>`;
-  else if (lo) {
-    const cls = lo.net > 0 ? 'win' : lo.net < 0 ? 'lose' : '';
-    lastHtml = `<span style="font-size:22px;letter-spacing:2px">${DICE_ICON[lo.d1]} ${DICE_ICON[lo.d2]}</span> <strong>${lo.d1} + ${lo.d2} = ${lo.total}</strong> · ${lo.notes.join(' · ')} · <strong class="${cls}" style="color:${lo.net > 0 ? '#8dffbf' : lo.net < 0 ? '#ffb3bb' : '#fff'}">${lo.net > 0 ? '+' + fmt(lo.net) : lo.net < 0 ? fmt(lo.net) : 'Push'}</strong>`;
+  setBoard(t.board, crBoardLines());
+
+  const canPass = !CR.busy && CR.point === 0 && state.balance >= 1;
+  const passLabel = CR.passBet > 0 ? ['PASS LINE', `${fmt(CR.passBet)} gesetzt`] : ['PASS LINE', `setzen ${fmt(CR.chip)}`];
+  addButton(g, passLabel, { w: 0.76, d: 0.28, style: CR.passBet > 0 ? 'blue' : (canPass ? 'ghost' : 'off'), pos: [-0.86, 0.848, 0.82] },
+    canPass ? () => crPlacePass() : null);
+
+  const fieldLabel = CR.fieldBet > 0 ? ['FIELD', `${fmt(CR.fieldBet)} gesetzt`] : ['FIELD', `setzen ${fmt(CR.chip)}`];
+  addButton(g, fieldLabel, { w: 0.56, d: 0.28, style: CR.fieldBet > 0 ? 'green' : (CR.busy ? 'disabled' : 'ghost'), pos: [0.02, 0.848, 0.82] },
+    CR.busy ? null : () => crPlaceField());
+
+  const canRoll = !CR.busy && (CR.passBet > 0 || CR.fieldBet > 0);
+  addButton(g, CR.busy ? ['ROLLT …'] : ['WÜRFELN', '2 Würfel'], { w: 0.66, d: 0.28, style: CR.busy ? 'disabled' : (canRoll ? 'green' : 'off'), pos: [0.84, 0.848, 0.82] },
+    canRoll ? () => crRoll() : null);
+
+  addChipsRow(g, CR_CHIPS, CR.chip, 1.12, (v) => { if (CR.busy) return; CR.chip = v; sfx('chip'); crRender(); }, { spacing: 0.32, r: 0.09 });
+
+  // Gesetzte Chips als kleine Stapel neben den Feldern
+  if (CR.passBet > 0 && !CR.busy) {
+    const c = makeChip(CR.passBet >= 100 ? 100 : CR.passBet >= 25 ? 25 : 5, { r: 0.06, h: 0.024 });
+    c.position.set(-1.24, 0.852, 0.96); t.betGroup.add(c);
   }
-  p.innerHTML = `
-    <div class="panel-title">
-      <span>🎲 Craps <small class="muted">· Pass Line 1:1 · Field 1:1 (2 & 12 zahlen 2:1)</small></span>
-      <span>${CR.point ? `<span class="tag hot" style="font-size:13px">PUNKT: ${CR.point}</span>` : '<span class="tag" style="font-size:12px">COME-OUT</span>'}</span>
-    </div>
-    <div class="row between" style="margin-bottom:9px">
-      <div class="row">
-        <span class="muted">Pass Line: <strong style="color:#ffe9a8">${fmt(CR.passBet)}</strong></span>
-        <span class="muted">Field: <strong style="color:#ffe9a8">${fmt(CR.fieldBet)}</strong></span>
-      </div>
-      <div class="row" id="crChips">
-        ${[5, 10, 25, 50, 100].map(v => `<button class="chip-btn c${v} ${CR.chip === v ? 'sel' : ''}" data-chip="${v}" ${CR.busy ? 'disabled' : ''}>${v}</button>`).join('')}
-      </div>
-    </div>
-    <div class="row" style="margin-bottom:8px">
-      <button class="btn" id="crPass" ${CR.busy || CR.point !== 0 ? 'disabled' : ''}>Pass Line setzen (${fmt(CR.chip)})</button>
-      <button class="btn" id="crField" ${CR.busy ? 'disabled' : ''}>Field setzen (${fmt(CR.chip)})</button>
-      <button class="btn green" id="crRoll" ${CR.busy ? 'disabled' : ''}>🎲 Würfeln!</button>
-    </div>
-    <div class="muted" id="crLast">${lastHtml}</div>`;
-  const a = $('#crPass', p); if (a) a.onclick = crPlacePass;
-  const b = $('#crField', p); if (b) b.onclick = crPlaceField;
-  const c = $('#crRoll', p); if (c) c.onclick = () => { sfx('click'); crRoll(); };
-  $$('#crChips .chip-btn', p).forEach(x => { x.onclick = () => { if (CR.busy) return; CR.chip = +x.dataset.chip; sfx('click'); crRender(); }; });
+  if (CR.fieldBet > 0 && !CR.busy) {
+    const c = makeChip(CR.fieldBet >= 100 ? 100 : CR.fieldBet >= 25 ? 25 : 5, { r: 0.06, h: 0.024 });
+    c.position.set(0.34, 0.852, 0.96); t.betGroup.add(c);
+  }
 }
 /* =====================================================================
-   SLOTS – Lucky Sevens Spielautomat
+   SLOTS – Lucky Sevens Spielautomat – 3D-Tisch-Bedienung
    ===================================================================== */
 const SLOT_SYMS = ['7', '💎', '🔔', '⭐', '🍒', '🍋'];
 const SLOT_W = [1, 2, 4, 5, 8, 8];
 const SLOT_EMOJI = { '7': '7️⃣', '💎': '💎', '🔔': '🔔', '⭐': '⭐', '🍒': '🍒', '🍋': '🍋' };
 const SLOT_PAY3 = { '7': 50, '💎': 20, '🔔': 12, '⭐': 8, '🍒': 6, '🍋': 5 };
+const SL_CHIPS = [5, 10, 25, 50];
 const slTexCache = {};
 function slSymbolTex(sym) {
   if (slTexCache[sym]) return slTexCache[sym];
@@ -2041,6 +2335,24 @@ function slSymbolTex(sym) {
   });
   slTexCache[sym] = t;
   return t;
+}
+function slPaytableTex() {
+  return makeTex(1024, 196, (g, w, h) => {
+    g.fillStyle = '#0c2c1e'; roundRect(g, 4, 4, w - 8, h - 8, 22); g.fill();
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .04})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    g.strokeStyle = 'rgba(242,193,78,.9)'; g.lineWidth = 7; roundRect(g, 8, 8, w - 16, h - 16, 18); g.stroke();
+    g.fillStyle = '#ffe9a8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lines = [
+      '7️⃣7️⃣7️⃣ ×50   💎×3 ×20   🔔×3 ×12   ⭐×3 ×8',
+      '🍒×3 ×6   🍋×3 ×5   7️⃣×2 ×3   🍒×2 ×2',
+      '🍒 = Einsatz zurück'
+    ];
+    lines.forEach((ln, i) => {
+      g.font = `${i === 2 ? '700 30px' : '800 38px'} system-ui, "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+      g.fillStyle = i === 2 ? 'rgba(255,240,205,.8)' : '#ffe9a8';
+      g.fillText(ln, w / 2, 36 + i * 58);
+    });
+  });
 }
 function slPick() {
   const total = SLOT_W.reduce((a, b) => a + b, 0);
@@ -2057,16 +2369,6 @@ function slWin(res, bet) {
   if (cnt['🍒'] === 2) return bet * 2;
   if (cnt['🍒'] === 1) return bet * 1;
   return 0;
-}
-function slWinCells(res) {
-  const set = new Set();
-  const cnt = {}; res.forEach((s, i) => { cnt[s] = (cnt[s] || 0) + 1; });
-  if (res[0] === res[1] && res[1] === res[2]) { set.add(0); set.add(1); set.add(2); return set; }
-  if (cnt['7'] === 2) res.forEach((s, i) => { if (s === '7') set.add(i); });
-  if (cnt['🍒'] >= 2) res.forEach((s, i) => { if (s === '🍒') set.add(i); });
-  else if (cnt['💎'] === 2) res.forEach((s, i) => { if (s === '💎') set.add(i); });
-  else if (set.size === 0) res.forEach((s, i) => { if (s === '🍒') set.add(i); });
-  return set;
 }
 
 const SL = { bet: 10, busy: false, reels: ['🍒', '🔔', '⭐'], table: null, last: null, lever: null, leverT: 0 };
@@ -2121,19 +2423,20 @@ GAMES.slots = {
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd92d43, roughness: .25, metalness: .2 }));
     knob.position.set(0.17, 0.56, 0); lever.add(knob);
     g.add(lever);
-    SL.lever = lever;
+    t.lever = lever; SL.lever = lever;
+    // Gewinntabelle auf dem Filz
+    const pt = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.34), new THREE.MeshBasicMaterial({ map: slPaytableTex() }));
+    pt.rotation.x = -Math.PI / 2; pt.position.set(0, 0.852, 0.58); g.add(pt);
   },
   enter(t) {
     SL.table = t;
     SL.lever = t.lever || SL.lever;
-    SL.last = null;
-    if (!SL.busy) slRender();
-    else slRender();
+    if (!SL.busy) SL.last = null;
+    if (state.balance < 5) toast('Für den Automaten brauchst du mindestens 5 €.', 'loss');
+    slRender();
   },
   leave() { /* Laufende Drehung wird zu Ende gespielt */ }
 };
-
-GAMES.slots.min = 1;
 
 async function slSpin() {
   if (SL.busy) return;
@@ -2142,7 +2445,6 @@ async function slSpin() {
   SL.busy = true;
   takeMoney(SL.bet); state.stats.rounds++;
   SL.last = null;
-  SL.table.lever = SL.lever;
   SL.leverT = 0.001;
   const res = [slPick(), slPick(), slPick()];
   slRender();
@@ -2188,44 +2490,41 @@ function slUpdate(dt) {
   }
 }
 
+/* ---------- 3D-Oberfläche ---------- */
 function slRender() {
-  const p = $('#gamePanel'); if (!p) return;
-  if (SL.table && SL.table.reels) {
+  const t = tables.slots; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup);
+  const g = t.uiGroup;
+  if (t.reels && !SL.busy) {
+    const show = SL.last ? SL.last.res : SL.reels;
     for (let i = 0; i < 3; i++) {
-      const sym = SL.busy ? SL.reels[i] : (SL.last ? SL.last.res[i] : SL.reels[i]);
-      if (!SL.busy) { SL.table.reels[i].material.map = slSymbolTex(sym); SL.table.reels[i].material.needsUpdate = true; }
+      t.reels[i].material.map = slSymbolTex(show[i]);
+      t.reels[i].material.needsUpdate = true;
     }
   }
   if (!SL.busy && state.balance > 0 && SL.bet > state.balance) {
     const fit = [50, 25, 10, 5].find(c => c <= state.balance);
     if (fit) SL.bet = fit;
   }
-  const show = SL.last && !SL.busy ? SL.last.res : SL.reels;
-  const cells = SL.last && !SL.busy ? slWinCells(SL.last.res) : new Set();
-  const lastTxt = SL.busy ? '<strong style="color:#ffe9a8">Die Walzen drehen sich …</strong>'
-    : SL.last ? (SL.last.win > 0 ? `<span class="tag win">Gewinn: ${fmt(SL.last.win)}</span> <span class="muted">Einsatz ${fmt(SL.last.bet)} · Netto ${SL.last.net >= 0 ? '+' : ''}${fmt(SL.last.net)}</span>` : `<span class="tag lose">Kein Gewinn</span> <span class="muted">Einsatz ${fmt(SL.last.bet)} verloren</span>`)
-      : '<span class="muted">Drei gleiche Symbole auf der Linie gewinnen. Zwei Siebenen oder Kirschen zahlen ebenfalls.</span>';
-  p.innerHTML = `
-    <div class="panel-title"><span>🎰 Lucky Sevens <small class="muted">· 3 Walzen · Einsatz ${fmt(SL.bet)}</small></span></div>
-    <div class="slot-res">${show.map((s, i) => `<div class="slot-cell ${cells.has(i) ? 'win' : ''}">${SLOT_EMOJI[s] || s}</div>`).join('')}</div>
-    <div style="text-align:center;margin-bottom:9px">${lastTxt}</div>
-    <div class="row between">
-      <div class="row" id="slChips">
-        ${[5, 10, 25, 50].map(v => `<button class="chip-btn c${v} ${SL.bet === v ? 'sel' : ''}" data-chip="${v}" ${SL.busy ? 'disabled' : ''}>${v}</button>`).join('')}
-      </div>
-      <button class="btn green big" id="slSpin" ${SL.busy ? 'disabled' : ''}>Walzen drehen · ${fmt(SL.bet)}</button>
-    </div>
-    <div class="paytable">
-      <span>7️⃣7️⃣7️⃣ = 50×</span><span>💎×3 = 20×</span><span>🔔×3 = 12×</span><span>⭐×3 = 8×</span>
-      <span>🍒×3 = 6×</span><span>🍋×3 = 5×</span><span>7️⃣×2 = 3×</span><span>🍒×2 = 2×</span><span>🍒 = Einsatz zurück</span>
-    </div>`;
-  const b = $('#slSpin', p); if (b) b.onclick = () => { if (!SL.busy) slSpin(); };
-  $$('#slChips .chip-btn', p).forEach(x => { x.onclick = () => { if (SL.busy) return; SL.bet = +x.dataset.chip; sfx('click'); slRender(); }; });
+  // Ergebnis-Plakette vor dem Automaten
+  let lines, style;
+  if (SL.busy) { lines = ['DIE WALZEN DREHEN …']; style = 'dark'; }
+  else if (SL.last) {
+    if (SL.last.win > 0) { lines = [`GEWINN ${fmt(SL.last.win)}`, `Einsatz ${fmt(SL.last.bet)} · Netto ${SL.last.net >= 0 ? '+' : ''}${fmt(SL.last.net)}`]; style = 'green'; }
+    else { lines = ['KEIN GEWINN', `Einsatz ${fmt(SL.last.bet)} verloren`]; style = 'red'; }
+  } else { lines = ['LUCKY SEVENS', 'Chip wählen · dann DREHEN']; style = 'dark'; }
+  const res = makePlaque(lines, { w: 1.5, d: 0.24, style, h: 0.022 });
+  res.position.set(0, 0.852, 0.21); g.add(res);
+
+  addChipsRow(g, SL_CHIPS, SL.bet, 0.97, (v) => { if (SL.busy) return; SL.bet = v; sfx('chip'); slRender(); }, { spacing: 0.3, r: 0.09 });
+  const canSpin = !SL.busy && state.balance >= SL.bet && state.balance >= 1;
+  addButton(g, SL.busy ? ['LÄUFT …'] : ['WALZEN DREHEN', `Einsatz ${fmt(SL.bet)}`], { w: 0.98, d: 0.25, style: canSpin ? 'green' : 'off', pos: [0, 0.848, 1.19] },
+    canSpin ? () => slSpin() : null);
 }
 /* =====================================================================
    TEXAS HOLD'EM – gegen drei Bots
    ===================================================================== */
-const PK_SPOTS = { 0: [0, 0.66], 1: [-0.95, -0.22], 2: [0, -0.78], 3: [0.95, -0.22] };
+const PK_SPOTS = { 0: [0, 0.72], 1: [-1.05, -0.05], 2: [0, -0.72], 3: [1.05, -0.05] };
 const HAND_NAMES = ['Hochkarte', 'Paar', 'Zwei Paare', 'Drilling', 'Straße', 'Flush', 'Full House', 'Vierling', 'Straight Flush'];
 const RANK_VAL = {}; RANKS.forEach((r, i) => { RANK_VAL[r] = i + 2; });
 
@@ -2233,7 +2532,7 @@ const PK = {
   players: [], deck: [], community: [], pot: 0, currentBet: 0, minRaise: 20, dealer: -1,
   stage: 'idle', busy: false, aborted: false, activeId: null, resolve: null,
   cardMeshes: [], sb: 10, bb: 20, handNo: 0, table: null, dealerBtn: null, people: {},
-  dealerSpots: { 0: [0.42, 0.4], 1: [-0.62, 0.0], 2: [0.1, -0.5], 3: [0.62, 0.0] },
+  dealerSpots: { 0: [0.55, 0.62], 1: [-0.72, -0.42], 2: [0.55, -0.42], 3: [0.72, 0.42] },
   lastResult: null
 };
 
@@ -2334,12 +2633,12 @@ GAMES.poker = {
       PK.people[d.id] = person;
     }
     const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.026, 22), new THREE.MeshStandardMaterial({ color: 0xf5f0e0, roughness: .4, emissive: 0x222222 }));
-    btn.position.set(0.42, 0.858, 0.4); g.add(btn);
+    btn.position.set(0.55, 0.858, 0.62); g.add(btn);
     PK.dealerBtn = btn;
     // Deko-Chips
     for (let i = 0; i < 3; i++) {
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 18), new THREE.MeshStandardMaterial({ color: [0xc0392b, 0x1b1b22, 0x2874c9][i], roughness: .5 }));
-      c.position.set(-0.62 + i * 0.1, 0.86 + i * 0.02, -0.42); g.add(c);
+      c.position.set(0.96 + i * 0.1, 0.86 + i * 0.02, 0.62); g.add(c);
     }
   },
   enter(t) {
@@ -2364,8 +2663,8 @@ GAMES.poker = {
 
 function pkHolePos(pid, i) {
   const s = PK_SPOTS[pid];
-  const sp = pid === 0 ? 0.34 : 0.24;
-  return new THREE.Vector3(s[0] + (i - 0.5) * sp, 0.852 + i * 0.005, s[1] - i * 0.035);
+  const sp = pid === 0 ? 0.36 : 0.24;
+  return new THREE.Vector3(s[0] + (i - 0.5) * sp, 0.852 + i * 0.005, s[1] - i * (pid === 0 ? 0.03 : 0.035));
 }
 function pkDealHole(p) {
   const card = PK.deck.pop(); if (!card) return;
@@ -2624,83 +2923,68 @@ async function pkStartHand() {
   pkFinishHand();
 }
 
+/* ---------- 3D-Oberfläche ---------- */
 function pkRender() {
-  const p = $('#gamePanel'); if (!p || !PK.players.length) return;
+  const t = tables.poker; if (!t || !t.uiGroup || !PK.players.length) return;
+  uiReset(); clearGroup(t.uiGroup); clearGroup(t.betGroup);
+  const g = t.uiGroup;
   const human = PK.players[0];
-  const stageNames = { preflop: 'Preflop', flop: 'Flop', turn: 'Turn', river: 'River', idle: 'Pause' };
+  const stageNames = { preflop: 'PREFLOP', flop: 'FLOP', turn: 'TURN', river: 'RIVER', idle: 'PAUSE' };
   const totalPot = Math.round((PK.pot + PK.players.reduce((s, x) => s + x.bet, 0)) * 100) / 100;
-  let playersHtml = PK.players.map(pl => {
-    let cardsStr;
-    const revealed = pl.meshes && pl.meshes.length && pl.meshes[0].userData.faceUp;
-    if (!pl.cards.length) cardsStr = '<span class="muted">–</span>';
-    else if (pl.human || revealed) cardsStr = cardsHtml(pl.cards);
-    else cardsStr = '<span class="back">🂠</span> <span class="back">🂠</span>';
-    const stack = pl.human ? state.balance : pl.stack;
-    const ai = pl.human ? '👤' : '🤖';
-    const st = pl.status || '';
-    const stCls = st === 'Fold' ? 'lose' : (st.includes('Gewinnt') || st.includes('Split') ? 'win' : 'hot');
-    return `<div class="pk-p ${PK.activeId === pl.id ? 'active' : ''} ${pl.folded ? 'folded' : ''}">
-      <div class="pk-name"><span>${ai} ${pl.name}</span><span>${st ? `<span class="tag ${stCls}">${st}</span>` : ''}</span></div>
-      <div class="pk-cards">${cardsStr}</div>
-      <div class="pk-stack">Stack: <strong>${fmt(stack)}</strong>${pl.bet > 0 ? ' · Einsatz: ' + fmt(pl.bet) : ''}${pl.allin ? ' · All-In' : ''}</div>
-    </div>`;
-  }).join('');
 
-  const comm = PK.community.length
-    ? PK.community.map(c => `<div class="pcard ${isRed(c) ? 'red' : ''}"><span>${c.r}</span><span class="ps">${SUITS[c.s]}</span></div>`).join('')
-    : '<span class="muted">Noch keine Gemeinschaftskarten</span>';
+  // Pot- & Phasen-Plakette vor den Gemeinschaftskarten
+  const humanTurn = PK.stage !== 'idle' && PK.activeId === 0 && !human.folded && !!PK.resolve;
+  const potStyle = humanTurn ? 'selected' : 'dark';
+  const potP = makePlaque([`POT ${fmt(totalPot)}`, `${stageNames[PK.stage]}${PK.stage === 'idle' ? ' · BLINDS ' + PK.sb + '/' + PK.bb : ''}`], { w: 1.0, d: 0.2, style: potStyle, h: 0.02 });
+  potP.position.set(0, 0.852, 0.37); g.add(potP);
 
-  let handInfo = '';
-  if (human.cards.length && PK.community.length >= 3 && !human.folded) {
+  // Hand-Plakette für den Spieler
+  let handLabel, handSub, handStyle = 'dark';
+  if (human.folded) {
+    handLabel = (human.name || 'DU').toUpperCase() + ': FOLD'; handSub = `Stack ${fmt(state.balance)}`; handStyle = 'disabled';
+  } else if (human.cards.length && PK.community.length >= 3) {
     const ev = evalBest([...human.cards, ...PK.community]);
-    if (ev) handInfo = ` · Deine Hand: <strong style="color:#ffe9a8">${handName(ev)}</strong>`;
+    handLabel = 'DEINE HAND: ' + (ev ? handName(ev) : '–'); handSub = `Stack ${fmt(state.balance)}`;
+  } else {
+    handLabel = (human.name || 'DU').toUpperCase(); handSub = `Stack ${fmt(state.balance)}`;
+  }
+  const hp = makePlaque([handLabel, handSub], { w: 0.68, d: 0.18, style: handStyle, h: 0.02 });
+  hp.position.set(-0.78, 0.852, 0.68); g.add(hp);
+
+  // Bot-Plaketten (Name, Status, Stack)
+  const botPos = { 1: [-1.22, 0.36], 2: [0.66, -0.8], 3: [1.22, 0.36] };
+  for (const pl of PK.players) {
+    if (pl.human) continue;
+    const pos = botPos[pl.id];
+    const st = pl.status || '';
+    let style = 'dark';
+    if (pl.folded) style = 'disabled';
+    else if (st.includes('Gewinnt') || st.includes('Split')) style = 'green';
+    else if (PK.activeId === pl.id) style = 'selected';
+    const sub = st ? st : `Stack ${fmt(pl.stack)}`;
+    const bp = makePlaque([pl.name.toUpperCase(), sub], { w: 0.68, d: 0.18, style, h: 0.02 });
+    bp.position.set(pos[0], 0.852, pos[1]); g.add(bp);
   }
 
-  let actionHtml = '';
+  // Steuerung
   if (PK.stage === 'idle') {
     const canPlay = state.balance >= PK.bb && !PK.busy;
-    actionHtml = `
-      <div class="row" style="margin-top:10px">
-        <button class="btn green" id="pkStart" ${canPlay ? '' : 'disabled'}>Neue Hand · Blinds ${PK.sb}/${PK.bb} €</button>
-        <span class="muted">${state.balance < PK.bb
-        ? 'Du hast weniger als das Big Blind (20 €). Geh auf die Straße oder zur Lobby.'
-        : (PK.lastResult ? PK.lastResult.msg : 'Du spielst gegen Lena, Boris und Mia. Blinds: 10 € / 20 €.')}</span>
-      </div>`;
-  } else if (PK.activeId === 0 && !human.folded) {
+    addButton(g, ['NEUE HAND', `Blinds ${PK.sb}/${PK.bb} €`], { w: 0.94, d: 0.26, style: canPlay ? 'green' : 'off', pos: [0, 0.848, 1.08] },
+      canPlay ? () => pkStartHand() : null);
+  } else if (humanTurn) {
     const toCall = Math.max(0, Math.min(PK.currentBet - human.bet, human.stack));
     const raiseTarget = PK.currentBet + PK.minRaise;
     const raiseNeed = raiseTarget - human.bet;
-    const callLabel = toCall > 0 ? `Call ${fmt(toCall)}${toCall >= human.stack ? ' (All-In)' : ''}` : 'Check';
-    actionHtml = `
-      <div class="row" style="margin-top:10px">
-        <button class="btn red" data-pkact="fold">Fold</button>
-        <button class="btn" data-pkact="call">${callLabel}</button>
-        <button class="btn ghost" data-pkact="raise" ${human.stack >= raiseNeed - 1e-9 ? '' : 'disabled'}>Erhöhen auf ${fmt(raiseTarget)}</button>
-        <span class="muted">Du bist dran.</span>
-      </div>`;
+    const callLabel = toCall > 0 ? `CALL ${fmt(toCall)}${toCall >= human.stack ? ' · ALL-IN' : ''}` : 'CHECK';
+    const canRaise = human.stack >= raiseNeed - 1e-9;
+    addButton(g, ['FOLD'], { w: 0.44, d: 0.26, style: 'red', pos: [-0.75, 0.848, 1.08] }, () => pkHumanAct('fold'));
+    addButton(g, [callLabel], { w: 0.68, d: 0.26, style: 'gold', pos: [-0.14, 0.848, 1.08] }, () => pkHumanAct('call'));
+    addButton(g, ['ERHÖHEN', `auf ${fmt(raiseTarget)}`], { w: 0.68, d: 0.26, style: canRaise ? 'ghost' : 'disabled', pos: [0.56, 0.848, 1.08] }, canRaise ? () => pkHumanAct('raise', PK.minRaise) : null);
   } else {
     const act = PK.players.find(x => x.id === PK.activeId);
-    actionHtml = `<div class="row" style="margin-top:10px"><span class="muted">${act ? act.name + ' ist dran …' : 'Karten werden gegeben …'}</span></div>`;
+    const wb = makePlaque([act ? `${act.name.toUpperCase()} IST DRAN …` : 'KARTEN WERDEN GEGEBEN …'], { w: 1.2, d: 0.22, style: 'dark', h: 0.022 });
+    wb.position.set(0, 0.852, 1.06); g.add(wb);
   }
-
-  p.innerHTML = `
-    <div class="panel-title">
-      <span>♠ Texas Hold'em <small class="muted">· Blinds ${PK.sb}/${PK.bb} € · ${pkAlive().length} von ${PK.players.length} im Spiel</small></span>
-      <span><span class="tag hot" style="font-size:12px">${stageNames[PK.stage]}</span></span>
-    </div>
-    <div class="pk-board">
-      <div class="pk-pot">💰 Pot: ${fmt(totalPot)}</div>
-      <div class="pk-comm">${comm}</div>
-      <span class="muted">${handInfo}</span>
-    </div>
-    <div class="pk-players">${playersHtml}</div>
-    ${actionHtml}`;
-
-  const start = $('#pkStart', p);
-  if (start) start.onclick = () => { sfx('click'); pkStartHand(); };
-  $$('[data-pkact]', p).forEach(b => {
-    b.onclick = () => pkHumanAct(b.dataset.pkact, b.dataset.pkact === 'raise' ? PK.minRaise : undefined);
-  });
 }
 /* =====================================================================
    STRAßE – Betteln & Pfandflaschen, wenn das Konto leer ist
