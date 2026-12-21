@@ -255,15 +255,13 @@ button{font-family:inherit}
 
 <!-- Straßen-Panel -->
 <div id="streetPanel" class="panel hidden">
-  <div class="panel-title"><span>🌃 Auf der Straße <small class="muted">· Las Vegas, mitten in der Nacht</small></span><span class="muted">Konto: <strong id="stBal" style="color:var(--gold2)">0 €</strong></span></div>
-  <p class="muted" style="margin:0 0 10px">Du hast alles verzockt. Die Sicherheit hat dich vor die Tür gesetzt. Bettel um Münzen, sammle Pfandflaschen oder klaue Passanten, denen Geld aus der Tasche hängt – bis du wieder genug für das Casino hast.</p>
+  <div class="panel-title" style="margin-bottom:6px"><span>🌃 Auf der Straße <small class="muted">· Konto: <strong id="stBal" style="color:var(--gold2)">0 €</strong></small></span><span class="muted" style="font-size:11px">Flaschen am Boden und Geldbeutel antippen!</span></div>
   <div class="row">
-    <button class="btn big" id="stBeg">🙏 Betteln</button>
+    <button class="btn big" id="stBeg">🪧 Schild heben</button>
     <button class="btn red big" id="stSteal">🕵️ Beklauen</button>
-    <button class="btn ghost big" id="stBottle">🍾 Pfandflaschen sammeln</button>
-    <button class="btn green big" id="stBack">🎰 Zurück ins Casino</button>
+    <button class="btn green big" id="stBack">🎰 Casino</button>
   </div>
-  <div class="muted" id="stMsg" style="margin-top:10px">Tipp: Passanten mit Geld in der Tasche kannst du beklauen – tippe auf den Passanten oder auf „Beklauen“. Je näher du bist, desto besser. Aber pass auf, dass du nicht erwischt wirst!</div>
+  <div class="muted" id="stMsg" style="margin-top:7px;font-size:12px">Tipp: Hebe dein Schild, um zu betteln. Wer beim Klauen erwischt wird, zahlt 100 € Strafe.</div>
 </div>
 
 <!-- Startbildschirm -->
@@ -1275,6 +1273,7 @@ function goLobby() {
   camAnim = null;
   fadeTo(() => {
     mode = 'lobby'; activeScene = hall;
+    canvas.style.cursor = '';
     $('#streetPanel').classList.add('hidden');
     $('#gamePanel').classList.add('hidden');
     $('#lobbyPanel').classList.remove('hidden');
@@ -1327,8 +1326,8 @@ function updateViewOffset() {
     fov = Math.min(86, THREE.MathUtils.radToDeg(2 * Math.atan(t)));
   }
   camera.fov = fov;
-  // In der Lobby schiebt das untere Panel den Blick nach oben, damit die Tische frei sichtbar bleiben
-  const panel = mode === 'lobby' ? $('#lobbyPanel') : null;
+  // In der Lobby und auf der Straße schiebt das untere Panel den Blick nach oben, damit die Szene frei sichtbar bleibt
+  const panel = mode === 'lobby' ? $('#lobbyPanel') : (mode === 'street' ? $('#streetPanel') : null);
   if (panel && !panel.classList.contains('hidden')) {
     const r = panel.getBoundingClientRect();
     const ph = Math.max(0, Math.round(H - r.top));
@@ -1356,6 +1355,8 @@ canvas.addEventListener('pointerup', e => {
     return;
   }
   if (mode === 'street') {
+    const bot = stPickBottle(e.clientX, e.clientY);
+    if (bot) { stCollectBottle(bot); return; }
     const ped = stPickPed(e.clientX, e.clientY);
     if (ped) stSteal(ped, true);
     return;
@@ -1378,6 +1379,10 @@ canvas.addEventListener('pointerup', e => {
 const RT_RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 const WHEEL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const RT_BALL_END = 0.6;
+const RT_BALL_R = 0.488;      // Bahn der Kugel durch die Fächer
+const RT_BALL_OUT = 0.535;    // äußerer Rand, wo die Kugel kreist
+const RT_BALL_REST = 0.186;   // Ruhehöhe: Kugel sitzt im Fach
+const RT_BALL_RAD = 0.032;    // Kugelradius
 const RT_CHIPS = [1, 5, 10, 25, 100];
 const RT_MAT = { x0: -1.45, z0: -0.04, w: 2.9, d: 0.92, cx: 0, cz: 0.42 };
 const RT_ZOOM = { cam: [0.05, 1.82, -0.2], look: [0, 1.0, -0.68] };
@@ -1474,13 +1479,19 @@ function rtWheelTexture() {
       c.closePath();
       c.fillStyle = col; c.fill();
       c.strokeStyle = 'rgba(242,193,78,.8)'; c.lineWidth = 3; c.stroke();
-      const rT = rIn + (rOut - rIn) * 0.64;
+      const rT = rIn + (rOut - rIn) * 0.34;
       c.save();
       c.translate(cx + Math.sin(mid) * rT, cy - Math.cos(mid) * rT);
       c.rotate(mid);
-      c.fillStyle = '#fff'; c.font = 'bold 44px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#fff'; c.font = 'bold 40px Georgia'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(String(num), 0, 2);
       c.restore();
+      // Dunkles Loch für die Kugel außen im Fach
+      const rHole = rIn + (rOut - rIn) * 0.80, holeR = (rOut - rIn) * 0.125;
+      const hx = cx + Math.sin(mid) * rHole, hy = cy - Math.cos(mid) * rHole;
+      const gr = c.createRadialGradient(hx, hy, 2, hx, hy, holeR * 1.18);
+      gr.addColorStop(0, '#030201'); gr.addColorStop(.68, '#0d0704'); gr.addColorStop(.88, '#3a2410'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(hx, hy, holeR * 1.18, 0, Math.PI * 2); c.fill();
     }
     c.fillStyle = '#5b2a16'; c.beginPath(); c.arc(cx, cy, rIn * 0.97, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#f2c14e'; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, rIn * 0.97, 0, Math.PI * 2); c.stroke();
@@ -1526,14 +1537,23 @@ GAMES.roulette = {
       spoke.position.set(Math.sin(a) * 0.2, 0.275, -Math.cos(a) * 0.2);
       spoke.rotation.y = a; rotor.add(spoke);
     }
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .12, metalness: .3, emissive: 0x9a9078, emissiveIntensity: .9 }));
-    ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.195, -Math.cos(RT_BALL_END) * 0.452);
+    // 37 Stege zwischen den Fächern – die Kugel landet sichtbar in einer Kammer
+    const fretGeo = new THREE.BoxGeometry(0.015, 0.052, 0.082);
+    const fretMat = new THREE.MeshStandardMaterial({ color: 0xe8dcc0, roughness: .42, metalness: .35 });
+    for (let i = 0; i < 37; i++) {
+      const a = (i + 0.5) * (Math.PI * 2 / 37);
+      const fret = new THREE.Mesh(fretGeo, fretMat);
+      fret.position.set(Math.sin(a) * RT_BALL_R, 0.198, -Math.cos(a) * RT_BALL_R);
+      fret.rotation.y = -a; rotor.add(fret);
+    }
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(RT_BALL_RAD, 18, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .1, metalness: .3, emissive: 0x9a9078, emissiveIntensity: .9 }));
+    ball.position.set(Math.sin(RT_BALL_END) * RT_BALL_R, RT_BALL_REST, -Math.cos(RT_BALL_END) * RT_BALL_R);
     ball.castShadow = true;
     wheel.add(ball);
     // Goldener Ring, der aufleuchtet, sobald die Kugel im Fach liegt
-    const landRing = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.02, 10, 30), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.95 }));
+    const landRing = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.013, 10, 28), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.95 }));
     landRing.rotation.x = Math.PI / 2;
-    landRing.position.set(Math.sin(RT_BALL_END) * 0.452, 0.188, -Math.cos(RT_BALL_END) * 0.452);
+    landRing.position.set(Math.sin(RT_BALL_END) * RT_BALL_R, 0.183, -Math.cos(RT_BALL_END) * RT_BALL_R);
     landRing.visible = false;
     wheel.add(landRing);
     t.wheelGroup = wheel; t.rotor = rotor; t.ball = ball; t.landRing = landRing; t.wheelSpin = null;
@@ -1621,7 +1641,7 @@ function rtRender() {
 
   // Kugel & Landering zurücksetzen, wenn gerade nicht gedreht wird
   if (!RT.spinning && t.ball && t.rotor) {
-    t.ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.195, -Math.cos(RT_BALL_END) * 0.452);
+    t.ball.position.set(Math.sin(RT_BALL_END) * RT_BALL_R, RT_BALL_REST, -Math.cos(RT_BALL_END) * RT_BALL_R);
     if (t.landRing) t.landRing.visible = !!RT.lastResult;
   }
   if (t.landRing && RT.spinning && !RT.landed) t.landRing.visible = false;
@@ -1690,7 +1710,7 @@ function rtStartSpinAnim(result, dur) {
   t.wheelSpin = { t: 0, dur, from: cur, to, ballStart: RT_BALL_END + Math.PI * 2 * ballTurns, dropped: false };
   if (t.landRing) t.landRing.visible = false;
   if (t.ball) {
-    t.ball.position.set(Math.sin(t.wheelSpin.ballStart) * 0.545, 0.2, -Math.cos(t.wheelSpin.ballStart) * 0.545);
+    t.ball.position.set(Math.sin(t.wheelSpin.ballStart) * RT_BALL_OUT, 0.2, -Math.cos(t.wheelSpin.ballStart) * RT_BALL_OUT);
     t.ball.visible = true;
   }
 }
@@ -1709,8 +1729,12 @@ async function rtSpin() {
   rtZoom(RT_ZOOM.cam, RT_ZOOM.look, 0.95); // Kamera zoomt an den Kessel
   sfx('click');
   rtRender();
-  await wait(dur * 1000 + 280);
+  // Warten, bis die Kugel wirklich im Fach liegt (auch bei niedriger Bildrate)
+  await wait(80);
+  const tSpin0 = performance.now();
+  while (tables.roulette.wheelSpin && performance.now() - tSpin0 < 14000) await wait(50);
   rtFinishSpin();
+  await wait(160);
   let win = 0;
   for (const b of bets) win += rtPayout({ key: b.key, amount: b.chip }, result);
   if (win > 0) addMoney(win);
@@ -1736,7 +1760,7 @@ function rtFinishSpin() {
   const t = tables.roulette; if (!t || !t.wheelSpin) return;
   const s = t.wheelSpin;
   t.rotor.rotation.y = s.to;
-  t.ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.195, -Math.cos(RT_BALL_END) * 0.452);
+  t.ball.position.set(Math.sin(RT_BALL_END) * RT_BALL_R, RT_BALL_REST, -Math.cos(RT_BALL_END) * RT_BALL_R);
   if (t.landRing) t.landRing.visible = true;
   t.wheelSpin = null;
 }
@@ -1748,21 +1772,22 @@ function rtUpdateSpin(dt) {
   const k = clamp(s.t / s.dur, 0, 1);
   const e = 1 - Math.pow(1 - k, 2.3); // schnell anlaufen, dann langsam werden
   t.rotor.rotation.y = s.from + (s.to - s.from) * e;
-  // Kugel kreist außen, fällt dann in die Mulde und springt leicht nach
+  // Kugel kreist außen, fällt in die Mulde, springt über die Stege und setzt sich ins Fach
   const ang = lerp(s.ballStart, RT_BALL_END, e);
-  const DROP0 = 0.54, DROP1 = 0.72;
-  let R = 0.545, hop;
+  const DROP0 = 0.56, DROP1 = 0.76;
+  let R = RT_BALL_OUT, hop = 0, baseY = 0.2;
   if (k < DROP0) {
-    hop = Math.sin(k * Math.PI * 10) * 0.005 * (1 - k * 0.5);
+    hop = Math.sin(k * Math.PI * 10) * 0.004 * (1 - k * 0.5);
   } else {
     const d = clamp((k - DROP0) / (DROP1 - DROP0), 0, 1);
     const b3 = k > DROP1 ? (k - DROP1) / (1 - DROP1) : 0;
     const bounce = b3 > 0 ? Math.abs(Math.sin(b3 * Math.PI * 4)) * (1 - b3) : 0;
-    R = lerp(0.545, 0.452, easeInOut(d)) + bounce * 0.05;
-    hop = Math.sin(d * Math.PI) * 0.04 + bounce * 0.075;
+    R = lerp(RT_BALL_OUT, RT_BALL_R, easeInOut(d)) + bounce * 0.022;
+    baseY = RT_BALL_REST + 0.006;
+    hop = Math.sin(d * Math.PI) * 0.055 + bounce * 0.05;
     if (!s.dropped) { s.dropped = true; try { sfx('dice'); } catch (err) {} }
   }
-  t.ball.position.set(Math.sin(ang) * R, 0.195 + hop, -Math.cos(ang) * R);
+  t.ball.position.set(Math.sin(ang) * R, baseY + hop, -Math.cos(ang) * R);
   // Rollende Kugel sichtbar drehen
   t.ball.rotation.x += dt * 22 * (1 - k * 0.7);
   if (k >= 1) t.wheelSpin = null;
@@ -2376,24 +2401,44 @@ GAMES.craps = {
   leave() { CR.aborted = true; CR.busy = false; }
 };
 
+const CR_UP = { 1: [0, 0], 6: [Math.PI, 0], 2: [-Math.PI / 2, 0], 5: [Math.PI / 2, 0], 3: [0, Math.PI / 2], 4: [0, -Math.PI / 2] };
 function crStartRoll(d1, d2, dur) {
   const size = CR.dieSize || 0.22, restY = 0.845 + size / 2;
-  const up = { 1: [0, 0], 6: [Math.PI, 0], 2: [-Math.PI / 2, 0], 5: [Math.PI / 2, 0], 3: [0, Math.PI / 2], 4: [0, -Math.PI / 2] };
   const vals = [d1, d2];
   const list = [];
+  // Sprunghöhen über dem Filz: erst hoch, dann flacher, dann ausrollen
+  const hops = [0.46, 0.19, 0.075, 0.022];
+  const g = 9.8;
+  const segT = hops.map(h => 2 * Math.sqrt(2 * h / g));
+  const rawTotal = segT.reduce((a, b) => a + b, 0) + 0.12;
+  const scale = dur / rawTotal; // letzte 0,12 s rollt der Würfel nur noch aus
+  const stepT = segT.map(t => t * scale).concat([0.12 * scale]);
+  const decay = 0.58;
   for (let i = 0; i < 2; i++) {
     const mesh = CR.dice[i];
-    const from = new THREE.Vector3(i === 0 ? rnd(-0.5, -0.22) : rnd(0.22, 0.5), 1.7, -0.82);
-    const to = new THREE.Vector3(rnd(-0.62, 0.62), restY, rnd(-0.3, 0.28));
-    const base = up[vals[i]];
-    const spinX = (Math.random() < .5 ? -1 : 1) * Math.PI * 2 * ri(1, 2);
-    const spinZ = (Math.random() < .5 ? -1 : 1) * Math.PI * 2 * ri(1, 2);
+    const from = new THREE.Vector3(i === 0 ? rnd(0.92, 1.06) : rnd(0.98, 1.12), 1.16, -0.7 + (i === 0 ? -0.05 : 0.05));
+    const to = new THREE.Vector3(i === 0 ? rnd(-0.58, -0.14) : rnd(0.14, 0.58), restY, rnd(-0.28, 0.26));
+    const base = CR_UP[vals[i]];
+    const spinX = (Math.random() < .5 ? -1 : 1) * Math.PI * 2 * ri(2, 3);
+    const spinZ = (Math.random() < .5 ? -1 : 1) * Math.PI * 2 * ri(2, 3);
     const rotFrom = mesh.rotation.clone();
     const rotTo = new THREE.Euler(base[0] + spinX, 0, base[1] + spinZ);
-    list.push({ mesh, from, to, rotFrom, rotTo });
+    // Waagerechter Weg: jeder Aufprall bremst den Würfel
+    const w = [1, decay, decay * decay, decay * decay * decay, 0.28 * decay * decay * decay];
+    const stepSum = stepT.reduce((a, t, j) => a + t * w[j], 0);
+    const dx = (to.x - from.x) / stepSum, dz = (to.z - from.z) / stepSum;
+    const segs = [];
+    let sx = from.x, sz = from.z, acc = 0;
+    for (let j = 0; j < stepT.length; j++) {
+      const ddx = dx * w[j] * stepT[j], ddz = dz * w[j] * stepT[j];
+      segs.push({ t0: acc, t1: acc + stepT[j], x0: sx, z0: sz, x1: sx + ddx, z1: sz + ddz, hop: j < 4 ? hops[j] : 0, bounce: j });
+      sx += ddx; sz += ddz; acc += stepT[j];
+    }
+    list.push({ mesh, segs, from, to, rotFrom, rotTo, total: acc, bounces: 0 });
     mesh.position.copy(from);
+    mesh.rotation.copy(rotFrom);
   }
-  CR.rollAnim = { t: 0, dur, list };
+  CR.rollAnim = { t: 0, dur: dur + 0.03, list };
 }
 
 function crFinishRoll() {
@@ -2405,16 +2450,26 @@ function crFinishRoll() {
 function crUpdate(dt) {
   const s = CR.rollAnim; if (!s) return;
   s.t += dt;
-  const k = clamp(s.t / s.dur, 0, 1), e = easeOut(k);
   for (const d of s.list) {
+    const k = clamp(s.t / d.total, 0, 1), tt = k * d.total;
+    let seg = d.segs[d.segs.length - 1];
+    for (const sg of d.segs) { if (tt <= sg.t1) { seg = sg; break; } }
+    const u = seg.t1 > seg.t0 ? clamp((tt - seg.t0) / (seg.t1 - seg.t0), 0, 1) : 1;
     const p = d.mesh.position;
-    p.lerpVectors(d.from, d.to, e);
-    p.y += Math.abs(Math.sin(k * Math.PI * 3)) * 0.42 * (1 - k * 0.65) * (1 - k * 0.25);
+    p.x = lerp(seg.x0, seg.x1, u);
+    p.z = lerp(seg.z0, seg.z1, u);
+    // Sprungbogen: Start im Becher hoch, dann federt der Würfel flacher werdend über den Filz
+    p.y = d.to.y + seg.hop * 4 * u * (1 - u) + (seg.bounce === 0 ? (d.from.y - d.to.y) * (1 - u) * (1 - u) : 0);
+    if (seg.bounce > d.bounces && u > 0.05) {
+      d.bounces = seg.bounce;
+      if (seg.bounce > 0) { try { sfx('dice'); } catch (e) {} }
+    }
+    const e = 1 - Math.pow(1 - k, 2.2); // dreht schnell, wird dann langsamer
     d.mesh.rotation.x = lerp(d.rotFrom.x, d.rotTo.x, e);
-    d.mesh.rotation.y = 0;
+    d.mesh.rotation.y = lerp(d.rotFrom.y, d.rotTo.y, e);
     d.mesh.rotation.z = lerp(d.rotFrom.z, d.rotTo.z, e);
   }
-  if (k >= 1) {
+  if (s.t >= s.dur) {
     s.list.forEach(d => { d.mesh.position.copy(d.to); d.mesh.rotation.copy(d.rotTo); });
     CR.rollAnim = null;
   }
@@ -2426,13 +2481,17 @@ async function crRoll() {
   if (CR.passBet === 0 && CR.fieldBet === 0) { toast('Tippe zuerst auf PASS LINE oder FIELD, um zu setzen.'); return; }
   CR.busy = true; CR.aborted = false; state.stats.rounds++;
   const d1 = ri(1, 6), d2 = ri(1, 6), total = d1 + d2;
-  crStartRoll(d1, d2, 1500);
+  crStartRoll(d1, d2, 1.5);
   CR.lastOutcome = null;
   crRender();
   sfx('dice');
-  await wait(1720);
-  crFinishRoll();
+  // Warten, bis die Würfel wirklich ausgesprungen sind (auch bei niedriger Bildrate)
+  await wait(60);
+  const tRoll0 = performance.now();
+  while (CR.rollAnim && !CR.aborted && performance.now() - tRoll0 < 9000) await wait(50);
   if (CR.aborted) { CR.busy = false; return; }
+  crFinishRoll();
+  await wait(160);
   let net = 0; const notes = [];
   if (CR.fieldBet > 0) {
     const fb = CR.fieldBet;
@@ -3384,9 +3443,15 @@ function pkRender() {
 /* =====================================================================
    STRAßE – Betteln & Pfandflaschen, wenn das Konto leer ist
    ===================================================================== */
-const ST = { peds: [], coins: [], sign: null, signBase: null, begCooldown: 0, bottleCooldown: 0, stealCooldown: 0, begT: 0, message: '' };
+const ST = {
+  peds: [], coins: [], bottles: [], sign: null, signBase: null, signStick: null, stickBase: null,
+  signUp: false, signK: 0, begCooldown: 0, begTimer: 0, stealCooldown: 0, begT: 0, dropT: 1.0,
+  message: '', pol: null, hoverT: 0
+};
 let streetT = 0;
 const PLAYER_Z = 3.6;
+const ST_CAM = { x: 1.05, y: 2.25, z: 9.3, lx: 0.55, ly: 0.95, lz: 1.3 };
+const ST_LANES = [1.95, 2.85, 3.75, 4.65];
 
 function buildingTex(base, lit) {
   return makeTex(256, 512, (g, w, h) => {
@@ -3513,7 +3578,7 @@ function buildStreet() {
   legs.position.set(0, 0.3, 0.32); sitter.add(legs);
   const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.08, 0.62), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 1 }));
   blanket.position.set(0, 0.14, 0.2); sitter.add(blanket);
-  sitter.position.set(0.55, 0.14, PLAYER_Z + 0.5);
+  sitter.position.set(0.3, 0.14, PLAYER_Z + 0.5);
   sitter.rotation.y = 0; // schaut in Richtung -z (zu den Passanten)
   streetScene.add(sitter);
 
@@ -3522,24 +3587,25 @@ function buildStreet() {
     for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(90,55,15,${Math.random() * .1})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
     g.strokeStyle = '#5a3a12'; g.lineWidth = 16; g.strokeRect(10, 10, w - 20, h - 20);
     g.fillStyle = '#2a1608'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '900 100px Georgia'; g.fillText('BITTE', w / 2, 96);
-    g.fillText('HELFEN', w / 2, 194);
-    g.font = '900 50px Georgia'; g.fillText('Hab alles verzockt', w / 2, 280);
-    g.fillStyle = '#8a1c1c'; g.font = '900 54px Georgia'; g.fillText('Danke 🙏', w / 2, 342);
+    g.font = '900 100px Georgia'; g.fillText('BITTE', w / 2, 88);
+    g.fillText('HELFEN', w / 2, 184);
+    g.font = '900 50px Georgia'; g.fillText('Hab alles verzockt', w / 2, 264);
+    g.fillStyle = '#8a1c1c'; g.font = '900 54px Georgia'; g.fillText('Danke 🙏', w / 2, 326);
   });
   // Schild steht hoch über dem Sitzenden und ist zur Kamera gedreht
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.69), new THREE.MeshStandardMaterial({ map: signTex, roughness: .9, side: THREE.DoubleSide, emissive: 0x9a7a48, emissiveMap: signTex, emissiveIntensity: .7 }));
-  sign.position.set(0.74, 1.28, PLAYER_Z + 0.22);
-  sign.rotation.set(-0.42, 0.36, 0);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.14, 0.855), new THREE.MeshStandardMaterial({ map: signTex, roughness: .9, side: THREE.DoubleSide, emissive: 0x9a7a48, emissiveMap: signTex, emissiveIntensity: .7 }));
+  sign.position.set(0.98, 1.56, PLAYER_Z + 0.1);
+  sign.rotation.set(-0.2, 0.06, 0);
   streetScene.add(sign);
   ST.sign = sign;
-  ST.signBase = { x: 0.74, y: 1.28, z: PLAYER_Z + 0.22, rx: -0.42, ry: 0.36 };
-  // Stock, an dem das Schild hängt
-  const signStick = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.7, 0.035), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: .9 }));
-  signStick.position.set(0.68, 0.98, PLAYER_Z + 0.3);
-  signStick.rotation.z = 0.08;
+  ST.signBase = { x: 0.98, y: 1.56, z: PLAYER_Z + 0.1, rx: -0.2, ry: 0.06 };
+  // Stock, an dem das Schild hängt (hinter dem Schild)
+  const signStick = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.72, 0.035), new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: .9 }));
+  signStick.position.set(0.72, 1.1, PLAYER_Z + 0.02);
+  signStick.rotation.z = 0.3;
   streetScene.add(signStick);
   ST.signStick = signStick;
+  ST.stickBase = { y: 1.1, rz: 0.3 };
   // Bettelbecher
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.13, 18), new THREE.MeshStandardMaterial({ color: 0xc9c2b4, roughness: .8 }));
   cup.position.set(1.05, 0.22, PLAYER_Z + 0.25); streetScene.add(cup);
@@ -3551,7 +3617,7 @@ function buildStreet() {
 
   // Passanten
   const shirts = [0x3a5f9a, 0x8a3a5e, 0x2f7a5a, 0x8a6a1f, 0x5a3a8a, 0x9a4a2a, 0x2b6f8a, 0x777788];
-  const lanes = [1.35, 2.35, 3.45, 4.5];
+  const lanes = ST_LANES;
   for (let i = 0; i < 8; i++) {
     const person = makePerson(shirts[i % shirts.length], SKIN[i % SKIN.length], { arms: 'down' });
     person.scale.setScalar(rnd(0.95, 1.06));
@@ -3600,7 +3666,7 @@ function stNewWallet(p) {
   if (p.walletMesh) p.walletMesh.visible = rich;
 }
 function stPedDist(p) {
-  return Math.hypot(p.group.position.x - 0.55, p.group.position.z - PLAYER_Z);
+  return Math.hypot(p.group.position.x - 0.45, p.group.position.z - PLAYER_Z);
 }
 function stPickPed(clientX, clientY) {
   if (!ST.peds.length) return null;
@@ -3614,6 +3680,159 @@ function stPickPed(clientX, clientY) {
     if (o && o.userData.ped) return o.userData.ped;
   }
   return null;
+}
+
+/* ---------- Pfandflaschen: Passanten lassen sie fallen, du sammelst sie auf ---------- */
+const ST_BT = {
+  body: new THREE.MeshStandardMaterial({ color: 0x2f9a4a, roughness: .15, metalness: .15, transparent: true, opacity: .86, emissive: 0x0f4220, emissiveIntensity: .7 }),
+  cap: new THREE.MeshStandardMaterial({ color: 0xe0aa3c, roughness: .35, metalness: .85 }),
+  glow: new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: .5, depthWrite: false }),
+  geo: {
+    body: new THREE.CylinderGeometry(0.05, 0.055, 0.2, 12),
+    shoulder: new THREE.CylinderGeometry(0.02, 0.05, 0.07, 12),
+    neck: new THREE.CylinderGeometry(0.02, 0.02, 0.07, 10),
+    cap: new THREE.CylinderGeometry(0.024, 0.024, 0.024, 10),
+    glow: new THREE.TorusGeometry(0.085, 0.013, 8, 24)
+  }
+};
+function stMakeBottle() {
+  const g = new THREE.Group();
+  const inner = new THREE.Group();
+  inner.add(new THREE.Mesh(ST_BT.geo.body, ST_BT.body));
+  const sh = new THREE.Mesh(ST_BT.geo.shoulder, ST_BT.body); sh.position.y = 0.135; inner.add(sh);
+  const neck = new THREE.Mesh(ST_BT.geo.neck, ST_BT.body); neck.position.y = 0.2; inner.add(neck);
+  const cap = new THREE.Mesh(ST_BT.geo.cap, ST_BT.cap); cap.position.y = 0.246; inner.add(cap);
+  g.add(inner);
+  const glow = new THREE.Mesh(ST_BT.geo.glow, ST_BT.glow);
+  glow.rotation.x = Math.PI / 2; glow.position.y = 0.012; g.add(glow);
+  g.userData.inner = inner;
+  return g;
+}
+function stAddBottle(x, z, landed) {
+  if (ST.bottles.length >= 9) {
+    const old = ST.bottles.shift();
+    streetScene.remove(old.mesh);
+  }
+  const mesh = stMakeBottle();
+  const b = { mesh, x, z, t: 0, fall: landed ? 0.4 : 0, taken: false, yaw: rnd(0, Math.PI * 2) };
+  mesh.position.set(x, landed ? 0.08 : 0.95, z);
+  mesh.rotation.y = b.yaw;
+  mesh.userData.bottle = b;
+  if (landed) mesh.userData.inner.rotation.z = Math.PI / 2;
+  streetScene.add(mesh);
+  ST.bottles.push(b);
+  return b;
+}
+function stDropBottle() {
+  const cands = ST.peds.filter(p => p.reactT <= 0 && p.group.position.z > -5 && p.group.position.z < 9);
+  if (!cands.length) return null;
+  const p = pick(cands);
+  return stAddBottle(clamp(p.group.position.x + rnd(-0.2, 0.2), 0.35, 5.7), p.group.position.z, false);
+}
+function stPickBottle(clientX, clientY) {
+  if (!ST.bottles.length) return null;
+  pointerV.x = (clientX / window.innerWidth) * 2 - 1;
+  pointerV.y = -(clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointerV, camera);
+  const list = ST.bottles.filter(b => !b.taken);
+  const hits = raycaster.intersectObjects(list.map(b => b.mesh), true);
+  for (const h of hits) {
+    let o = h.object;
+    while (o && !(o.userData && o.userData.bottle)) o = o.parent;
+    if (o && o.userData.bottle && !o.userData.bottle.taken) return o.userData.bottle;
+  }
+  return null;
+}
+function stCollectBottle(b) {
+  if (!b || b.taken) return;
+  b.taken = true;
+  streetScene.remove(b.mesh);
+  const i = ST.bottles.indexOf(b); if (i >= 0) ST.bottles.splice(i, 1);
+  addMoney(0.25);
+  state.stats.bottles++;
+  save(); stUpdateHud();
+  sfx('coin');
+  toast('🍾 Pfandflasche gesammelt: +0,25 €', 'win');
+  stMsg('Pfandflasche aufgehoben: +0,25 €. Passanten lassen immer wieder neue Flaschen fallen.');
+}
+
+/* ---------- Polizei: kommt, wenn du beim Klauen erwischt wirst ---------- */
+function stMakeCop() {
+  const g = new THREE.Group();
+  g.add(makePerson(0x1b3f8f, SKIN[2], { arms: 'down', pants: 0x131a30, style: 1 }));
+  const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.178, 0.168, 0.085, 20), new THREE.MeshStandardMaterial({ color: 0x0f255c, roughness: .6 }));
+  capTop.position.y = 1.578; g.add(capTop);
+  const brim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.022, 0.18), new THREE.MeshStandardMaterial({ color: 0x0a0f1c, roughness: .35 }));
+  brim.position.set(0, 1.538, 0.17); g.add(brim);
+  const badge = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.045, 0.015), goldMat);
+  badge.position.set(-0.12, 1.16, 0.2); g.add(badge);
+  return g;
+}
+function stCopBubble(p, text) {
+  if (p.bubble) { p.g.remove(p.bubble); if (p.bubble.material.map) p.bubble.material.map.dispose(); p.bubble.material.dispose(); }
+  const sp = makeLabelSprite(text, { size: 40, scaleX: 1.85, scaleY: .48, bg: 'rgba(16,24,64,.96)', border: '#7fb0ff', color: '#d6e6ff' });
+  sp.position.set(0, 2.06, 0.05);
+  p.g.add(sp); p.bubble = sp;
+}
+function stCallPolice() {
+  if (ST.pol) return;
+  ST.signUp = false;
+  const g = stMakeCop();
+  g.position.set(2.5, 0.14, -9.5);
+  streetScene.add(g);
+  ST.pol = {
+    g, bubble: null, t: 0, phase: 0,
+    from: new THREE.Vector3(2.5, 0.14, -9.5),
+    to: new THREE.Vector3(1.9, 0.14, PLAYER_Z - 0.95),
+    away: new THREE.Vector3(2.9, 0.14, -12.5)
+  };
+  stCopBubble(ST.pol, '🚨 POLIZEI');
+  sfx('lose');
+  stMsg('🚨 Die Polizei kommt! Sie fordert 100 € Strafe.');
+}
+function stUpdatePolice(dt, t) {
+  const p = ST.pol; if (!p) return;
+  p.t += dt;
+  const g = p.g;
+  if (p.phase === 0) {
+    const k = clamp(p.t / 1.5, 0, 1), e = easeOut(k);
+    g.position.lerpVectors(p.from, p.to, e);
+    g.position.y = 0.14 + Math.abs(Math.sin(t * 9)) * 0.04;
+    g.rotation.y = Math.atan2(p.to.x - p.from.x, p.to.z - p.from.z);
+    if (k >= 1) {
+      p.phase = 1; p.t = 0;
+      stCopBubble(p, '🚨 100 € STRAFE!');
+      sfx('lose');
+      stMsg('„100 € Strafe! Her damit!“ Die Polizei streckt die Hand aus.');
+    }
+  } else if (p.phase === 1) {
+    g.rotation.y = Math.atan2(0.45 - g.position.x, (PLAYER_Z + 0.3) - g.position.z);
+    g.position.y = 0.14 + Math.abs(Math.sin(t * 9)) * 0.03;
+    if (p.t > 0.95) {
+      p.phase = 2; p.t = 0;
+      const due = 100, pay = Math.min(due, state.balance);
+      if (pay > 0) takeMoney(pay);
+      if (pay >= due) {
+        toast('👮 Strafe bezahlt: −100 €', 'loss');
+        stMsg('Du zahlst 100 € Strafe. „Diesmal Gnade. Aber keine Diebstähle mehr!“');
+        stCopBubble(p, 'Diesmal Gnade!');
+      } else {
+        toast(`👮 Strafe: −${fmt(pay)} · ${fmt(due - pay)} offen`, 'loss');
+        stMsg(`Die Polizei nimmt alles, was du hast: ${fmt(pay)}. Von der 100-€-Strafe fehlen noch ${fmt(due - pay)}.`);
+        stCopBubble(p, 'Das reicht nicht!');
+      }
+      stUpdateHud();
+    }
+  } else if (p.phase === 2) {
+    g.rotation.y = Math.atan2(0.45 - g.position.x, (PLAYER_Z + 0.3) - g.position.z);
+    if (p.t > 1.3) { p.phase = 3; p.t = 0; stCopBubble(p, '👮'); }
+  } else {
+    const k = clamp(p.t / 1.7, 0, 1), e = easeOut(k);
+    g.position.lerpVectors(p.to, p.away, e);
+    g.position.y = 0.14 + Math.abs(Math.sin(t * 9 + 1)) * 0.04;
+    g.rotation.y = Math.atan2(p.away.x - g.position.x, p.away.z - g.position.z);
+    if (k >= 1) { streetScene.remove(g); ST.pol = null; }
+  }
 }
 
 function stSteal(target, fromClick) {
@@ -3636,12 +3855,13 @@ function stSteal(target, fromClick) {
   const chance = clamp(0.82 - d * 0.12, 0.24, 0.82); // je näher, desto sicherer
   state.stats.steals = (state.stats.steals || 0) + 1;
   if (Math.random() > chance) {
-    ST.stealCooldown = 2.4;
+    ST.stealCooldown = 3.2;
     ped.reactT = 1.6;
-    stBubble(ped, pick(['Hey! Finger weg!', 'Dieb!', 'Lass das!']), false);
-    stMsg('Erwischt! Der Passant hat deine Hand gespürt. Warte kurz und versuch es bei jemand anderem.');
-    toast('Erwischt! Nichts geklaut.', 'loss');
+    stBubble(ped, pick(['Hey! Finger weg!', 'Dieb! Dieb!', 'Lass das!', 'Hilfe, ein Dieb!']), false);
+    toast('Erwischt! Nichts geklaut – die Polizei kommt!', 'loss');
     sfx('lose');
+    stMsg('Erwischt! Der Passant ruft die Polizei. Sie fordert gleich 100 € Strafe.');
+    if (!ST.pol) setTimeout(() => { if (mode === 'street' && !ST.pol) stCallPolice(); }, 650);
     return;
   }
   const amt = ped.wallet;
@@ -3713,43 +3933,62 @@ function stBubble(ped, text, ok) {
   }, 1900);
 }
 
-const ST_REFUSE = ['Hab nichts dabei, sorry!', 'Tut mir leid!', 'Viel Glück, Kumpel!', 'Nichts für Ungut.'];
+const ST_REFUSE = ['Hab nichts dabei, sorry!', 'Tut mir leid!', 'Viel Glück, Kumpel!', 'Nichts für Ungut.', 'Kannst du vergessen.'];
+const ST_INSULT = ['Lass mich, du Penner!', 'Verpiss dich, Penner!', 'Geh arbeiten, du Penner!', 'Hau ab, Penner!', 'Du Penner kriegst nichts!', 'Verschwinde, Penner!'];
 const ST_GIVE_SMALL = ['Hier, nimm!', 'Bitte schön!', 'Für dich!'];
 const ST_GIVE_BIG = ['Hier, viel Glück!', 'Nimm das!'];
 
-function stBeg() {
-  if (ST.begCooldown > 0) return;
-  sfx('click');
-  // Nächstgelegene Passanten zuerst fragen
-  const cands = ST.peds.filter(p => Math.abs(p.group.position.z - PLAYER_Z) < 8 && p.reactT <= 0);
-  if (!cands.length) {
-    toast('Gerade ist niemand in der Nähe. Warte einen Moment …');
-    ST.begCooldown = 0.6;
-    return;
+/* Schild heben / senken – nur mit gehobenem Schild bettelst du */
+function stToggleSign() {
+  if (ST.signUp) {
+    ST.signUp = false;
+    ST.begTimer = 0;
+    sfx('click');
+    stMsg('Du senkst dein Schild. Jetzt gibt dir niemand mehr etwas.');
+  } else {
+    ST.signUp = true;
+    ST.begT = 0.001;
+    ST.begTimer = rnd(0.6, 1.1);
+    sfx('card');
+    stMsg('Du hebst dein Schild hoch. Manche geben etwas – andere beschimpfen dich.');
   }
-  cands.sort((a, b) => Math.abs(a.group.position.z - PLAYER_Z) - Math.abs(b.group.position.z - PLAYER_Z));
-  const ped = cands[Math.floor(Math.random() * Math.min(2, cands.length))];
-  ST.begCooldown = 1.5;
+  stSyncButtons(true);
+}
+
+/* Läuft regelmäßig, solange das Schild gehoben ist */
+function stBegTick() {
+  if (!ST.signUp) return;
+  const cands = ST.peds.filter(p => stPedDist(p) < 6.5 && p.reactT <= 0);
+  if (!cands.length) { ST.begTimer = 0.5; return; }
+  cands.sort((a, b) => stPedDist(a) - stPedDist(b));
+  const ped = cands[Math.floor(Math.random() * Math.min(3, cands.length))];
+  ST.begTimer = rnd(1.4, 2.4);
   ST.begT = 0.001;
   state.stats.begs++;
-  const dist = Math.abs(ped.group.position.z - PLAYER_Z);
-  const chance = clamp(0.9 - dist * 0.055, 0.42, 0.88); // je näher, desto besser
-  if (Math.random() > chance) {
-    ped.reactT = 1.0;
-    stBubble(ped, pick(ST_REFUSE), false);
-    stMsg(ped.dir > 0 ? 'Ein Passant geht weiter. Versuch es beim Nächsten.' : 'Kein Glück bei diesem Passanten. Frag den Nächsten.');
+  const dist = stPedDist(ped);
+  const giveChance = clamp(0.44 - dist * 0.045, 0.1, 0.44); // je näher, desto besser
+  if (Math.random() >= giveChance) {
+    // Die meisten gehen weiter oder werden pampig
+    ped.reactT = 1.4;
+    if (Math.random() < 0.5) {
+      const line = pick(ST_INSULT);
+      stBubble(ped, line, false);
+      stMsg(`„${line}“ Dieser Passant gibt dir nichts.`);
+    } else {
+      stBubble(ped, pick(ST_REFUSE), false);
+      stMsg('Dieser Passant gibt dir nichts. Warte auf den Nächsten.');
+    }
     return;
   }
-  ped.reactT = 1.5;
   const g = Math.random();
-  let amt, msg;
-  if (g > 0.92) {
+  let amt;
+  if (g > 0.94) {
     amt = ri(10, 25);
     toast(`🍀 Ein großzügiger Spender gibt dir ${fmt(amt)}!`, 'gold');
     stMsg(`Ein Fremder bleibt stehen und drückt dir ${fmt(amt)} in die Hand. „Viel Glück im Casino.“`);
     stBubble(ped, pick(ST_GIVE_BIG), true);
     sfx('jackpot');
-  } else if (g > 0.66) {
+  } else if (g > 0.7) {
     amt = 5;
     toast('+5 €', 'win');
     stMsg('Ein Passant drückt dir 5 € in die Hand.');
@@ -3762,24 +4001,11 @@ function stBeg() {
     stBubble(ped, pick(ST_GIVE_SMALL), true);
     sfx('coin');
   }
+  ped.reactT = 1.5;
   addMoney(amt);
   save();
   const nCoins = Math.min(4, Math.max(1, Math.round(amt / 4)));
   for (let i = 0; i < nCoins; i++) spawnCoin(ped.group.position, amt, i * 130);
-  stUpdateHud();
-}
-
-function stBottle() {
-  if (ST.bottleCooldown > 0) return;
-  ST.bottleCooldown = 2.6;
-  const n = ri(4, 12);
-  const amt = Math.round(n * 0.25 * 100) / 100;
-  addMoney(amt);
-  state.stats.bottles += n;
-  save();
-  sfx('coin');
-  toast(`🍾 ${n} Pfandflaschen gesammelt: +${fmt(amt)}`, 'win');
-  stMsg(`Du fischst ${n} Pfandflaschen aus der Tonne am Straßenrand. Pfand: ${fmt(amt)}.`);
   stUpdateHud();
 }
 
@@ -3789,7 +4015,7 @@ function stUpdate(dt, t) {
     if (p.reactT > 0) {
       // bleibt stehen, dreht sich zum Spieler und reagiert
       p.reactT = Math.max(0, p.reactT - dt);
-      const dx = 0.55 - p.group.position.x, dz = PLAYER_Z - p.group.position.z;
+      const dx = 0.45 - p.group.position.x, dz = (PLAYER_Z + 0.3) - p.group.position.z;
       p.group.rotation.y = Math.atan2(dx, dz);
       p.group.position.y = 0.14 + Math.abs(Math.sin(t * 9 + p.phase)) * 0.03;
       p.person.rotation.z = Math.sin(t * 9 + p.phase) * 0.02;
@@ -3799,28 +4025,76 @@ function stUpdate(dt, t) {
     p.group.position.y = 0.14 + Math.abs(Math.sin(t * 7 + p.phase)) * 0.035;
     p.group.rotation.y = p.dir > 0 ? 0 : Math.PI;
     p.person.rotation.z = Math.sin(t * 7 + p.phase) * 0.035;
-    if (p.dir > 0 && p.group.position.z > 15) { p.group.position.z = -27; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); stNewWallet(p); }
-    if (p.dir < 0 && p.group.position.z < -27) { p.group.position.z = 15; p.lane = [1.35, 2.35, 3.45, 4.5][ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); stNewWallet(p); }
+    if (p.dir > 0 && p.group.position.z > 15) { p.group.position.z = -27; p.lane = ST_LANES[ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); stNewWallet(p); }
+    if (p.dir < 0 && p.group.position.z < -27) { p.group.position.z = 15; p.lane = ST_LANES[ri(0, 3)]; p.group.position.x = p.lane; p.speed = rnd(1.1, 2.0); stNewWallet(p); }
   }
-  ST.begCooldown = Math.max(0, ST.begCooldown - dt);
-  ST.bottleCooldown = Math.max(0, ST.bottleCooldown - dt);
   ST.stealCooldown = Math.max(0, ST.stealCooldown - dt);
-  if (ST.begT > 0) {
-    ST.begT += dt;
-    const k = clamp(ST.begT / 0.8, 0, 1);
-    const sb = ST.signBase;
-    if (ST.sign && sb) {
-      ST.sign.position.y = sb.y + Math.sin(k * Math.PI) * 0.14;
-      ST.sign.rotation.z = Math.sin(k * Math.PI * 2) * 0.12;
+
+  // Pfandflaschen: fallen lassen, einsammeln, verfallen
+  ST.dropT -= dt;
+  if (ST.dropT <= 0) { ST.dropT = rnd(2.0, 3.4); stDropBottle(); }
+  ST_BT.glow.opacity = 0.38 + Math.sin(t * 5) * 0.22;
+  for (let i = ST.bottles.length - 1; i >= 0; i--) {
+    const b = ST.bottles[i];
+    b.t += dt;
+    if (b.fall < 0.4) {
+      b.fall = Math.min(0.4, b.fall + dt);
+      const k = clamp(b.fall / 0.36, 0, 1), e = easeOut(k);
+      b.mesh.position.y = 0.02 + e * 0.06 + (1 - k) * 0.85 + Math.abs(Math.sin(k * Math.PI * 2)) * 0.05 * (1 - k);
+      b.mesh.userData.inner.rotation.z = e * Math.PI / 2;
+    } else if (b.t > 28) {
+      ST.bottles.splice(i, 1);
+      streetScene.remove(b.mesh);
     }
-    if (k >= 1) { ST.begT = 0; if (ST.sign && sb) { ST.sign.position.y = sb.y; ST.sign.rotation.z = 0; } }
   }
+
+  // Schild heben / senken
+  const targetK = ST.signUp ? 1 : 0;
+  if (ST.signK !== targetK) {
+    const step = dt * 4;
+    ST.signK = targetK > ST.signK ? Math.min(1, ST.signK + step) : Math.max(0, ST.signK - step);
+  }
+  if (ST.begT > 0) { ST.begT += dt; if (ST.begT > 0.8) ST.begT = 0; }
+  const sk = easeInOut(ST.signK);
+  const pulse = ST.begT > 0 ? Math.sin(clamp(ST.begT / 0.8, 0, 1) * Math.PI) * 0.09 : 0;
+  const sb = ST.signBase;
+  if (ST.sign && sb) {
+    const wob = ST.signUp ? Math.sin(t * 3.4) * 0.02 : 0;
+    ST.sign.position.y = sb.y + sk * 0.42 + pulse + wob;
+    ST.sign.rotation.x = sb.rx + sk * 0.16;
+    ST.sign.rotation.z = sk * -0.06 + wob;
+    if (ST.sign.material) ST.sign.material.emissiveIntensity = 0.7 + sk * 0.55 + Math.sin(t * 4) * 0.08 * sk;
+  }
+  if (ST.signStick && ST.stickBase) {
+    ST.signStick.position.y = ST.stickBase.y + sk * 0.3;
+    ST.signStick.rotation.z = ST.stickBase.rz - sk * 0.12;
+  }
+
+  // Betteln: nur mit gehobenem Schild
+  if (ST.begTimer > 0) ST.begTimer -= dt;
+  if (ST.signUp && ST.begTimer <= 0) stBegTick();
+
+  stUpdatePolice(dt, t);
+  stSyncButtons();
+}
+
+const stBtn = { beg: '', begDis: null, steal: '', stealDis: null, begCls: '' };
+function stSyncButtons() {
   const beg = $('#stBeg');
-  if (beg) { beg.disabled = ST.begCooldown > 0; beg.textContent = ST.begCooldown > 0 ? '🙏 Betteln …' : '🙏 Betteln'; }
+  if (beg) {
+    const txt = ST.signUp ? '🪧 Schild senken' : '🪧 Schild heben';
+    if (stBtn.beg !== txt) { beg.textContent = txt; stBtn.beg = txt; }
+    const cls = ST.signUp ? 'btn green big' : 'btn big';
+    if (stBtn.begCls !== cls) { beg.className = cls; stBtn.begCls = cls; }
+    if (stBtn.begDis !== false) { beg.disabled = false; stBtn.begDis = false; }
+  }
   const stl = $('#stSteal');
-  if (stl) { stl.disabled = ST.stealCooldown > 0; stl.textContent = ST.stealCooldown > 0 ? '🕵️ Beklauen …' : '🕵️ Beklauen'; }
-  const bot = $('#stBottle');
-  if (bot) { bot.disabled = ST.bottleCooldown > 0; bot.textContent = ST.bottleCooldown > 0 ? '🍾 Flaschen suchen …' : '🍾 Pfandflaschen sammeln'; }
+  if (stl) {
+    const dis = ST.stealCooldown > 0;
+    const txt = dis ? '🕵️ Beklauen …' : '🕵️ Beklauen';
+    if (stBtn.steal !== txt) { stl.textContent = txt; stBtn.steal = txt; }
+    if (stBtn.stealDis !== dis) { stl.disabled = dis; stBtn.stealDis = dis; }
+  }
 }
 
 function goStreet() {
@@ -3834,15 +4108,35 @@ function goStreet() {
     $('#modal').classList.add('hidden');
     $('#streetPanel').classList.remove('hidden');
     streetT = 0;
-    camera.position.set(1.9, 1.42, 6.7);
-    camLook.set(-0.9, 0.85, -4);
+    camera.position.set(ST_CAM.x, ST_CAM.y, ST_CAM.z);
+    camLook.set(ST_CAM.lx, ST_CAM.ly, ST_CAM.lz);
     camera.lookAt(camLook);
+    ST.signUp = false; ST.signK = 0; ST.begTimer = 0; ST.begT = 0; ST.dropT = 0.8;
+    ST.stealCooldown = 0; ST.hoverT = 0;
+    canvas.style.cursor = '';
+    // Ein paar Pfandflaschen liegen schon am Boden
+    if (ST.bottles.length < 3) {
+      const spots = [[1.4, 2.2], [3.2, 1.4], [2.5, -0.6], [4.2, 2.9]];
+      for (let i = ST.bottles.length; i < 3; i++) stAddBottle(spots[i][0] + rnd(-0.2, 0.2), spots[i][1] + rnd(-0.3, 0.3), true);
+    }
+    stSyncButtons();
     stUpdateHud();
     stMsg(state.balance < 1
-      ? 'Kein Geld mehr. Tippe auf „Betteln“ oder „Beklauen“ (Passant mit grünen Scheinen antippen) – je näher, desto besser. Oder sammle Pfandflaschen.'
-      : 'Du bist auf der Straße. Bettel bei Passanten, klaue Geldbeutel oder sammle Pfand – oder geh zurück ins Casino.');
+      ? 'Kein Geld mehr. Hebe dein Schild zum Betteln, klau Geldbeutel oder sammle Pfandflaschen am Boden.'
+      : 'Du bist auf der Straße. Hebe dein Schild zum Betteln, sammle Pfandflaschen oder klaue – oder geh zurück ins Casino.');
   });
 }
+
+// Zeiger zur Hand machen, wenn eine Pfandflasche oder ein Geldbeutel unter dem Finger liegt
+canvas.addEventListener('pointermove', e => {
+  if (mode !== 'street') return;
+  const now = performance.now();
+  if (now - ST.hoverT < 70) return;
+  ST.hoverT = now;
+  let hit = stPickBottle(e.clientX, e.clientY);
+  if (!hit) { const p = stPickPed(e.clientX, e.clientY); if (p && p.wallet > 0) hit = p; }
+  canvas.style.cursor = hit ? 'pointer' : 'default';
+});
 /* =====================================================================
    UI-Verdrahtung, Start, Animationsschleife
    ===================================================================== */
@@ -3872,9 +4166,8 @@ function wireUI() {
   $('#btnLobby').onclick = () => { if (mode !== 'lobby' && mode !== 'start') goLobby(); };
   $('#btnStreet').onclick = () => { if (mode === 'lobby' || mode === 'game') goStreet(); };
   $('#btnMute').onclick = () => { state.muted = !state.muted; updateHud(); save(); toast(state.muted ? 'Ton aus' : 'Ton an'); };
-  $('#stBeg').onclick = stBeg;
+  $('#stBeg').onclick = stToggleSign;
   $('#stSteal').onclick = () => stSteal(null);
-  $('#stBottle').onclick = stBottle;
   $('#stBack').onclick = () => { sfx('click'); goStreetBack(); };
 }
 function goStreetBack() {
@@ -3887,7 +4180,7 @@ function goStreetBack() {
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const dt = Math.min(0.05, Math.max(0.001, (now - clockLast) / 1000));
+  const dt = Math.min(0.1, Math.max(0.001, (now - clockLast) / 1000));
   clockLast = now;
   const t = now / 1000;
 
@@ -3916,8 +4209,8 @@ function animate(now) {
     camera.lookAt(camLook);
   } else if (mode === 'street') {
     streetT += dt;
-    camera.position.set(1.9 + Math.sin(streetT * 0.45) * 0.1, 1.42 + Math.sin(streetT * 0.9) * 0.03, 6.7);
-    camera.lookAt(0.1, 0.85, -3.2);
+    camera.position.set(ST_CAM.x + Math.sin(streetT * 0.45) * 0.1, ST_CAM.y + Math.sin(streetT * 0.9) * 0.03, ST_CAM.z);
+    camera.lookAt(ST_CAM.lx, ST_CAM.ly, ST_CAM.lz);
     stUpdate(dt, t);
   }
   updateViewOffset();
@@ -3955,6 +4248,7 @@ function initGame() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGame);
 else initGame();
+
 
 
 
