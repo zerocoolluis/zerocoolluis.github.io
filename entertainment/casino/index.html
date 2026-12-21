@@ -1349,7 +1349,24 @@ const WHEEL_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30,
 const RT_BALL_END = 0.6;
 const RT_CHIPS = [1, 5, 10, 25, 100];
 const RT_MAT = { x0: -1.45, z0: -0.04, w: 2.9, d: 0.92, cx: 0, cz: 0.42 };
-const RT = { chip: 5, bets: [], spinning: false, history: [], lastResult: null };
+const RT_ZOOM = { cam: [0.05, 1.82, -0.2], look: [0, 1.0, -0.68] };
+const RT = { chip: 5, bets: [], spinning: false, landed: false, history: [], lastResult: null };
+function rtRandomInt(n) {
+  // echter Zufall (crypto), Fallback Math.random
+  try {
+    const buf = new Uint32Array(1);
+    const lim = Math.floor(0xFFFFFFFF / n) * n;
+    let v;
+    do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= lim);
+    return v % n;
+  } catch (e) { return Math.floor(Math.random() * n); }
+}
+function rtZoom(toCam, toLook, dur) {
+  if (mode !== 'game' || activeGame !== 'roulette') return;
+  const t = tables.roulette;
+  if (!t || !t.def) return;
+  flyTo(toWorld(t.def, toCam), toWorld(t.def, toLook), dur);
+}
 
 function rtColor(n) { return n === 0 ? 'green' : RT_RED.has(n) ? 'red' : 'black'; }
 function rtColorName(n) { return n === 0 ? 'Grün' : RT_RED.has(n) ? 'Rot' : 'Schwarz'; }
@@ -1478,10 +1495,17 @@ GAMES.roulette = {
       spoke.position.set(Math.sin(a) * 0.2, 0.275, -Math.cos(a) * 0.2);
       spoke.rotation.y = a; rotor.add(spoke);
     }
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .18, metalness: .35, emissive: 0x333333 }));
-    ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.19, -Math.cos(RT_BALL_END) * 0.452);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.05, 20, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .12, metalness: .3, emissive: 0x9a9078, emissiveIntensity: .9 }));
+    ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.195, -Math.cos(RT_BALL_END) * 0.452);
+    ball.castShadow = true;
     wheel.add(ball);
-    t.wheelGroup = wheel; t.rotor = rotor; t.ball = ball; t.wheelSpin = null;
+    // Goldener Ring, der aufleuchtet, sobald die Kugel im Fach liegt
+    const landRing = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.02, 10, 30), new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.95 }));
+    landRing.rotation.x = Math.PI / 2;
+    landRing.position.set(Math.sin(RT_BALL_END) * 0.452, 0.188, -Math.cos(RT_BALL_END) * 0.452);
+    landRing.visible = false;
+    wheel.add(landRing);
+    t.wheelGroup = wheel; t.rotor = rotor; t.ball = ball; t.landRing = landRing; t.wheelSpin = null;
 
     // Croupier hinter dem Kessel
     const dealer = makePerson(0x7a1c2e, SKIN[2], { tie: true });
@@ -1496,9 +1520,13 @@ GAMES.roulette = {
   enter(t) {
     RT.chip = RT.chip || 5;
     if (t.wheelSpin) t.wheelSpin = null;
+    if (t.board) t.board.visible = true;
     rtRender();
   },
-  leave() { /* laufende Drehung wird im Hintergrund zu Ende gespielt */ }
+  leave() {
+    // laufende Drehung läuft im Hintergrund zu Ende; Tafel wieder zeigen
+    if (tables.roulette && tables.roulette.board) tables.roulette.board.visible = true;
+  }
 };
 
 function rtCellAt(t, worldPoint) {
@@ -1512,7 +1540,7 @@ function rtCellCenter(c) {
   return { x: RT_MAT.x0 + (c.u0 + c.u1) / 2 * RT_MAT.w, z: RT_MAT.z0 + (c.v0 + c.v1) / 2 * RT_MAT.d };
 }
 function rtBoardLines() {
-  if (RT.spinning) return ['KUGEL LÄUFT …', `Einsatz ${fmt(RT.bets.reduce((s, b) => s + b.chip, 0))}`];
+  if (RT.spinning && !RT.landed) return ['KUGEL LÄUFT …', `Einsatz ${fmt(RT.bets.reduce((s, b) => s + b.chip, 0))}`];
   const lr = RT.lastResult;
   if (lr) {
     const net = lr.win - lr.totalBet;
@@ -1560,6 +1588,13 @@ function rtRender() {
     if (cell) rtPlaceBet(cell);
   }, { lift: 0 });
 
+  // Kugel & Landering zurücksetzen, wenn gerade nicht gedreht wird
+  if (!RT.spinning && t.ball && t.rotor) {
+    t.ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.195, -Math.cos(RT_BALL_END) * 0.452);
+    if (t.landRing) t.landRing.visible = !!RT.lastResult;
+  }
+  if (t.landRing && RT.spinning && !RT.landed) t.landRing.visible = false;
+  if (t.landRing && RT.landed) t.landRing.visible = true;
   // Anzeigetafel
   setBoard(t.board, rtBoardLines());
 
@@ -1618,33 +1653,51 @@ function rtStartSpinAnim(result, dur) {
   const pocket = WHEEL_ORDER.indexOf(result) * (Math.PI * 2 / 37);
   const cur = t.rotor.rotation.y;
   let to = pocket - RT_BALL_END;
-  while (to < cur + Math.PI * 2 * 4) to += Math.PI * 2;
-  t.wheelSpin = { t: 0, dur, from: cur, to, ballStart: RT_BALL_END + Math.PI * 2 * 4.4 };
+  const turns = 3 + rtRandomInt(3); // Rotor dreht 3–5 Runden gegen die Kugel
+  while (to < cur + Math.PI * 2 * turns) to += Math.PI * 2;
+  const ballTurns = 6 + Math.random() * 3; // Kugel läuft 6–9 Runden
+  t.wheelSpin = { t: 0, dur, from: cur, to, ballStart: RT_BALL_END + Math.PI * 2 * ballTurns, dropped: false };
+  if (t.landRing) t.landRing.visible = false;
+  if (t.ball) {
+    t.ball.position.set(Math.sin(t.wheelSpin.ballStart) * 0.545, 0.2, -Math.cos(t.wheelSpin.ballStart) * 0.545);
+    t.ball.visible = true;
+  }
 }
 
 async function rtSpin() {
   if (RT.spinning) return;
   const bets = RT.bets.slice();
   if (!bets.length) { toast('Tippe zuerst mit einem Chip auf ein Feld.'); return; }
-  RT.spinning = true;
+  RT.spinning = true; RT.landed = false;
   const totalBet = bets.reduce((s, b) => s + b.chip, 0);
   state.stats.rounds++;
-  const result = ri(0, 36);
-  rtStartSpinAnim(result, 4200);
+  const result = rtRandomInt(37); // 0–36, jede Zahl gleich wahrscheinlich
+  const dur = 4.9;
+  rtStartSpinAnim(result, dur);
+  if (tables.roulette && tables.roulette.board) tables.roulette.board.visible = false; // Tafel verdeckt sonst den Zoom
+  rtZoom(RT_ZOOM.cam, RT_ZOOM.look, 0.95); // Kamera zoomt an den Kessel
   sfx('click');
   rtRender();
-  await wait(4420);
+  await wait(dur * 1000 + 280);
   rtFinishSpin();
   let win = 0;
   for (const b of bets) win += rtPayout({ key: b.key, amount: b.chip }, result);
   if (win > 0) addMoney(win);
   RT.history.unshift(result); RT.history = RT.history.slice(0, 16);
   RT.lastResult = { n: result, win, totalBet };
-  RT.bets = []; RT.spinning = false;
+  RT.bets = [];
+  RT.landed = true;
   if (activeGame === 'roulette' && mode === 'game') rtRender();
   const net = win - totalBet;
   toast(win > 0 ? `${result} ${rtColorName(result)} – Auszahlung ${fmt(win)} (${net >= 0 ? '+' : ''}${fmt(net)})` : `${result} ${rtColorName(result)} – Einsatz verloren.`, win > 0 ? 'win' : 'loss');
   sfx(win > 0 ? 'win' : 'lose');
+  // Kurz auf die Zahl schauen, dann zurück an den Tisch
+  await wait(1900);
+  if (tables.roulette && tables.roulette.board) tables.roulette.board.visible = true;
+  rtZoom(tables.roulette.def.cam, tables.roulette.def.look, 0.85);
+  await wait(950);
+  RT.spinning = false; RT.landed = false;
+  if (activeGame === 'roulette' && mode === 'game') rtRender();
   brokeCheck();
 }
 
@@ -1652,7 +1705,8 @@ function rtFinishSpin() {
   const t = tables.roulette; if (!t || !t.wheelSpin) return;
   const s = t.wheelSpin;
   t.rotor.rotation.y = s.to;
-  t.ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.19, -Math.cos(RT_BALL_END) * 0.452);
+  t.ball.position.set(Math.sin(RT_BALL_END) * 0.452, 0.195, -Math.cos(RT_BALL_END) * 0.452);
+  if (t.landRing) t.landRing.visible = true;
   t.wheelSpin = null;
 }
 
@@ -1660,12 +1714,26 @@ function rtUpdateSpin(dt) {
   const t = tables.roulette; if (!t || !t.wheelSpin) return;
   const s = t.wheelSpin;
   s.t += dt;
-  const k = clamp(s.t / s.dur, 0, 1), e = easeOut(k);
+  const k = clamp(s.t / s.dur, 0, 1);
+  const e = 1 - Math.pow(1 - k, 2.3); // schnell anlaufen, dann langsam werden
   t.rotor.rotation.y = s.from + (s.to - s.from) * e;
+  // Kugel kreist außen, fällt dann in die Mulde und springt leicht nach
   const ang = lerp(s.ballStart, RT_BALL_END, e);
-  const R = lerp(0.56, 0.452, easeInOut(clamp(k * 1.04, 0, 1)));
-  const hop = k > .72 ? Math.abs(Math.sin((k - .72) / .28 * Math.PI * 4)) * .028 * (1 - (k - .72) / .28) : 0;
-  t.ball.position.set(Math.sin(ang) * R, 0.19 + hop, -Math.cos(ang) * R);
+  const DROP0 = 0.54, DROP1 = 0.72;
+  let R = 0.545, hop;
+  if (k < DROP0) {
+    hop = Math.sin(k * Math.PI * 10) * 0.005 * (1 - k * 0.5);
+  } else {
+    const d = clamp((k - DROP0) / (DROP1 - DROP0), 0, 1);
+    const b3 = k > DROP1 ? (k - DROP1) / (1 - DROP1) : 0;
+    const bounce = b3 > 0 ? Math.abs(Math.sin(b3 * Math.PI * 4)) * (1 - b3) : 0;
+    R = lerp(0.545, 0.452, easeInOut(d)) + bounce * 0.05;
+    hop = Math.sin(d * Math.PI) * 0.04 + bounce * 0.075;
+    if (!s.dropped) { s.dropped = true; try { sfx('dice'); } catch (err) {} }
+  }
+  t.ball.position.set(Math.sin(ang) * R, 0.195 + hop, -Math.cos(ang) * R);
+  // Rollende Kugel sichtbar drehen
+  t.ball.rotation.x += dt * 22 * (1 - k * 0.7);
   if (k >= 1) t.wheelSpin = null;
 }
 /* =====================================================================
@@ -2432,7 +2500,8 @@ const SLOT_SYMS = ['7', '💎', '🔔', '⭐', '🍒', '🍋'];
 const SLOT_W = [1, 2, 4, 5, 8, 8];
 const SLOT_EMOJI = { '7': '7️⃣', '💎': '💎', '🔔': '🔔', '⭐': '⭐', '🍒': '🍒', '🍋': '🍋' };
 const SLOT_PAY3 = { '7': 50, '💎': 20, '🔔': 12, '⭐': 8, '🍒': 6, '🍋': 5 };
-const SL_CHIPS = [5, 10, 25, 50];
+const SL_BET_STEPS = [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000];
+const SL_LEVER_REST = -0.22, SL_LEVER_DOWN = -1.17;
 const SL_EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", "EmojiOne Color", serif';
 const slSymCanvasCache = {};
 function slSymCanvas(sym) {
@@ -2612,17 +2681,26 @@ GAMES.slots = {
     const marq = makeLabelSprite('🎰 LUCKY SEVENS', { size: 50, scaleX: 1.95, scaleY: .5, bg: 'rgba(40,8,50,.95)', border: '#ffe08a', color: '#ffe08a' });
     marq.position.set(0, 2.17, 0.06); g.add(marq);
 
-    // Hebel
+    // Hebel (rechts am Gehäuse, von oben sichtbar und klickbar)
     const lever = new THREE.Group();
-    lever.position.set(0.86, 1.5, -0.3);
-    const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 16), goldMat);
+    lever.position.set(0.8, 1.42, 0.06);
+    lever.rotation.z = SL_LEVER_REST;
+    const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 16), goldMat);
     mount.rotation.z = Math.PI / 2; lever.add(mount);
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.6, 10), goldMat);
-    arm.position.set(0.08, 0.27, 0); arm.rotation.z = -0.3; lever.add(arm);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), new THREE.MeshStandardMaterial({ color: 0xd92d43, roughness: .25, metalness: .2 }));
-    knob.position.set(0.17, 0.56, 0); lever.add(knob);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.66, 12), goldMat);
+    arm.position.y = 0.33; lever.add(arm);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), new THREE.MeshStandardMaterial({ color: 0xd92d43, roughness: .22, metalness: .25, emissive: 0x3a0a10 }));
+    knob.position.y = 0.68; knob.castShadow = true; lever.add(knob);
+    const knobBand = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.018, 8, 22), goldMat);
+    knobBand.position.y = 0.68; knobBand.rotation.x = Math.PI / 2; lever.add(knobBand);
+    // unsichtbare, große Klickfläche um den Griff
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+    hit.position.y = 0.62; lever.add(hit);
     g.add(lever);
     t.lever = lever; SL.lever = lever;
+    const leverHint = makeLabelSprite('⬇ HEBEL ZIEHEN', { size: 40, scaleX: .96, scaleY: .28, bg: 'rgba(255,224,138,.96)', border: '#7a4a10', color: '#2a1706' });
+    leverHint.position.set(1.04, 2.6, 0.06); g.add(leverHint);
+    t.leverHint = leverHint;
 
     // Gewinntabelle auf dem Filz
     const pt = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.34), new THREE.MeshBasicMaterial({ map: slPaytableTex() }));
@@ -2643,11 +2721,13 @@ GAMES.slots = {
 function slSpin() {
   if (SL.busy) return;
   if (state.balance < 1) { brokeCheck(); return; }
-  if (state.balance < SL.bet) { toast('Nicht genug Geld für diesen Einsatz.', 'loss'); sfx('lose'); if (state.balance < 1) brokeCheck(); return; }
+  if (state.balance < 5) { toast('Für den Automaten brauchst du mindestens 5 €.', 'loss'); sfx('lose'); return; }
+  if (state.balance + 1e-9 < SL.bet) { slFitBet(); toast('Nicht genug Geld für diesen Einsatz.', 'loss'); sfx('lose'); slRender(); return; }
   SL.busy = true;
   takeMoney(SL.bet); state.stats.rounds++;
   SL.last = null;
   SL.leverT = 0.001;
+  if (SL.table && SL.table.leverHint) SL.table.leverHint.visible = false;
   const res = [slPick(), slPick(), slPick()];
   const now = performance.now();
   const durs = [1500, 2050, 2600];
@@ -2678,6 +2758,7 @@ function slFinishSpin() {
   const net = Math.round((win - SL.bet) * 100) / 100;
   SL.last = { res, win, bet: SL.bet, net };
   SL.busy = false;
+  SL.leverT = 0.001;
   for (const b of SL.bulbs) b.material = SL_BULB_ON;
   if (activeGame === 'slots' && mode === 'game') slRender();
   const jackpot = res[0] === '7' && res[1] === '7' && res[2] === '7';
@@ -2702,12 +2783,18 @@ function slUpdate(dt) {
     }
     if (allDone) slFinishSpin();
   }
-  // Hebel
+  // Hebel: beim Ziehen schnell nach unten, nach dem Halt langsam zurück
   if (SL.lever && SL.leverT > 0) {
     SL.leverT += dt;
-    const k = clamp(SL.leverT / 0.9, 0, 1);
-    SL.lever.rotation.x = -Math.sin(k * Math.PI) * 0.95;
-    if (k >= 1) { SL.lever.rotation.x = 0; SL.leverT = 0; }
+    if (SL.busy) {
+      const k = clamp(SL.leverT / 0.3, 0, 1);
+      SL.lever.rotation.z = SL_LEVER_REST + (SL_LEVER_DOWN - SL_LEVER_REST) * (1 - Math.pow(1 - k, 3));
+    } else {
+      const k = clamp(SL.leverT / 0.6, 0, 1);
+      const e = k * k * (3 - 2 * k);
+      SL.lever.rotation.z = SL_LEVER_DOWN + (SL_LEVER_REST - SL_LEVER_DOWN) * e;
+      if (k >= 1) { SL.lever.rotation.z = SL_LEVER_REST; SL.leverT = 0; }
+    }
   }
   // Glühbirnen blinken, solange die Walzen laufen
   if (SL.bulbs.length) {
@@ -2720,29 +2807,83 @@ function slUpdate(dt) {
   }
 }
 
+/* ---------- Einsatz-Logik (ohne Chips) ---------- */
+function slFitBet() {
+  const bal = state.balance;
+  if (bal < 5) { SL.bet = 5; return; }
+  if (SL.bet > bal + 1e-9 || SL.bet < 5) {
+    const fit = SL_BET_STEPS.filter(v => v <= bal + 1e-9).pop();
+    SL.bet = fit || Math.round(bal * 100) / 100;
+  }
+  SL.bet = Math.round(SL.bet * 100) / 100;
+}
+function slChangeBet(dir) {
+  if (SL.busy) return;
+  const bal = state.balance;
+  if (bal < 5) { toast('Für den Automaten brauchst du mindestens 5 €.', 'loss'); return; }
+  let cur = SL.bet;
+  if (cur >= bal - 1e-9) cur = SL_BET_STEPS.filter(v => v < bal - 1e-9).pop() || 5; // von All-In zurück auf die größte Stufe
+  let next;
+  if (dir > 0) {
+    next = SL_BET_STEPS.find(v => v > cur + 1e-9);
+    if (next === undefined || next > bal + 1e-9) next = bal; // mehr geht nicht -> All-In
+  } else {
+    const lower = SL_BET_STEPS.filter(v => v < cur - 1e-9);
+    next = lower.length ? lower[lower.length - 1] : Math.min(5, bal);
+  }
+  next = Math.round(Math.max(5, Math.min(next, bal)) * 100) / 100;
+  if (next === SL.bet) return;
+  SL.bet = next;
+  sfx('chip');
+  slRender();
+}
+function slAllIn() {
+  if (SL.busy) return;
+  if (state.balance < 5) { toast('Für den Automaten brauchst du mindestens 5 €.', 'loss'); sfx('lose'); return; }
+  SL.bet = Math.round(state.balance * 100) / 100;
+  sfx('chip');
+  slRender();
+}
+
 /* ---------- 3D-Oberfläche ---------- */
 function slRender() {
   const t = tables.slots; if (!t || !t.uiGroup) return;
   uiReset(); clearGroup(t.uiGroup);
   const g = t.uiGroup;
-  if (!SL.busy && state.balance > 0 && SL.bet > state.balance) {
-    const fit = [50, 25, 10, 5].find(c => c <= state.balance);
-    if (fit) SL.bet = fit;
-  }
+  if (!SL.busy) slFitBet();
+  const bal = state.balance;
+  const allIn = !SL.busy && bal >= 5 && SL.bet >= bal - 1e-9;
+
   // Ergebnis-Plakette vor dem Automaten
   let lines, style;
   if (SL.busy) { lines = ['DIE WALZEN DREHEN …']; style = 'dark'; }
   else if (SL.last) {
     if (SL.last.win > 0) { lines = [`GEWINN ${fmt(SL.last.win)}`, `Einsatz ${fmt(SL.last.bet)} · Netto ${SL.last.net >= 0 ? '+' : ''}${fmt(SL.last.net)}`]; style = 'green'; }
     else { lines = ['KEIN GEWINN', `Einsatz ${fmt(SL.last.bet)} verloren`]; style = 'red'; }
-  } else { lines = ['LUCKY SEVENS', 'Chip wählen · dann DREHEN']; style = 'dark'; }
+  } else { lines = ['LUCKY SEVENS', 'Einsatz wählen · Hebel ziehen']; style = 'dark'; }
   const res = makePlaque(lines, { w: 1.5, d: 0.24, style, h: 0.022 });
-  res.position.set(0, 0.852, 0.21); g.add(res);
+  res.position.set(0, 0.852, 0.2); g.add(res);
 
-  addChipsRow(g, SL_CHIPS, SL.bet, 0.97, (v) => { if (SL.busy) return; SL.bet = v; sfx('chip'); slRender(); }, { spacing: 0.3, r: 0.09 });
-  const canSpin = !SL.busy && state.balance >= SL.bet && state.balance >= 1;
-  addButton(g, SL.busy ? ['LÄUFT …'] : ['WALZEN DREHEN', `Einsatz ${fmt(SL.bet)}`], { w: 0.98, d: 0.25, style: canSpin ? 'green' : 'off', pos: [0, 0.848, 1.19] },
+  // Einsatz-Reihe: WENIGER | EINSATZ | MEHR
+  const canBet = !SL.busy && bal >= 5;
+  addButton(g, ['− WENIGER'], { w: 0.56, d: 0.24, style: canBet ? 'ghost' : 'disabled', pos: [-0.64, 0.848, 0.87] },
+    canBet ? () => slChangeBet(-1) : null);
+  const betP = makePlaque([allIn ? 'ALL IN' : 'EINSATZ', fmt(SL.bet) + ' €'], { w: 0.64, d: 0.24, style: allIn ? 'selected' : (SL.busy ? 'disabled' : 'gold'), h: 0.03 });
+  betP.position.set(0, 0.852, 0.87); g.add(betP);
+  addButton(g, ['+ MEHR'], { w: 0.56, d: 0.24, style: canBet ? 'ghost' : 'disabled', pos: [0.64, 0.848, 0.87] },
+    canBet ? () => slChangeBet(1) : null);
+
+  // Untere Reihe: ALL IN | HEBEL ZIEHEN
+  const canAllIn = !SL.busy && bal >= 5 && !allIn;
+  addButton(g, ['ALL IN', fmt(bal) + ' €'], { w: 0.68, d: 0.25, style: canAllIn ? 'red' : 'disabled', pos: [-0.4, 0.848, 1.16] },
+    canAllIn ? () => slAllIn() : null);
+  const canSpin = !SL.busy && bal >= 5 && bal + 1e-9 >= SL.bet;
+  addButton(g, SL.busy ? ['LÄUFT …'] : ['HEBEL ZIEHEN', fmt(SL.bet) + ' €'], { w: 0.68, d: 0.25, style: canSpin ? 'green' : 'off', pos: [0.4, 0.848, 1.16] },
     canSpin ? () => slSpin() : null);
+
+  // Klickbarer 3D-Hebel (jedes Mal neu registrieren, uiReset leert die Liste)
+  if (SL.lever) uiAdd(SL.lever, () => { if (!SL.busy) slSpin(); else sfx('click'); }, { lift: 0 });
+  if (t.leverHint) t.leverHint.visible = !SL.busy;
 }
 /* =====================================================================
    TEXAS HOLD'EM – gegen drei Bots
