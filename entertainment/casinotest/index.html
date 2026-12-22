@@ -184,7 +184,6 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 .card-box p{color:#d5cae4;font-size:14px;line-height:1.55;margin:0 0 18px}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .26s ease;z-index:90}
 #fade.on{opacity:1}
-#loading{position:fixed;inset:0;z-index:95;background:#07040d;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--gold2);font-family:Georgia,serif;font-size:20px;letter-spacing:.08em;transition:opacity .4s}
 .spinner{width:38px;height:38px;border-radius:50%;border:3px solid rgba(242,193,78,.25);border-top-color:var(--gold);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -253,6 +252,14 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 #shotFlash{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0}
 #shotFlash.go{animation:shotFlash .95s ease forwards}
 @keyframes shotFlash{0%{opacity:0;background:#fff}7%{opacity:.95;background:#fff}20%{opacity:.6;background:#ff2a3a}100%{opacity:0;background:#000}}
+#shotFlash.slow.go{animation:shotFlashSlow 3.2s ease forwards}
+@keyframes shotFlashSlow{0%{opacity:0;background:#fff}3%{opacity:.95;background:#fff}10%{opacity:.55;background:#ff2a3a}45%{opacity:.32;background:#b0001c}100%{opacity:0;background:#40000c}}
+#slowmoFx{position:fixed;inset:0;z-index:79;pointer-events:none;opacity:0;transition:opacity .5s ease;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 28%,rgba(10,6,20,.5) 70%,rgba(0,0,0,.9) 100%),linear-gradient(180deg,rgba(70,130,160,.14),rgba(8,10,30,.2))}
+#slowmoFx.on{opacity:1}
+#slowmoFx::before,#slowmoFx::after{content:'';position:absolute;left:0;right:0;height:10vh;background:#000;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+#slowmoFx::before{top:0;transform:translateY(-100%)}
+#slowmoFx::after{bottom:0;transform:translateY(100%)}
+#slowmoFx.on::before,#slowmoFx.on::after{transform:none}
 @media (max-width:640px){.gadget-bar{top:104px;left:6px;gap:5px}.gadget-btn{width:40px;height:40px;font-size:19px}.pay-opts{grid-template-columns:1fr 1fr}}
 /* ---------- Limousine & Kopfgeld ---------- */
 .limo-wrap{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:14;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:94vw;pointer-events:none}
@@ -324,7 +331,7 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 
 <!-- Casino-Uhr, Limousine, Forderung -->
 <div id="limoWrap" class="limo-wrap hidden">
-  <button id="limoHud" class="limo-hud" title="Uhr & Limousine"><span id="limoIco">🌙</span><span id="limoText">22:00 Uhr · Limo holt dich in 3:07</span><b id="limoDueTxt">fordert 100 €</b></button>
+  <button id="limoHud" class="limo-hud" title="Uhr & Limousine"><span id="limoIco">🌙</span><span id="limoText">22:00 Uhr · Limo holt dich in 3:07</span><b id="limoDueTxt">offene Rechnung</b></button>
   <div id="limoAlert" class="limo-alert hidden">
     <div class="la-title">🚘 DIE LIMO IST DA!</div>
     <div class="la-sub" id="laSub"></div>
@@ -389,11 +396,11 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 <div id="startScreen" class="overlay">
   <div class="card-box">
     <div class="title">ROYAL VEGAS<span class="drei">3D</span></div>
-    <div class="subtitle">Du steigst mit <b>10 €</b> aus der Limousine. Erst will der Don <b>100 €</b>, dann immer mehr. Um <b>3:00 Uhr</b> holt sie dich – oder sofort, wenn du das Casino verlässt. Im Auto sitzt der Don dir gegenüber. Zahlst du nicht, ist es aus. Nach dem Bezahlen bringt sie dich nach Hause.</div>
+    <div class="subtitle">Du startest zu Hause mit <b>10 €</b>. Es klingelt – der Don will sein Geld. Besorg es dir im Royal Vegas, bevor die Limo um <b>3:00 Uhr</b> kommt. Im Auto sagt er dir, wie viel er will.</div>
     <input id="nameInput" class="name-input" maxlength="14" placeholder="Dein Name" autocomplete="off">
     <button id="startBtn" class="btn big" style="width:100%">Casino betreten · 10 € Startgeld</button>
     <div class="start-features">
-      <span>🚘 Limo-Forderung</span><span>🎡 Roulette</span><span>🃏 Blackjack</span><span>♠ Texas Hold'em</span><span>🀄 Baccarat</span><span>🎲 Craps</span><span>🎰 Slots</span><span>🏠 Zuhause</span><span>🚪 Umkleide</span><span>🛍️ Style-Shop</span><span>🎮 Gadgets</span><span>🌙 Abholung um 3:00</span>
+      <span>🎡 Roulette</span><span>🃏 Blackjack</span><span>♠ Texas Hold'em</span><span>🀄 Baccarat</span><span>🎲 Craps</span><span>🎰 Slots</span><span>⚪ Plinko</span><span>🎡 Glücksrad</span><span>🏠 Zuhause</span><span>🚪 Umkleide</span><span>🛍️ Style-Shop</span><span>🎮 Gadgets</span>
     </div>
     <div class="legal">Nur Spielgeld. Kein echtes Glücksspiel, keine Echtgeld-Gewinne. Dein Fortschritt wird nur lokal in deinem Browser gespeichert.</div>
   </div>
@@ -433,7 +440,7 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
       </svg>
     </div>
     <div class="ds-title">ERSCHOSSEN IN DER LIMO.</div>
-    <p class="ds-sub">Der Don hat gewartet – du hattest nicht genug. Die Scheiben sind von innen getönt, niemand hat etwas gesehen. Die Limo hält am Graben: Im Royal Vegas wird ohne dich weitergespielt.</p>
+    <p class="ds-sub">Der Don hat gewartet – du hattest nicht genug. Die Limo hält an einer Grube. Er wirft dich hinein, mit dem Outfit, das du trägst. Im Royal Vegas wird ohne dich weitergespielt.</p>
     <div class="ds-stats" id="dsStats"></div>
     <button class="btn big" id="dsRetry">Neues Spiel · wieder 10 € Startgeld</button>
   </div>
@@ -443,8 +450,8 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 <div id="modal" class="overlay hidden"><div class="card-box" id="modalBox"></div></div>
 
 <div id="shotFlash"></div>
+<div id="slowmoFx"></div>
 <div id="fade"></div>
-<div id="loading"><div class="spinner"></div><div>ROYAL VEGAS 3D</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE){document.write('<scr'+'ipt src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/scr'+'ipt>');}</script>
@@ -490,7 +497,8 @@ function cardsHtml(cards, hiddenFrom = -1) {
 const SAVE_KEY = 'royal_vegas_3d_v3';
 const LIMO_DUES = [100, 150, 220, 320, 450, 650, 900, 1250, 1700, 2300, 3200];
 const LIMO_GRACE = 40, LIMO_CAR_GRACE = 26;
-const CLOCK_START = 22 * 60, CLOCK_END = 27 * 60, CLOCK_SPEED = 1.6; // 22:00 → 03:00 in ~3:08 Minuten
+const SHOT_SLOW = 0.3; // Zeitlupe beim Erschießen: der Schuss läuft mit 30 % Tempo
+const CLOCK_START = 22 * 60, CLOCK_END = 27 * 60, CLOCK_SPEED = 0.5; // 22:00 → 03:00 in 10 Minuten
 function limoDueAt(stage) {
   if (stage < LIMO_DUES.length) return LIMO_DUES[stage];
   return Math.round(LIMO_DUES[LIMO_DUES.length - 1] * Math.pow(1.4, stage - LIMO_DUES.length + 1) / 100) * 100;
@@ -701,6 +709,29 @@ function sfx(type) {
         sNoise(ac, t, .35, .22, 'lowpass', 900, 120, .8);
         sTone(ac, t, 90, .4, 'sine', .16, 40);
         break;
+      case 'shotslow': // Knall in Zeitlupe: langer, tiefer Bauch
+        sNoise(ac, t, 1.1, .24, 'lowpass', 650, 60, .8);
+        sTone(ac, t, 80, 1.5, 'sine', .2, 26);
+        sTone(ac, t + .02, 150, .5, 'triangle', .07, 48);
+        break;
+      case 'slowmo': // Zeitlupe fährt rein: fallender Ton
+        sTone(ac, t, 560, .85, 'sine', .045, 65);
+        sNoise(ac, t, .85, .045, 'lowpass', 1500, 140, .6);
+        break;
+      case 'bell': // Türklingel: ding-dong
+        sTone(ac, t, 988, .5, 'sine', .07, 980); sTone(ac, t + .02, 1976, .3, 'sine', .02);
+        sTone(ac, t + .42, 784, .7, 'sine', .07, 778); sTone(ac, t + .44, 1568, .4, 'sine', .02);
+        break;
+      case 'boss': // der Don redet: tiefer Zweiklang
+        sTone(ac, t, 130, .18, 'sawtooth', .05, 110); sTone(ac, t + .2, 98, .26, 'sawtooth', .05, 82);
+        break;
+      case 'peg': // Kugel trifft Stift
+        sTone(ac, t, 1100 + Math.random() * 400, .035, 'sine', .03, 850);
+        break;
+      case 'thud': // Körper landet in der Grube
+        sNoise(ac, t, .32, .2, 'lowpass', 420, 70, .8);
+        sTone(ac, t, 70, .5, 'sine', .18, 30);
+        break;
       default:
         sTone(ac, t, 440, .05, 'sine', .04);
     }
@@ -765,6 +796,7 @@ const hall = new THREE.Scene();
 const streetScene = new THREE.Scene();
 const homeScene = new THREE.Scene();
 const limoScene = new THREE.Scene();
+const pitScene = new THREE.Scene();
 let activeScene = hall;
 let camAnim = null;
 const camLook = new THREE.Vector3(0, 1.2, -2);
@@ -1917,7 +1949,11 @@ const tableDefs = [
   { id: 'craps', name: 'Craps', ico: '🎲', desc: 'Würfeln mit zwei Würfeln: Pass Line und Field.', color: '#0d5a70',
     felt: [], pos: [-6.4, 3.4], rotY: 0.3, cam: [0, 2.9, 2.05], look: [0, 0.84, 0.05] },
   { id: 'slots', name: 'Spielautomat', ico: '🎰', desc: 'Drei Walzen, ein Jackpot. Drei Siebenen zahlen das 50-Fache.', color: '#3a1d5c',
-    felt: [], pos: [6.4, 3.4], rotY: -0.3, cam: [0, 2.8, 2.75], look: [0, 1.0, -0.06] }
+    felt: [], pos: [6.4, 3.4], rotY: -0.3, cam: [0, 2.8, 2.75], look: [0, 1.0, -0.06] },
+  { id: 'plinko', name: 'Kugelfall', ico: '⚪', desc: 'Kugel fällt durch Stangen – unten warten ×10, ×4 und mehr. Du wählst den Einsatz.', color: '#1d3b6e',
+    felt: [], pos: [-2.5, 3.9], rotY: 0.14, cam: [0, 2.72, 3.55], look: [0, 1.34, -0.05] },
+  { id: 'wheel', name: 'Glücksrad', ico: '🎡', desc: 'Großes Rad mit ×10, ×1.75 und mehr. Dreh es und hoffe auf die richtige Zahl.', color: '#6e1d4a',
+    felt: [], pos: [2.5, 3.9], rotY: -0.14, cam: [0, 2.45, 3.05], look: [0, 1.52, -0.06] }
 ];
 
 /* ---------- Koordinaten ---------- */
@@ -4096,6 +4132,300 @@ function slRender() {
   if (t.leverHint) t.leverHint.visible = !SL.busy;
 }
 /* =====================================================================
+   KUGELFALL (PLINKO) und GLÜCKSRAD – zwei neue Spiele mit Einsatzwahl
+   ===================================================================== */
+function betFitFor(st) {
+  const bal = state.balance;
+  if (bal < 5) { st.bet = 5; return; }
+  if (st.bet > bal + 1e-9 || st.bet < 5) {
+    const fit = SL_BET_STEPS.filter(v => v <= bal + 1e-9).pop();
+    st.bet = fit || Math.round(bal * 100) / 100;
+  }
+  st.bet = Math.round(st.bet * 100) / 100;
+}
+function betChangeFor(st, dir, render) {
+  if (st.busy) return;
+  const bal = state.balance;
+  if (bal < 5) { toast('Dafür brauchst du mindestens 5 €.', 'loss'); return; }
+  let cur = st.bet;
+  if (cur >= bal - 1e-9) cur = SL_BET_STEPS.filter(v => v < bal - 1e-9).pop() || 5;
+  let next;
+  if (dir > 0) {
+    next = SL_BET_STEPS.find(v => v > cur + 1e-9);
+    if (next === undefined || next > bal + 1e-9) next = bal;
+  } else {
+    const lower = SL_BET_STEPS.filter(v => v < cur - 1e-9);
+    next = lower.length ? lower[lower.length - 1] : Math.min(5, bal);
+  }
+  next = Math.round(Math.max(5, Math.min(next, bal)) * 100) / 100;
+  if (next === st.bet) return;
+  st.bet = next; sfx('chip'); render();
+}
+function betAllInFor(st, render) {
+  if (st.busy) return;
+  if (state.balance < 5) { toast('Dafür brauchst du mindestens 5 €.', 'loss'); sfx('lose'); return; }
+  st.bet = Math.round(state.balance * 100) / 100; sfx('chip'); render();
+}
+
+/* ---------- Kugelfall: Kugel fällt durch Stangen, unten warten die Multiplikatoren ---------- */
+const PL_MULT = [10, 4, 2, 1, 0.3, 0.3, 1, 2, 4, 10];   // 10 Fächer, ×10 ganz außen (RTP ≈ 94 %)
+const PL_ROWS = 9, PL_DX = 0.15, PL_DY = 0.135, PL_ROW1 = 2.36, PL_TOP = 2.64;
+const PL = { bet: 10, busy: false, anim: null, last: null, table: null, ball: null, boardG: null };
+function plMultLabel(m) { return '×' + String(m).replace('.', ','); }
+function plStripTex() {
+  return makeTex(1024, 168, (g, w, h) => {
+    const n = PL_MULT.length, cw = w / n;
+    for (let i = 0; i < n; i++) {
+      const m = PL_MULT[i];
+      const col = m >= 10 ? '#c0182c' : m >= 4 ? '#5a2496' : m >= 2 ? '#1f4fb8' : m >= 1 ? '#127a44' : '#3a3348';
+      g.fillStyle = col; g.fillRect(i * cw, 0, cw, h);
+      g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(i * cw, h - 22, cw, 22);
+      g.fillStyle = '#fff6dc'; g.font = '900 58px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(plMultLabel(m), i * cw + cw / 2, h / 2 - 6, cw - 10);
+    }
+  });
+}
+GAMES.plinko = {
+  name: 'Kugelfall', min: 5,
+  build(t) {
+    PL.table = t; const g = t.group;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x3a1e52, roughness: .45, metalness: .2 });
+    const woodDark = new THREE.MeshStandardMaterial({ color: 0x1c0f2c, roughness: .6, metalness: .2 });
+    // Rückwand
+    const back = new THREE.Mesh(new THREE.BoxGeometry(1.58, 1.98, 0.05), woodDark); back.position.set(0, 1.89, -0.06); g.add(back);
+    // Goldrahmen
+    const barT = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.09, 0.16), goldMat); barT.position.set(0, 2.84, 0.02); g.add(barT);
+    const barB = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.09, 0.16), goldMat); barB.position.set(0, 0.90, 0.02); g.add(barB);
+    for (const sx of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.03, 0.16), wood); post.position.set(sx * 0.82, 1.87, 0.02); g.add(post); }
+    // Stangen: Reihe i hat i+1 Stifte
+    const pegGeo = new THREE.SphereGeometry(0.024, 10, 8), pegMat = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+    for (let i = 1; i <= PL_ROWS; i++) {
+      const y = PL_ROW1 - (i - 1) * PL_DY;
+      for (let j = 0; j <= i; j++) { const peg = new THREE.Mesh(pegGeo, pegMat); peg.position.set((j - i / 2) * PL_DX, y, 0.005); g.add(peg); }
+    }
+    // Multiplikator-Leiste unten
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.26), new THREE.MeshBasicMaterial({ map: plStripTex() })); strip.position.set(0, 1.07, 0.0); g.add(strip);
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: .4, metalness: .5 });
+    for (let j = 0; j <= PL_MULT.length; j++) { const wl = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.26, 0.1), wallMat); wl.position.set((j - PL_MULT.length / 2) * PL_DX, 1.07, 0.04); g.add(wl); }
+    // Einwurf-Trichter oben
+    const chute = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.12), wood); chute.position.set(0, 2.76, 0.02); g.add(chute);
+    // Kugel (nicht in uiGroup, damit sie beim Neuzeichnen der Knöpfe bleibt)
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 14), new THREE.MeshStandardMaterial({ color: 0xffe9a8, emissive: 0x6a4a10, roughness: .2, metalness: .7 }));
+    ball.position.set(0, PL_TOP, 0.085); g.add(ball); PL.ball = ball;
+  },
+  enter(t) {
+    PL.table = t;
+    if (!PL.busy) { PL.last = null; if (PL.ball) PL.ball.position.set(0, PL_TOP, 0.085); }
+    if (state.balance < 5) toast('Für den Kugelfall brauchst du mindestens 5 €.', 'loss');
+    plRender();
+  },
+  leave() { /* laufende Kugel fällt zu Ende */ }
+};
+function plDrop() {
+  if (PL.busy) return;
+  if (state.balance < 1) { brokeCheck(); return; }
+  if (state.balance < 5) { toast('Für den Kugelfall brauchst du mindestens 5 €.', 'loss'); sfx('lose'); return; }
+  if (state.balance + 1e-9 < PL.bet) { betFitFor(PL); toast('Nicht genug Geld für diesen Einsatz.', 'loss'); sfx('lose'); plRender(); return; }
+  PL.busy = true; takeMoney(PL.bet); state.stats.rounds++; PL.last = null;
+  // Weg: 9 Schritte nach links oder rechts
+  const steps = []; let bin = 0;
+  for (let i = 0; i < PL_ROWS; i++) { const right = Math.random() < 0.5; steps.push(right ? 1 : -1); if (right) bin++; }
+  const pts = [{ x: 0, y: PL_TOP, t: 0 }];
+  let c = 0;
+  for (let i = 1; i <= PL_ROWS; i++) {
+    c += steps[i - 1];
+    pts.push({ x: c * PL_DX * 0.5, y: PL_ROW1 - (i - 1) * PL_DY, t: 0.1 + i * 0.14 });
+  }
+  const endT = pts[pts.length - 1].t + 0.34;
+  pts.push({ x: (bin - (PL_MULT.length - 1) / 2) * PL_DX, y: 1.07, t: endT });
+  PL.anim = { pts, bin, mult: PL_MULT[bin], bet: PL.bet, t: 0, seg: 0, dur: endT };
+  sfx('click'); plRender();
+  // Sicherheitsnetz, falls keine Animationsbilder kommen
+  const ref = PL.anim;
+  setTimeout(() => { if (PL.anim === ref) plFinishPl(); }, 6000);
+}
+function plFinishPl() {
+  const a = PL.anim; if (!a) return;
+  PL.anim = null;
+  const last = a.pts[a.pts.length - 1];
+  if (PL.ball) PL.ball.position.set(last.x, last.y, 0.085);
+  const raw = Math.round(a.bet * a.mult * 100) / 100;
+  const win = raw > 0 ? winMoney(raw) : (gadgetMiss(), 0);
+  const net = Math.round((win - a.bet) * 100) / 100;
+  PL.last = { bin: a.bin, mult: a.mult, win, bet: a.bet, net };
+  PL.busy = false;
+  if (activeGame === 'plinko' && mode === 'game') plRender();
+  const txt = plMultLabel(a.mult);
+  toast(win > 0 ? `⚪ ${txt} – Gewinn ${fmt(win)} (${net >= 0 ? '+' : ''}${fmt(net)})` : `⚪ ${txt} – leider nichts.`, win > 0 ? 'win' : 'loss');
+  sfx(a.mult >= 4 ? 'jackpot' : win > 0 ? 'win' : 'lose');
+  brokeCheck();
+}
+function plUpdate(dt) {
+  const a = PL.anim; if (!a || !PL.ball) return;
+  a.t += dt;
+  const pts = a.pts;
+  // Stift-Treffer abspielen
+  while (a.seg < pts.length - 2 && a.t >= pts[a.seg + 1].t) { a.seg++; sfx('peg'); }
+  if (a.t >= a.dur) { plFinishPl(); return; }
+  let k = a.seg;
+  while (k < pts.length - 2 && a.t >= pts[k + 1].t) k++;
+  const p0 = pts[k], p1 = pts[k + 1];
+  const q = clamp((a.t - p0.t) / (p1.t - p0.t), 0, 1);
+  const qx = q * q * (3 - 2 * q), qy = Math.pow(q, 1.7);
+  PL.ball.position.set(lerp(p0.x, p1.x, qx), lerp(p0.y, p1.y, qy), 0.085);
+}
+function plRender() {
+  const t = tables.plinko; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup); const g = t.uiGroup;
+  if (!PL.busy) betFitFor(PL);
+  const bal = state.balance, allIn = !PL.busy && bal >= 5 && PL.bet >= bal - 1e-9;
+  let lines, style;
+  if (PL.busy) { lines = ['DIE KUGEL FÄLLT …']; style = 'dark'; }
+  else if (PL.last) {
+    const L = PL.last;
+    if (L.mult >= 2) { lines = [`${plMultLabel(L.mult)} · GEWINN ${fmt(L.win)}`, `Einsatz ${fmt(L.bet)} · Netto +${fmt(L.net)}`]; style = 'green'; }
+    else if (L.win > 0) { lines = [`${plMultLabel(L.mult)} · ${fmt(L.win)} zurück`, `Einsatz ${fmt(L.bet)} · Netto ${fmt(L.net)}`]; style = 'gold'; }
+    else { lines = ['LEER', `Einsatz ${fmt(L.bet)} verloren`]; style = 'red'; }
+  } else { lines = ['KUGELFALL', 'Einsatz wählen · Kugel starten']; style = 'dark'; }
+  const res = makePlaque(lines, { w: 1.5, d: 0.24, style, h: 0.022 }); res.position.set(0, 0.852, 0.2); g.add(res);
+  const canBet = !PL.busy && bal >= 5;
+  addButton(g, ['− WENIGER'], { w: 0.56, d: 0.24, style: canBet ? 'ghost' : 'disabled', pos: [-0.64, 0.848, 0.87] }, canBet ? () => betChangeFor(PL, -1, plRender) : null);
+  const betP = makePlaque([allIn ? 'ALL IN' : 'EINSATZ', fmt(PL.bet)], { w: 0.64, d: 0.24, style: allIn ? 'selected' : (PL.busy ? 'disabled' : 'gold'), h: 0.03 });
+  betP.position.set(0, 0.852, 0.87); g.add(betP);
+  addButton(g, ['+ MEHR'], { w: 0.56, d: 0.24, style: canBet ? 'ghost' : 'disabled', pos: [0.64, 0.848, 0.87] }, canBet ? () => betChangeFor(PL, 1, plRender) : null);
+  const canAllIn = !PL.busy && bal >= 5 && !allIn;
+  addButton(g, ['ALL IN', fmt(bal)], { w: 0.68, d: 0.25, style: canAllIn ? 'red' : 'disabled', pos: [-0.4, 0.848, 1.16] }, canAllIn ? () => betAllInFor(PL, plRender) : null);
+  const canDrop = !PL.busy && bal >= 5 && bal + 1e-9 >= PL.bet;
+  addButton(g, PL.busy ? ['FÄLLT …'] : ['KUGEL STARTEN', fmt(PL.bet)], { w: 0.68, d: 0.25, style: canDrop ? 'green' : 'off', pos: [0.4, 0.848, 1.16] }, canDrop ? () => plDrop() : null);
+}
+
+/* ---------- Glücksrad: großes Rad mit ×10, ×1.75 und mehr ---------- */
+const WH_VALS = [10, 0.25, 0.5, 0, 1.75, 0.25, 0, 1.5, 0.5, 0, 1.0, 0.25, 0, 1.75, 0.25, 0, 1.0, 0.5, 0, 0];   // 20 Felder, RTP ≈ 97 %
+const WH = { bet: 10, busy: false, anim: null, last: null, table: null, wheel: null, rot: 0 };
+function whLabel(v) { return v === 0 ? 'leer' : '×' + String(v).replace('.', ','); }
+function whColor(v) { return v >= 10 ? '#c0182c' : v >= 1.5 ? '#5a2496' : v >= 1.0 ? '#1f4fb8' : v >= 0.5 ? '#127a44' : v > 0 ? '#3a3348' : '#221c2c'; }
+function whFaceTex() {
+  return makeTex(1024, 1024, (g, w, h) => {
+    const cx = 512, cy = 512, R = 500, n = WH_VALS.length, da = Math.PI * 2 / n;
+    g.clearRect(0, 0, w, h);
+    for (let i = 0; i < n; i++) {
+      const v = WH_VALS[i];
+      const a0 = -Math.PI / 2 - da / 2 + i * da, a1 = a0 + da;
+      g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath();
+      g.fillStyle = whColor(v); g.fill();
+      g.strokeStyle = 'rgba(16,8,6,.6)'; g.lineWidth = 4; g.stroke();
+      g.save(); g.translate(cx, cy); g.rotate(a0 + da / 2 + Math.PI / 2);
+      g.fillStyle = v === 0 ? '#8f86a6' : '#fff3cf';
+      g.font = v === 0 ? 'italic 700 46px Georgia' : `900 ${v >= 10 ? 88 : v >= 1 ? 76 : 68}px Georgia`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(whLabel(v), 0, -R * 0.72);
+      g.restore();
+    }
+    g.strokeStyle = '#f2c14e'; g.lineWidth = 26; g.beginPath(); g.arc(cx, cy, R - 14, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(cx, cy, 78, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3a1c10'; g.beginPath(); g.arc(cx, cy, 56, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffe9a8'; g.font = '900 56px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('★', cx, cy + 5);
+  });
+}
+GAMES.wheel = {
+  name: 'Glücksrad', min: 5,
+  build(t) {
+    WH.table = t; const g = t.group;
+    const wood = new THREE.MeshStandardMaterial({ color: 0x4a1832, roughness: .45, metalness: .25 });
+    const woodDark = new THREE.MeshStandardMaterial({ color: 0x240c1a, roughness: .6, metalness: .2 });
+    // Sockel und Ständer
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.09, 0.5), wood); base.position.set(0, 0.895, -0.1); g.add(base);
+    const baseTrim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 0.56), goldMat); baseTrim.position.set(0, 0.85, -0.1); g.add(baseTrim);
+    for (const sx of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 0.12), woodDark); leg.position.set(sx * 0.46, 1.36, -0.16); leg.rotation.z = sx * 0.2; g.add(leg); }
+    const hubPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.26, 14), goldMat); hubPost.rotation.x = Math.PI / 2; hubPost.position.set(0, 1.66, -0.16); g.add(hubPost);
+    // Das Rad (dreht sich um die Z-Achse)
+    const wheelG = new THREE.Group(); wheelG.position.set(0, 1.66, 0.0); g.add(wheelG);
+    const face = new THREE.Mesh(new THREE.CircleGeometry(0.8, 72), new THREE.MeshBasicMaterial({ map: whFaceTex() }));
+    wheelG.add(face);
+    const backDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.09, 48), woodDark); backDisc.rotation.x = Math.PI / 2; backDisc.position.z = -0.06; g.add(backDisc);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.815, 0.045, 12, 72), goldMat); rim.position.set(0, 1.66, 0.0); g.add(rim);
+    // Glühbirnen rund um das Rad
+    const bulbOn = new THREE.MeshBasicMaterial({ color: 0xffe9a8 });
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), bulbOn); b.position.set(Math.cos(a) * 0.9, 1.66 + Math.sin(a) * 0.9, 0.02); g.add(b); }
+    // Zeiger oben (zeigt nach unten auf das Rad)
+    const ptr = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.18, 3), new THREE.MeshStandardMaterial({ color: 0xff3b4e, emissive: 0x5a0a12, roughness: .35, metalness: .3 }));
+    ptr.rotation.z = Math.PI; ptr.position.set(0, 2.61, 0.1); g.add(ptr);
+    const ptrTrim = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), goldMat); ptrTrim.position.set(0, 2.72, 0.1); g.add(ptrTrim);
+    WH.wheel = wheelG; WH.rot = 0; wheelG.rotation.z = 0;
+  },
+  enter(t) {
+    WH.table = t;
+    if (!WH.busy) WH.last = null;
+    if (state.balance < 5) toast('Für das Glücksrad brauchst du mindestens 5 €.', 'loss');
+    whRender();
+  },
+  leave() { /* laufende Drehung läuft zu Ende */ }
+};
+function whSpin() {
+  if (WH.busy) return;
+  if (state.balance < 1) { brokeCheck(); return; }
+  if (state.balance < 5) { toast('Für das Glücksrad brauchst du mindestens 5 €.', 'loss'); sfx('lose'); return; }
+  if (state.balance + 1e-9 < WH.bet) { betFitFor(WH); toast('Nicht genug Geld für diesen Einsatz.', 'loss'); sfx('lose'); whRender(); return; }
+  WH.busy = true; takeMoney(WH.bet); state.stats.rounds++; WH.last = null;
+  const n = WH_VALS.length, da = Math.PI * 2 / n;
+  const idx = Math.floor(Math.random() * n), mult = WH_VALS[idx];
+  const rot0 = WH.rot;
+  let delta = (idx * da - rot0) % (Math.PI * 2); if (delta < 0) delta += Math.PI * 2;
+  WH.anim = { rot0, end: rot0 + Math.PI * 2 * 6 + delta, t: 0, dur: 3.6, mult, idx, bet: WH.bet, tick: Math.floor(rot0 / da) };
+  sfx('click'); whRender();
+  const ref = WH.anim;
+  setTimeout(() => { if (WH.anim === ref) whFinish(); }, 9000);
+}
+function whFinish() {
+  const a = WH.anim; if (!a) return;
+  WH.anim = null; WH.rot = a.end; if (WH.wheel) WH.wheel.rotation.z = WH.rot;
+  const raw = Math.round(a.bet * a.mult * 100) / 100;
+  const win = raw > 0 ? winMoney(raw) : (gadgetMiss(), 0);
+  const net = Math.round((win - a.bet) * 100) / 100;
+  WH.last = { mult: a.mult, idx: a.idx, win, bet: a.bet, net };
+  WH.busy = false;
+  if (activeGame === 'wheel' && mode === 'game') whRender();
+  toast(win > 0 ? `🎡 ${whLabel(a.mult)} – Gewinn ${fmt(win)} (${net >= 0 ? '+' : ''}${fmt(net)})` : '🎡 leer – leider nichts.', win > 0 ? 'win' : 'loss');
+  sfx(a.mult >= 2 ? 'jackpot' : win > 0 ? 'win' : 'lose');
+  brokeCheck();
+}
+function whUpdate(dt) {
+  const a = WH.anim; if (!a) return;
+  a.t += dt;
+  const q = clamp(a.t / a.dur, 0, 1), e = 1 - Math.pow(1 - q, 3);
+  WH.rot = lerp(a.rot0, a.end, e);
+  if (WH.wheel) WH.wheel.rotation.z = WH.rot;
+  const da = Math.PI * 2 / WH_VALS.length;
+  const tk = Math.floor(WH.rot / da);
+  if (tk !== a.tick) { a.tick = tk; if (q > 0.12) sfx('peg'); }
+  if (q >= 1) whFinish();
+}
+function whRender() {
+  const t = tables.wheel; if (!t || !t.uiGroup) return;
+  uiReset(); clearGroup(t.uiGroup); const g = t.uiGroup;
+  if (!WH.busy) betFitFor(WH);
+  const bal = state.balance, allIn = !WH.busy && bal >= 5 && WH.bet >= bal - 1e-9;
+  let lines, style;
+  if (WH.busy) { lines = ['DAS RAD DREHT …']; style = 'dark'; }
+  else if (WH.last) {
+    const L = WH.last;
+    if (L.mult >= 2) { lines = [`${whLabel(L.mult)} · GEWINN ${fmt(L.win)}`, `Einsatz ${fmt(L.bet)} · Netto +${fmt(L.net)}`]; style = 'green'; }
+    else if (L.win > 0) { lines = [`${whLabel(L.mult)} · ${fmt(L.win)} zurück`, `Einsatz ${fmt(L.bet)} · Netto ${fmt(L.net)}`]; style = 'gold'; }
+    else { lines = ['LEER', `Einsatz ${fmt(L.bet)} verloren`]; style = 'red'; }
+  } else { lines = ['GLÜCKSRAD', 'Einsatz wählen · Rad drehen']; style = 'dark'; }
+  const res = makePlaque(lines, { w: 1.5, d: 0.24, style, h: 0.022 }); res.position.set(0, 0.852, 0.2); g.add(res);
+  const canBet = !WH.busy && bal >= 5;
+  addButton(g, ['− WENIGER'], { w: 0.56, d: 0.24, style: canBet ? 'ghost' : 'disabled', pos: [-0.64, 0.848, 0.87] }, canBet ? () => betChangeFor(WH, -1, whRender) : null);
+  const betP = makePlaque([allIn ? 'ALL IN' : 'EINSATZ', fmt(WH.bet)], { w: 0.64, d: 0.24, style: allIn ? 'selected' : (WH.busy ? 'disabled' : 'gold'), h: 0.03 });
+  betP.position.set(0, 0.852, 0.87); g.add(betP);
+  addButton(g, ['+ MEHR'], { w: 0.56, d: 0.24, style: canBet ? 'ghost' : 'disabled', pos: [0.64, 0.848, 0.87] }, canBet ? () => betChangeFor(WH, 1, whRender) : null);
+  const canAllIn = !WH.busy && bal >= 5 && !allIn;
+  addButton(g, ['ALL IN', fmt(bal)], { w: 0.68, d: 0.25, style: canAllIn ? 'red' : 'disabled', pos: [-0.4, 0.848, 1.16] }, canAllIn ? () => betAllInFor(WH, whRender) : null);
+  const canSpin = !WH.busy && bal >= 5 && bal + 1e-9 >= WH.bet;
+  addButton(g, WH.busy ? ['DREHT …'] : ['RAD DREHEN', fmt(WH.bet)], { w: 0.68, d: 0.25, style: canSpin ? 'green' : 'off', pos: [0.4, 0.848, 1.16] }, canSpin ? () => whSpin() : null);
+}
+
+/* =====================================================================
    TEXAS HOLD'EM – gegen drei Bots
    ===================================================================== */
 const PK_SPOTS = { 0: [0, 0.72], 1: [-1.05, -0.05], 2: [0, -0.72], 3: [1.05, -0.05] };
@@ -4881,7 +5211,7 @@ function stBuildLimo() {
   d.userData.spot = 'limo';
   streetScene.add(d);
   ST.driverG = d; ST.driver = man;
-  ST.driverBubble = makeLabelSprite('100 € – SOFORT!', { size: 44, scaleX: 2.0, scaleY: .5, bg: 'rgba(44,8,16,.95)', border: '#ff5a70', color: '#ffe1e5' });
+  ST.driverBubble = makeLabelSprite('STEIG EIN!', { size: 48, scaleX: 2.0, scaleY: .5, bg: 'rgba(44,8,16,.95)', border: '#ff5a70', color: '#ffe1e5' });
   ST.driverBubble.position.set(0, 2.45, 0);
   ST.driverBubble.visible = false;
   d.add(ST.driverBubble);
@@ -4914,7 +5244,7 @@ function stLimoSet(s) {
   if (s === 'arrive') L3.g.position.set(LIMO_POS.x, 0.02, LIMO_POS.farZ);
   else L3.g.position.set(LIMO_POS.x, 0.02, LIMO_POS.stopZ);
   if (ST.driverBubble) {
-    stDriverBubble(`${fmt(limoDue())} – SOFORT!`);
+    stDriverBubble('STEIG EIN!');
     ST.driverBubble.visible = (s === 'wait');
   }
 }
@@ -5515,7 +5845,27 @@ function buildLimoInterior() {
   const drvG = new THREE.Group(); drvG.add(drv); drvG.position.set(0.46, 0, 2.4);
   limoScene.add(drvG);
   S.drvG = drvG; S.drv = drv;
+  // Sprechblase des Dons: hier sagt er, wie viel er will
+  const bub = new THREE.Sprite(new THREE.SpriteMaterial({ map: limoBubbleTex('100 €!'), transparent: true, depthWrite: false }));
+  bub.scale.set(0.88, 0.31, 1); bub.position.set(-0.3, 1.63, 0.85); bub.visible = false;
+  limoScene.add(bub); S.bubble = bub;
   S.cabin = true;
+}
+function limoBubbleTex(text) {
+  return makeTex(512, 160, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.fillStyle = 'rgba(44,8,16,.96)'; roundRect(g, 10, 14, w - 20, h - 52, 46); g.fill();
+    g.strokeStyle = '#ff5a70'; g.lineWidth = 7; roundRect(g, 10, 14, w - 20, h - 52, 46); g.stroke();
+    // kleiner Zipfel unten links
+    g.fillStyle = 'rgba(44,8,16,.96)'; g.beginPath(); g.moveTo(96, h - 40); g.lineTo(138, h - 40); g.lineTo(84, h - 4); g.closePath(); g.fill();
+    g.fillStyle = '#ffe1e5'; g.font = 'bold 62px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w / 2, (h - 38) / 2 + 3, w - 70);
+  });
+}
+function limoBubbleSet(text) {
+  const sp = LIMO_SC.bubble; if (!sp) return;
+  if (sp.material.map) sp.material.map.dispose();
+  sp.material.map = limoBubbleTex(text); sp.material.needsUpdate = true;
 }
 function limoCarReset() {
   const S = LIMO_SC; if (!S.cabin) return;
@@ -5533,9 +5883,17 @@ function limoFaceBoss(lean) {
 function limoSceneUpdate(dt, t) {
   const S = LIMO_SC; if (!S.cabin) return;
   const riding = LIMO.phase === 'ride';
-  camera.position.set(LIMO_CAM.x + Math.sin(t * 1.3) * 0.006, LIMO_CAM.y + Math.sin(t * (riding ? 5.5 : 2.1)) * (riding ? 0.016 : 0.005), LIMO_CAM.z);
-  camLook.set(LIMO_CAM.lx, LIMO_CAM.ly + Math.sin(t * 1.7) * 0.005, LIMO_CAM.lz);
+  // Der Don sagt dir hier, wie viel er will – sobald er abdrückt, verschwindet die Sprechblase
+  if (S.bubble) S.bubble.visible = (LIMO.phase === 'limo' && LIMO.shotT < 0);
+  // Kamera kriecht langsam auf den Don zu und kippt leicht zur Seite (nur für die Dramatik)
+  const push = LIMO.shotT >= 0 ? easeInOut(clamp((LIMO.shotT - 0.05) / 1.15, 0, 1)) : 0;
+  camera.position.set(LIMO_CAM.x + Math.sin(t * 1.3) * 0.006 * (1 - push * 0.8), LIMO_CAM.y + Math.sin(t * (riding ? 5.5 : 2.1)) * (riding ? 0.016 : 0.005) * (1 - push * 0.8) + push * 0.035, LIMO_CAM.z + push * 0.14);
+  camLook.set(LIMO_CAM.lx, LIMO_CAM.ly + Math.sin(t * 1.7) * 0.005 * (1 - push * 0.8) + push * 0.06, LIMO_CAM.lz);
   camera.lookAt(camLook);
+  if (push > 0) camera.rotateZ(-0.05 * push + (LIMO.shotT > 0.55 ? Math.sin(t * 0.9) * 0.01 : 0));
+  // Langsamer Zoom auf den Don (die Kamera bleibt hinter dem Spieler, damit nichts verdeckt wird)
+  const zoom = 1 + push * 0.34;
+  if (Math.abs(camera.zoom - zoom) > 0.0005) { camera.zoom = zoom; camera.updateProjectionMatrix(); }
   const speed = riding ? 0.052 : 0.006;
   for (const m of S.glass) m.map.offset.x = (m.map.offset.x + dt * speed) % 1;
   if (S.donG) {
@@ -5549,21 +5907,22 @@ function limoSceneUpdate(dt, t) {
     LIMO.rideT += dt;
     if (LIMO.rideT >= 2.5 && !LIMO.arrived) { LIMO.arrived = true; homeArrive(); }
   }
-  // Der Schuss
+  // Der Schuss – in Zeitlupe (LIMO.shotT läuft mit SHOT_SLOW, echter Ablauf ~5,5 Sekunden)
   if (LIMO.shotT >= 0) {
-    LIMO.shotT += dt;
+    LIMO.shotT += dt * SHOT_SLOW;
     const k = clamp(LIMO.shotT / 0.5, 0, 1), e = easeOut(k);
     if (S.pistol) { S.pistol.visible = true; S.pistol.position.y = lerp(0.58, 0.9, e); S.pistol.rotation.x = lerp(0.35, 0, e); }
     if (S.donG) S.donG.rotation.x = lerp(0, 0.16, e);
     if (LIMO.shotT >= 0.55 && !LIMO.shotFired) {
       LIMO.shotFired = true;
-      sfx('shot');
+      sfx('shotslow');
       if (S.muzzle) S.muzzle.visible = true;
       if (S.flashL) S.flashL.intensity = 4.5;
-      const sf = $('#shotFlash'); if (sf) { sf.classList.remove('go'); void sf.offsetWidth; sf.classList.add('go'); }
+      const sf = $('#shotFlash'); if (sf) { sf.classList.remove('go'); void sf.offsetWidth; sf.classList.add('slow'); sf.classList.add('go'); }
     }
-    if (S.muzzle && LIMO.shotT > 0.6 && LIMO.shotT < 0.8) S.muzzle.visible = Math.floor(LIMO.shotT * 44) % 2 === 0;
-    if (S.flashL) S.flashL.intensity = Math.max(0, S.flashL.intensity - dt * 13);
+    if (S.muzzle && LIMO.shotT > 0.6 && LIMO.shotT < 0.82) S.muzzle.visible = Math.floor((LIMO.shotT - 0.6) * 16) % 2 === 0;
+    else if (S.muzzle && LIMO.shotT >= 0.82) S.muzzle.visible = false;
+    if (S.flashL) S.flashL.intensity = Math.max(0, S.flashL.intensity - dt * (LIMO.shotFired ? 4.5 : 13));
     if (LIMO.shotT >= 1.65) { LIMO.shotT = -1; limoKill(); }
   } else if (S.pistol && S.pistol.visible) { S.pistol.visible = false; if (S.donG) S.donG.rotation.x = 0; }
 }
@@ -5647,7 +6006,7 @@ function stUpdateHud() {
   const sb = $('#stBal'); if (sb) sb.textContent = fmt(state.balance);
   const info = $('#stLimoInfo');
   if (info) {
-    const t = LIMO.dead ? '' : LIMO.phase === 'wait' ? `🚘 Limo wartet · fordert ${fmt(limoDue())}` : `🌙 ${clockStr()} Uhr · fordert ${fmt(limoDue())}`;
+    const t = LIMO.dead ? '' : LIMO.phase === 'wait' ? '🚘 Limo wartet' : `🌙 ${clockStr()} Uhr`;
     if (info.textContent !== t) info.textContent = t;
   }
 }
@@ -5679,7 +6038,7 @@ function goStreet() {
     else if (LIMO.phase === 'wait') stLimoSet('wait');
     updateHud(); stUpdateHud();
     stMsg(LIMO.phase === 'wait'
-      ? `Die Limo hält am Bordstein. Steig ein – der Don fordert ${fmt(limoDue())}.`
+      ? 'Die Limo hält am Bordstein. Steig ein – der Don will sein Geld.'
       : 'Die Straße vor dem Royal Vegas. Um 3:00 Uhr holt dich die Limo ab.');
   });
 }
@@ -5702,6 +6061,8 @@ function enterLimo(forced) {
     camera.position.set(LIMO_CAM.x, LIMO_CAM.y, LIMO_CAM.z);
     camLook.set(LIMO_CAM.lx, LIMO_CAM.ly, LIMO_CAM.lz); camera.lookAt(camLook);
     sfx('door');
+    limoBubbleSet(`Der Don will ${fmt(due)}!`);
+    setTimeout(() => { if (mode === 'limo' && LIMO.phase === 'limo' && LIMO.shotT < 0) sfx('boss'); }, 600);
     limoTxtCache = ''; limoUpdateHud(); stUpdateHud();
   });
 }
@@ -5721,6 +6082,9 @@ function limoPayExact() {
 function limoShoot() {
   if (LIMO.dead || LIMO.phase !== 'limo' || LIMO.shotT >= 0) return;
   LIMO.shotT = 0; LIMO.shotFired = false; LIMO.grace = 0;
+  const fx = $('#slowmoFx'); if (fx) fx.classList.add('on');
+  const sf = $('#shotFlash'); if (sf) sf.classList.remove('slow');
+  sfx('slowmo');
   limoTxtCache = ''; limoUpdateHud();
 }
 /* Ankunft zu Hause nach der Fahrt */
@@ -5739,7 +6103,7 @@ function homeArrive() {
     HOME.t = 0; homeWalkIn();
     updateHud(); limoUpdateHud();
     sfx('win');
-    setTimeout(() => { if (mode === 'home' && !LIMO.dead) toast(`🏠 Zuhause! Heute Abend fordert der Don ${fmt(limoDue())}.`, 'gold'); }, 500);
+    setTimeout(() => { if (mode === 'home' && !LIMO.dead) toast('🏠 Zuhause! Der Don hat sein Geld bekommen.', 'gold'); }, 500);
   });
 }
 /* Zuhause → wieder ins Casino (neuer Abend) */
@@ -5752,13 +6116,15 @@ function goCasinoFromHome() {
     HALL.walk = null; HALL.x = 0; HALL.z = 8.4; HALL.ry = Math.PI;
     goLobby();
     HALL.walk = { fx: 0, fz: 8.4, tx: HALL_HOME.x, tz: HALL_HOME.z, t: 0, dur: 1.0, done: null };
-    setTimeout(() => { if (mode === 'lobby' && !LIMO.dead) toast(`🌙 Neuer Abend im Royal Vegas! Um 3:00 holt dich die Limo.`, 'gold'); }, 900);
+    setTimeout(() => { if (mode === 'lobby' && !LIMO.dead) toast('🌙 Abend im Royal Vegas! Um 3:00 holt dich die Limo.', 'gold'); }, 900);
   });
 }
 
 function limoKill() {
   if (LIMO.dead) return;
   LIMO.phase = 'dead'; LIMO.dead = true; LIMO.running = false; LIMO.arrived = false; LIMO.shotT = -1;
+  { const fx = $('#slowmoFx'); if (fx) fx.classList.remove('on'); }
+  if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
   if (LIMO.shotFired !== true) sfx('shot');
   LIMO.shotFired = false;
   try { if (activeGame) leaveCurrentGame(); } catch (e) { console.error(e); }
@@ -5770,8 +6136,14 @@ function limoKill() {
   const st = state.stats;
   const ds = $('#dsStats');
   if (ds) ds.innerHTML = `<span>🚘 <b>${LIMO.paid}</b> Limos bezahlt</span><span>💸 <b>${fmt(st.paidTotal || 0)}</b> Lösegeld</span><span>🎲 <b>${st.rounds || 0}</b> Runden</span><span>🏆 Größter Gewinn <b>${fmt(st.biggestWin || 0)}</b></span><span>📈 Letzte Forderung <b>${fmt(limoDue())}</b></span>`;
+  { const sf = $('#shotFlash'); if (sf) sf.classList.remove('go', 'slow'); }
+  $('#deathScreen').classList.add('hidden');
+  $('#hud').classList.add('hidden');
+  startPitScene();
+}
+function showDeathScreen() {
   $('#deathScreen').classList.remove('hidden');
-  setTimeout(() => sfx('lose'), 900);
+  setTimeout(() => sfx('lose'), 700);
 }
 function newRunAfterDeath() {
   const nm = state.name || 'Gast';
@@ -5779,10 +6151,147 @@ function newRunAfterDeath() {
   Object.assign(LIMO, { stage: 0, paid: 0, clock: CLOCK_START, phase: 'evening', arrived: false, grace: 0, dead: false, running: false, shotT: -1, shotFired: false, rideT: 0 });
   stClosetReset(); stBuildBum(); hallBuildPlayer(); homeBuildChar(); stLimoSet('off');
   $('#deathScreen').classList.add('hidden');
-  const sf = $('#shotFlash'); if (sf) sf.classList.remove('go');
+  PIT.active = false;
+  { const sf = $('#shotFlash'); if (sf) sf.classList.remove('go', 'slow'); }
+  { const fx = $('#slowmoFx'); if (fx) fx.classList.remove('on'); }
   gadTxtCache = ''; limoTxtCache = '';
   save();
   beginRun(true);
+}
+
+/* =====================================================================
+   DIE GRUBE – die Limo hält, der Don wirft dich hinein (mit deinem Outfit)
+   ===================================================================== */
+const PIT = { t: 0, active: false, bodyG: null, body: null, done: false, thud: false, sky: null, donG: null, don: null, limo: null };
+const PIT_X = 0, PIT_Z = 0, PIT_W = 2.7, PIT_D = 1.5, PIT_DEEP = 1.55;
+const PIT_REST_Y = -1.27;          // hier liegt die Figur am Grubenboden (Kopf nach links, Füße rechts)
+function buildPit() {
+  pitScene.background = new THREE.Color(0x070812);
+  pitScene.fog = new THREE.Fog(0x0c0c20, 18, 48);
+  // Nachthimmel mit Sternen und Mond
+  const skyTex = makeTex(512, 256, (g, w, h) => {
+    const grd = g.createLinearGradient(0, 0, 0, h);
+    grd.addColorStop(0, '#05060f'); grd.addColorStop(.55, '#141033'); grd.addColorStop(.85, '#3a1c4a'); grd.addColorStop(1, '#5a2848');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 200; i++) { const a = Math.random() * .9 + .1; g.fillStyle = `rgba(255,255,255,${a * .8})`; const s = Math.random() < .85 ? 1.3 : 2.2; g.fillRect(Math.random() * w, Math.random() * h * .7, s, s); }
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(120, 46), new THREE.MeshBasicMaterial({ map: skyTex, fog: false }));
+  sky.position.set(0, 13, -24); pitScene.add(sky);
+  const moonDisc = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), new THREE.MeshBasicMaterial({ color: 0xfff4d8, fog: false }));
+  moonDisc.position.set(8, 15, -23); pitScene.add(moonDisc);
+  const moonGlow = makeGlow('rgba(190,205,255,1)', 11, .5); moonGlow.material.fog = false; moonGlow.position.set(8, 15, -22.6); pitScene.add(moonGlow);
+  // Brachland: dunkle Erde mit Grassoden
+  const groundTex = makeTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#232a1b'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5000; i++) {
+      const c = Math.random();
+      g.fillStyle = c < .45 ? `rgba(62,86,46,${Math.random() * .34})` : c < .8 ? `rgba(12,15,9,${Math.random() * .35})` : `rgba(92,76,52,${Math.random() * .22})`;
+      g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 2 + Math.random() * 3);
+    }
+  });
+  groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping; groundTex.repeat.set(10, 10);
+  // Boden mit Loch für die Grube
+  const shape = new THREE.Shape();
+  shape.moveTo(-30, -30); shape.lineTo(30, -30); shape.lineTo(30, 30); shape.lineTo(-30, 30); shape.closePath();
+  const hole = new THREE.Path();
+  hole.moveTo(PIT_X - PIT_W / 2, PIT_Z - PIT_D / 2); hole.lineTo(PIT_X - PIT_W / 2, PIT_Z + PIT_D / 2); hole.lineTo(PIT_X + PIT_W / 2, PIT_Z + PIT_D / 2); hole.lineTo(PIT_X + PIT_W / 2, PIT_Z - PIT_D / 2); hole.closePath();
+  shape.holes.push(hole);
+  const ground = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshStandardMaterial({ map: groundTex, roughness: .95 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; pitScene.add(ground);
+  // Grubenwände und -boden (dunkle Erde)
+  const dirtMat = new THREE.MeshStandardMaterial({ color: 0x4a3524, roughness: 1 });
+  const dirtDark = new THREE.MeshStandardMaterial({ color: 0x1e140f, roughness: 1 });
+  const addWall = (w, h, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || dirtMat); m.position.set(x, y, z); pitScene.add(m); return m; };
+  addWall(PIT_W + 0.2, PIT_DEEP, 0.08, PIT_X, -PIT_DEEP / 2, PIT_Z - PIT_D / 2);
+  addWall(PIT_W + 0.2, PIT_DEEP, 0.08, PIT_X, -PIT_DEEP / 2, PIT_Z + PIT_D / 2);
+  addWall(0.08, PIT_DEEP, PIT_D + 0.2, PIT_X - PIT_W / 2, -PIT_DEEP / 2, PIT_Z);
+  addWall(0.08, PIT_DEEP, PIT_D + 0.2, PIT_X + PIT_W / 2, -PIT_DEEP / 2, PIT_Z);
+  addWall(PIT_W + 0.2, 0.08, PIT_D + 0.2, PIT_X, -PIT_DEEP, PIT_Z, dirtDark);
+  // Erdhaufen am Rand (frisch ausgehoben) und ein paar Grashalme
+  const mound = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.5, 9), dirtMat); mound.position.set(PIT_X - 2.1, 0.24, PIT_Z - 0.75); mound.scale.set(1.3, 1, 1.1); pitScene.add(mound);
+  const mound2 = new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.3, 8), dirtMat); mound2.position.set(PIT_X - 2.8, 0.14, PIT_Z - 0.35); pitScene.add(mound2);
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0x39562c, roughness: .9 });
+  for (const [gx, gz, gh] of [[-1.9, 1.25, .32], [-2.15, 1.1, .24], [2.0, 1.1, .36], [2.25, 1.3, .26], [-2.9, 1.7, .3], [2.8, 1.4, .28], [0.2, 1.3, .22], [-0.7, 1.35, .26], [1.1, 1.3, .24]]) {
+    const bl = new THREE.Mesh(new THREE.ConeGeometry(0.045, gh, 5), grassMat); bl.position.set(gx, gh / 2, gz); bl.rotation.z = (gx % 2) * 0.25; pitScene.add(bl);
+  }
+  // Straße im Hintergrund, auf der die Limo hält
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(70, 5.6), new THREE.MeshStandardMaterial({ color: 0x15151d, roughness: .55 }));
+  road.rotation.x = -Math.PI / 2; road.position.set(0, 0.012, -6.4); pitScene.add(road);
+  const roadLineMat = new THREE.MeshBasicMaterial({ color: 0xd8d4c0 });
+  for (let i = -6; i < 7; i++) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.14), roadLineMat); ln.rotation.x = -Math.PI / 2; ln.position.set(i * 3.2, 0.02, -6.4); pitScene.add(ln); }
+  // Die Limo hält am Straßenrand, die Rücklichter glühen
+  const limo = makeLimoMesh();
+  limo.g.position.set(3.5, 0.02, -6.6); limo.g.rotation.y = -0.3; limo.g.scale.setScalar(0.9); pitScene.add(limo.g);
+  PIT.limo = limo.g;
+  // Der Don steht am Rand der Grube
+  const don = makePerson(0x1b1a26, 0xa9cf82, { arms: 'down', mood: 'angry', pants: 0x14141c, shoes: 0x0a0a0e, hair: 0x17131c, style: 0, blazer: true, tie: true, tieColor: 0x9a1428, stars: true, trim: 0xffd23a, hat: 'fedora', hatColor: 0x131018, shades: true, chain: true });
+  don.scale.setScalar(1.07);
+  const donG = new THREE.Group(); donG.add(don); donG.position.set(PIT_X + 1.72, 0.03, PIT_Z + 0.45); donG.rotation.y = -1.0; pitScene.add(donG);
+  PIT.donG = donG; PIT.don = don;
+  // Licht: Mondlicht, warmes Licht auf der Grube, rotes Rücklicht der Limo
+  pitScene.add(new THREE.HemisphereLight(0x9aa2e0, 0x241e1a, .5));
+  const dl = new THREE.DirectionalLight(0xbfc8ff, .38); dl.position.set(6, 9, -6); pitScene.add(dl);
+  const spotL = new THREE.PointLight(0xffe2b0, .95, 14, 1.3); spotL.position.set(-0.6, 4.4, 3.8); pitScene.add(spotL);
+  const pitL = new THREE.PointLight(0xffe6bc, 1.5, 8, 1.2); pitL.position.set(0.1, 1.7, 1.1); pitScene.add(pitL);
+  const red = new THREE.PointLight(0xff2838, 1.4, 9, 1.6); red.position.set(3.4, 0.8, -5.2); pitScene.add(red);
+  PIT.sky = sky;
+}
+function pitBuildBody() {
+  if (PIT.bodyG && PIT.body) PIT.bodyG.remove(PIT.body);
+  const o = playerLookOpts();
+  const p = makePerson(o.shirt, o.skin, Object.assign({}, o.opts, { mood: 'neutral' }));
+  if (!PIT.bodyG) { PIT.bodyG = new THREE.Group(); pitScene.add(PIT.bodyG); }
+  PIT.bodyG.add(p); PIT.body = p;
+  const wk = p.userData.walk;
+  if (wk) { for (const l of wk.legs) l.rotation.x = 0; wk.arms[0].rotation.x = 0.35; wk.arms[1].rotation.x = -0.25; wk.arms[0].rotation.z = -0.4; wk.arms[1].rotation.z = 0.3; }
+  PIT.bodyG.visible = true;
+}
+function startPitScene() {
+  if (!PIT.sky) buildPit();
+  PIT.active = true; PIT.t = 0; PIT.done = false; PIT.thud = false;
+  fadeTo(() => {
+    mode = 'pit'; activeScene = pitScene; camAnim = null;
+    if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
+    pitBuildBody();
+    PIT.t = 0; PIT.done = false; PIT.thud = false;
+    camera.position.set(0.55, 5.3, 3.6); camLook.set(0.1, 0.3, 0.1); camera.lookAt(camLook);
+    stClosetReset();
+    limoTxtCache = ''; limoUpdateHud();
+  });
+}
+function pitUpdate(dt, t) {
+  PIT.t += dt;
+  const time = PIT.t;
+  // Kamera: erst Übersicht (Don, Limo, Grube), dann langsam tiefer in die Grube
+  const k = easeInOut(clamp(time / 2.7, 0, 1));
+  const shake = (PIT.thud && time < 1.75) ? Math.sin(time * 70) * 0.025 * (1.75 - time) / 0.4 : 0;
+  camera.position.set(0.5 - k * 0.2 + Math.sin(t * 0.5) * 0.03, 4.3 - k * 1.55 + shake, 4.3 - k * 2.8);
+  camLook.set(0.1 - k * 0.05, 0.45 - k * 1.6, -0.5 - k * 0.1);
+  camera.lookAt(camLook);
+  // Der Don wirft dich in die Grube
+  const B = PIT.bodyG;
+  if (B && PIT.body) {
+    if (time < 0.55) {
+      // noch festgehalten: der Don schwingt dich über den Rand
+      const a = clamp(time / 0.55, 0, 1);
+      B.position.set(lerp(1.6, 1.15, a), 1.42 + Math.sin(a * Math.PI) * 0.1, lerp(0.9, 0.62, a));
+      B.rotation.set(-1.15, 0.5, lerp(0.2, -0.15, a));
+      if (PIT.donG) { PIT.donG.rotation.x = Math.sin(a * Math.PI) * 0.22; }
+    } else if (time < 1.5) {
+      // Wurf: die Figur fällt in hohem Bogen in die Grube (Füße zuerst, dann dreht sie sich auf den Rücken)
+      const q = (time - 0.55) / 0.95;
+      B.position.set(lerp(1.15, 1.02, q), 1.42 - 0.12 * Math.sin(q * Math.PI) - 2.69 * q * q, lerp(0.62, 0.05, q));
+      B.rotation.set(lerp(-1.15, -Math.PI / 2, Math.min(1, q * 1.15)), 0.5 * (1 - q), lerp(-0.15, Math.PI / 2 + 0.22, q));
+      if (PIT.donG) PIT.donG.rotation.x = (1 - q) * 0.3;
+    } else {
+      if (!PIT.thud) { PIT.thud = true; sfx('thud'); }
+      B.position.set(1.02, PIT_REST_Y, 0.05);
+      B.rotation.set(-Math.PI / 2, 0, Math.PI / 2 + 0.22);
+      if (PIT.donG) PIT.donG.rotation.x = 0;
+    }
+  }
+  if (PIT.donG) PIT.donG.position.y = 0.03 + Math.sin(t * 1.8) * 0.008;
+  if (time >= 3.5 && !PIT.done) { PIT.done = true; showDeathScreen(); }
 }
 
 /* =====================================================================
@@ -5795,7 +6304,7 @@ function navLabel() {
 }
 function homeUpdateHud() {
   const b = $('#hmBal'); if (b) b.textContent = fmt(state.balance);
-  const i = $('#hmInfo'); if (i) { const t = `🌙 22:00 Uhr · heute fordert der Don ${fmt(limoDue())}`; if (i.textContent !== t) i.textContent = t; }
+      const i = $('#hmInfo'); if (i) { const t = '🌙 22:00 Uhr · Abfahrt um 3:00'; if (i.textContent !== t) i.textContent = t; }
 }
 function limoUpdateHud() {
   const nav = $('#btnNav');
@@ -5819,8 +6328,8 @@ function limoUpdateHud() {
     key = `E|${ph}|${clockStr()}|${due}|${dueIn <= 30}|${LIMO.stage}`;
     if (key === limoTxtCache) return; limoTxtCache = key;
     $('#limoIco').textContent = atHome ? '🏠' : dueIn <= 30 ? '⏰' : '🌙';
-    $('#limoText').innerHTML = atHome ? `<b>Zuhause</b> · Abfahrt um <b>22:00</b>` : `<b>${clockStr()} Uhr</b> · Limo holt dich in ${fmtTime(dueIn)}`;
-    $('#limoDueTxt').textContent = `fordert ${fmt(due)}`;
+    $('#limoText').innerHTML = atHome ? `<b>Zuhause</b> · die Limo kommt um <b>3:00</b>` : `<b>${clockStr()} Uhr</b> · Limo holt dich in ${fmtTime(dueIn)}`;
+    $('#limoDueTxt').textContent = 'offene Rechnung';
     hud.classList.toggle('soon', !atHome && dueIn <= 30);
     if (atHome) homeUpdateHud();
     else { const sb = $('#stBal'); if (sb) sb.textContent = fmt(state.balance); }
@@ -5828,7 +6337,7 @@ function limoUpdateHud() {
     const gs = Math.ceil(LIMO.grace);
     key = `A|${due}|${gs}|${mode}|${state.balance}|${LIMO.stage}`;
     if (key === limoTxtCache) return; limoTxtCache = key;
-    $('#laSub').innerHTML = `Der Don fordert <b>${fmt(due)}</b>. Du hast <b>${fmt(state.balance)}</b>. Steig ein – in <b>${fmtTime(LIMO.grace)}</b> ist Schluss.`;
+    $('#laSub').innerHTML = `Die Limo wartet. Steig ein – im Auto sagt dir der Don, wie viel er will. In <b>${fmtTime(LIMO.grace)}</b> ist Schluss.`;
     const pay = $('#laPay');
     pay.textContent = mode === 'street' ? '🚘 Einsteigen' : '🏃 Zur Limo';
     pay.disabled = false;
@@ -5845,13 +6354,13 @@ function limoUpdateHud() {
       txt.innerHTML = 'Der Don nickt. Die Limo fährt los – nach Hause.';
       tm.textContent = '';
     } else if (aimed) {
-      txt.innerHTML = 'Der Don lädt durch …';
+      txt.innerHTML = 'Der Don drückt ab …';
       tm.textContent = '';
     } else if (poor) {
-      txt.innerHTML = `Der Don fordert <b>${fmt(due)}</b>. Du hast nur <b>${fmt(state.balance)}</b>. „Falsche Antwort.“ Er greift in seine Jacke …`;
+      txt.innerHTML = `Der Don lehnt sich vor: „<b>${fmt(due)}</b>.“ Du hast nur <b>${fmt(state.balance)}</b>. „Falsche Antwort.“ Er greift in seine Jacke …`;
       tm.textContent = 'keine Zeit mehr!';
     } else {
-      txt.innerHTML = `Der Don fordert <b>${fmt(due)}</b>. Du hast <b>${fmt(state.balance)}</b>. Die Scheiben sind getönt – zahlst du nicht, sieht es keiner.`;
+      txt.innerHTML = `Der Don lehnt sich vor: „<b>${fmt(due)}</b>. Jetzt.“ Du hast <b>${fmt(state.balance)}</b>. Die Scheiben sind getönt – zahlst du nicht, sieht es keiner.`;
       tm.textContent = `Der Don wartet noch ${fmtTime(LIMO.grace)}`;
     }
     pay.textContent = `💸 ${fmt(due)} zahlen`; pay.disabled = poor || aimed;
@@ -5878,10 +6387,9 @@ function limoArrive(reason) {
   if (LIMO.dead || LIMO.phase !== 'evening') return;
   LIMO.phase = 'wait'; LIMO.arrived = true; LIMO.grace = LIMO_GRACE;
   sfx('horn');
-  const due = limoDue();
-  const msg = reason === 'broke' ? `Du hast kein Geld mehr – die Limo holt dich ab und fordert ${fmt(due)}.`
-    : reason === '3uhr' ? `Es ist 3:00 Uhr! Die Limo wartet und fordert ${fmt(due)}.`
-    : `Die Limousine ist da! Sie fordert ${fmt(due)}.`;
+  const msg = reason === 'broke' ? 'Du hast kein Geld mehr – die Limo holt dich ab.'
+    : reason === '3uhr' ? 'Es ist 3:00 Uhr! Die Limo wartet.'
+    : 'Die Limousine ist da!';
   toast('🚘 ' + msg, 'loss');
   if (mode === 'street') stLimoSet('arrive');
   limoTxtCache = ''; limoUpdateHud(); stUpdateHud();
@@ -5890,35 +6398,41 @@ function limoArrive(reason) {
 /* =====================================================================
    UI-Verdrahtung, Start, Animationsschleife
    ===================================================================== */
-function showIntro() {
+/* Es klingelt an der Tür: Der Don will sein Geld. Du musst ins Casino. */
+function homeDoor() {
+  sfx('bell');
+  setTimeout(() => sfx('boss'), 500);
+  const due = limoDue();
   openModal(`
-    <div class="m-ico">🚘</div>
-    <h2>Willkommen im Royal Vegas</h2>
-    <p>Du steigst mit <b>10 €</b> Startgeld aus der Limousine. Der Don lässt dich rein – aber um <b>3:00 Uhr</b> holt sie dich wieder. Erst will er <b>100 €</b>, dann immer mehr.</p>
-    <p><b>Verlässt du das Casino</b>, fährt die Limo vor. Du steigst ein, und der Don sitzt dir gegenüber. Zahlst du genau, bringt er dich <b>nach Hause</b> – dort warten Umkleide, Style-Shop und Gadget-Shop. Zahlst du nicht, ist es aus.</p>
-    <div class="row center"><button class="btn big" id="mIntroOk">Alles klar – rein ins Casino</button></div>`);
-  $('#mIntroOk').onclick = () => { closeModal(); sfx('click'); };
+    <div class="m-ico">🔔</div>
+    <h2>Es klingelt.</h2>
+    <p>Der Don steht vor der Tür. „Du schuldest mir <b>${fmt(due)}</b>. Hol es dir heute Nacht im Royal Vegas. Um <b>3:00 Uhr</b> komme ich mit der Limo.“</p>
+    <p>Du hast nur <b>${fmt(state.balance)}</b>. Du findest keine andere Lösung – du musst ins Casino.</p>
+    <div class="row center"><button class="btn big" id="mDoorGo">🎰 Ich geh ins Casino</button></div>
+    <div class="row center" style="margin-top:8px"><button class="btn ghost small" id="mDoorWait">Erst umziehen</button></div>`);
+  $('#mDoorGo').onclick = () => { closeModal(); sfx('click'); goCasinoFromHome(); };
+  $('#mDoorWait').onclick = () => { closeModal(); sfx('click'); };
 }
 function beginRun(fresh) {
   $('#startScreen').classList.add('hidden');
   $('#deathScreen').classList.add('hidden');
   $('#hud').classList.remove('hidden');
-  updateHud();
-  mode = 'lobby'; activeScene = hall; camAnim = null; lobbySway = 0;
-  const base = lobbyCamBase();
-  camera.position.set(base.x, base.y + 2.2, base.z + 4);
-  camLook.set(0, 1.2, -2.2); camera.lookAt(camLook);
+  camAnim = null;
+  if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
+  // Jeder Abend beginnt zu Hause: erst klingelt es, dann geht es ins Casino
+  mode = 'home'; activeScene = homeScene;
   stClosetReset();
-  ['#streetPanel', '#homePanel', '#limoPanel'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
-  $('#lobbyPanel').classList.remove('hidden');
-  LIMO.running = true; LIMO.dead = false; LIMO.phase = 'evening'; LIMO.arrived = false; LIMO.grace = 0; LIMO.clock = CLOCK_START; LIMO.shotT = -1;
+  ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
+  $('#homePanel').classList.remove('hidden');
+  LIMO.running = true; LIMO.dead = false; LIMO.phase = 'home'; LIMO.arrived = false; LIMO.grace = 0; LIMO.clock = CLOCK_START; LIMO.shotT = -1; LIMO.shotFired = false;
   HALL.walk = null; HALL.x = HALL_HOME.x; HALL.z = HALL_HOME.z; HALL.ry = 0.1;
   limoTxtCache = '';
-  limoUpdateHud(); stUpdateHud();
-  renderLobby();
-  flyTo(new THREE.Vector3(base.x, base.y, base.z), new THREE.Vector3(0, 1.2, -2.2), 1.5);
-  sfx('win');
-  if (fresh) setTimeout(() => { if (mode === 'lobby' && !LIMO.dead) showIntro(); }, 1000);
+  const hc = homeCamBase();
+  camera.position.set(hc.x, hc.y, hc.z);
+  camLook.set(HOME_CAM.lx, HOME_CAM.ly, HOME_CAM.lz); camera.lookAt(camLook);
+  HOME.t = 0; homeWalkIn();
+  updateHud(); limoUpdateHud(); stUpdateHud(); renderLobby();
+  if (fresh) setTimeout(() => { if (mode === 'home' && !LIMO.dead) homeDoor(); }, 1400);
 }
 function startGame() {
   const inp = $('#nameInput');
@@ -5963,7 +6477,7 @@ function wireUI() {
   $('#laPay').onclick = () => { if (mode === 'street') enterLimo(); else { closeModal(); goStreet(); } };
   $('#dsRetry').onclick = newRunAfterDeath;
 }
-function ambFor(m) { return m === 'street' ? 'street' : m === 'limo' ? 'car' : 'hall'; }
+function ambFor(m) { return (m === 'street' || m === 'pit') ? 'street' : m === 'limo' ? 'car' : 'hall'; }
 
 // Zeiger zur Hand machen, wenn die Limo oder ein Spot unter dem Finger liegt
 canvas.addEventListener('pointermove', e => {
@@ -5989,6 +6503,8 @@ function animate(now) {
   rtUpdateSpin(dt);
   crUpdate(dt);
   slUpdate(dt);
+  plUpdate(dt);
+  whUpdate(dt);
   updateFigures(t);
   limoUpdate(dt);
   limoUpdateHud();
@@ -6028,6 +6544,8 @@ function animate(now) {
     camera.lookAt(camLook);
   } else if (mode === 'limo') {
     limoSceneUpdate(dt, t);
+  } else if (mode === 'pit') {
+    pitUpdate(dt, t);
   }
   updateViewOffset();
   renderer.render(activeScene, camera);
@@ -6039,6 +6557,7 @@ function initGame() {
     buildStreet();
     buildHome();
     buildLimoInterior();
+    buildPit();
     hallBuildPlayer();
     wireUI();
     hadSave = loadSave();
@@ -6047,22 +6566,22 @@ function initGame() {
     if (inp) inp.value = had && state.name && state.name !== 'Gast' ? state.name : '';
     const btn = $('#startBtn');
     if (btn) {
-      if (had) btn.textContent = `Weiter spielen · ${fmt(state.balance)} · Limo fordert ${fmt(limoDue())}`;
-      else btn.textContent = 'Casino betreten · 10 € Startgeld';
+      if (had) btn.textContent = `Weiter spielen · ${fmt(state.balance)}`;
+      else btn.textContent = 'Zuhause starten · 10 €';
     }
     HALL.x = HALL_HOME.x; HALL.z = HALL_HOME.z; HALL.ry = 0.1;
     updateHud();
     mode = 'start'; activeScene = hall;
     camera.position.set(0, 11, 23); camLook.set(0, 1.6, -2.5); camera.lookAt(camLook);
     flyTo(new THREE.Vector3(0, 9.2, 20.5), new THREE.Vector3(0, 1.4, -2.5), 2.4);
-    const ld = $('#loading');
-    if (ld) { ld.style.opacity = '0'; setTimeout(() => ld.remove(), 480); }
     clockLast = performance.now();
     requestAnimationFrame(animate);
   } catch (e) {
     console.error(e);
-    const ld = $('#loading');
-    if (ld) ld.innerHTML = '<div style="max-width:80%;text-align:center;font-family:system-ui,sans-serif;font-size:15px;line-height:1.6">3D konnte nicht gestartet werden.<br>Dein Browser braucht WebGL und eine Internetverbindung für Three.js.</div>';
+    const msg = document.createElement('div');
+    msg.style.cssText = 'position:fixed;inset:0;z-index:99;background:#07040d;color:#f4efe6;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif;font-size:15px;line-height:1.6';
+    msg.textContent = '3D konnte nicht gestartet werden. Dein Browser braucht WebGL und eine Internetverbindung für Three.js.';
+    document.body.appendChild(msg);
   }
 }
 
@@ -6071,4 +6590,3 @@ else initGame();
 </script>
 </body>
 </html>
-
