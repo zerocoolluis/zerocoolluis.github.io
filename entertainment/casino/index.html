@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 <title>Royal Vegas 3D – Casino, Bots &amp; Straße</title>
 <meta name="description" content="Realistisches 3D-Casino im Browser: Roulette, Blackjack, Poker, Baccarat, Craps und Slots gegen Bots oder Freunde – und wenn du pleite bist, geht es auf die Straße.">
 <style>
@@ -15,6 +15,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#f4efe6;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;user-select:none;-webkit-user-select:none}
 button{font-family:inherit}
+/* Doppeltippen darf nicht die Seite zoomen (Seite bleibt im Browser nicht "hängen") */
+html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out,.rt-zero,input{touch-action:manipulation}
 .hidden{display:none!important}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
@@ -782,6 +784,8 @@ function uiPick(clientX, clientY) {
   pointerV.x = (clientX / window.innerWidth) * 2 - 1;
   pointerV.y = -(clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointerV, camera);
+  // Matrizen sofort aktualisieren: So zählt auch ein sehr schneller zweiter Tipp direkt nach einem Neuaufbau
+  for (const it of UI.items) it.updateMatrixWorld(true);
   const hits = raycaster.intersectObjects(UI.items, true);
   for (const h of hits) {
     let o = h.object;
@@ -1344,12 +1348,13 @@ const raycaster = new THREE.Raycaster();
 const pointerV = new THREE.Vector2();
 let downXY = null;
 canvas.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointercancel', () => { downXY = null; });
 canvas.addEventListener('pointermove', e => { uiHandleMove(e); });
 canvas.addEventListener('pointerup', e => {
   if (!downXY) return;
   const dx = e.clientX - downXY[0], dy = e.clientY - downXY[1];
   downXY = null;
-  if (Math.hypot(dx, dy) > 10) return;
+  if (Math.hypot(dx, dy) > (mode === 'street' ? 28 : 10)) return;
   if (mode === 'game') {
     uiHandleClick(e);
     return;
@@ -1797,7 +1802,7 @@ function rtUpdateSpin(dt) {
    ===================================================================== */
 const BJ_CHIPS = [1, 5, 10, 25, 100];
 const BJ = {
-  bet: 25, phase: 'idle', busy: false, aborted: false, activeSeat: null,
+  bet: 25, chip: 25, phase: 'idle', busy: false, aborted: false, activeSeat: null,
   resolve: null, dealer: null, seats: [], cards: [], deck: [], lastSummary: null,
   shoePos: [0.8, 1.06, -0.86],
   platePos: { you: [-0.74, 0.68], bot1: [-1.08, 0.52], bot2: [1.08, 0.52], friend: [1.08, 0.52] }
@@ -1849,7 +1854,7 @@ GAMES.blackjack = {
       st.position.set(0.86 + i * 0.11, 0, -0.3); g.add(st);
     }
     // Anzeigetafel
-    t.board = makeBoard({ pos: [0, 1.36, -1.12], w: 1.8, h: 0.44, tilt: -0.26, style: 'dark', lines: ['BLACKJACK', 'Chips wählen · KARTEN GEBEN · 3:2'] });
+    t.board = makeBoard({ pos: [0, 1.36, -1.12], w: 1.8, h: 0.44, tilt: -0.26, style: 'dark', lines: ['BLACKJACK', 'Chips antippen = Einsatz stapeln · 3:2'] });
     g.add(t.board);
   },
   enter(t) {
@@ -1931,6 +1936,7 @@ async function bjStartRound() {
   if (BJ.busy || BJ.phase === 'play') return;
   if (state.balance < 1) { brokeCheck(); return; }
   const humans = BJ.seats.filter(s => s.human);
+  if (BJ.bet < 1) { toast('Wähle zuerst einen Einsatz mit den Chips.', 'loss'); sfx('lose'); return; }
   const cost = BJ.bet * humans.length;
   if (state.balance < cost) { toast(`Nicht genug Geld – du brauchst ${fmt(cost)} für diese Runde.`, 'loss'); sfx('lose'); return; }
   BJ.busy = true; BJ.aborted = false; BJ.activeSeat = null; BJ.resolve = null;
@@ -2100,7 +2106,7 @@ function bjBoardLines() {
     else title = `VERLUST ${fmt(lr.net)}`;
     return [title, `Dealer ${lr.dv} · ${det}`];
   }
-  return ['BLACKJACK', 'Chips wählen · KARTEN GEBEN · 3:2'];
+  return ['BLACKJACK', 'Chips antippen = Einsatz stapeln · 3:2'];
 }
 
 /* ---------- 3D-Oberfläche ---------- */
@@ -2140,10 +2146,18 @@ function bjRender() {
   setBoard(t.board, bjBoardLines());
 
   if (phase === 'idle') {
-    addChipsRow(g, BJ_CHIPS, BJ.bet, 0.95, (v) => { if (BJ.phase !== 'idle' || BJ.busy) return; BJ.bet = v; sfx('chip'); bjRender(); });
-    const canDeal = !BJ.busy && state.balance >= cost && state.balance >= 1;
-    addButton(g, ['KARTEN GEBEN', cost ? `Einsatz ${fmt(cost)}` : ''], { w: 0.8, d: 0.24, style: canDeal ? 'green' : 'off', pos: [0, 0.848, 1.2] },
+    // Chips stapeln: Jeder Tipp auf einen Chip legt seinen Wert auf den Einsatz drauf
+    const maxBet = humans.length ? Math.max(0, Math.floor(state.balance / humans.length)) : 0;
+    addChipsRow(g, BJ_CHIPS, BJ.chip, 0.95, (v) => {
+      if (BJ.phase !== 'idle' || BJ.busy) return;
+      if (BJ.bet + v > maxBet) { toast(`Mehr Einsatz geht nicht – dein Geld reicht bis ${fmt(maxBet)}.`, 'loss'); sfx('lose'); return; }
+      BJ.chip = v; BJ.bet += v; sfx('chip'); bjRender();
+    });
+    const canDeal = !BJ.busy && cost >= 1 && state.balance >= cost && state.balance >= 1;
+    addButton(g, ['KARTEN GEBEN', cost ? `Einsatz ${fmt(cost)}` : 'Einsatz wählen'], { w: 0.8, d: 0.24, style: canDeal ? 'green' : 'off', pos: [-0.16, 0.848, 1.2] },
       canDeal ? () => bjStartRound() : null);
+    addButton(g, ['LEEREN'], { w: 0.42, d: 0.24, style: BJ.bet > 0 ? 'ghost' : 'disabled', pos: [0.54, 0.848, 1.2] },
+      BJ.bet > 0 ? () => { if (BJ.phase !== 'idle' || BJ.busy) return; BJ.bet = 0; sfx('click'); bjRender(); } : null);
   } else {
     const act = BJ.activeSeat;
     const humanTurn = !!(act && act.cards && act.human && !act.done);
@@ -3693,7 +3707,10 @@ const ST_BT = {
     neck: new THREE.CylinderGeometry(0.02, 0.02, 0.07, 10),
     cap: new THREE.CylinderGeometry(0.024, 0.024, 0.024, 10),
     glow: new THREE.TorusGeometry(0.085, 0.013, 8, 24)
-  }
+  },
+  // Große unsichtbare Trefferfläche, damit ein Tipp auf die Flasche sicher zählt
+  hitGeo: new THREE.CylinderGeometry(0.2, 0.2, 0.36, 10),
+  hitMat: new THREE.MeshBasicMaterial({ visible: false })
 };
 function stMakeBottle() {
   const g = new THREE.Group();
@@ -3705,6 +3722,8 @@ function stMakeBottle() {
   g.add(inner);
   const glow = new THREE.Mesh(ST_BT.geo.glow, ST_BT.glow);
   glow.rotation.x = Math.PI / 2; glow.position.y = 0.012; g.add(glow);
+  const hit = new THREE.Mesh(ST_BT.hitGeo, ST_BT.hitMat);
+  hit.position.y = 0.12; g.add(hit);
   g.userData.inner = inner;
   return g;
 }
@@ -3729,6 +3748,7 @@ function stDropBottle() {
   const p = pick(cands);
   return stAddBottle(clamp(p.group.position.x + rnd(-0.2, 0.2), 0.35, 5.7), p.group.position.z, false);
 }
+const stPickV = new THREE.Vector3();
 function stPickBottle(clientX, clientY) {
   if (!ST.bottles.length) return null;
   pointerV.x = (clientX / window.innerWidth) * 2 - 1;
@@ -3741,7 +3761,18 @@ function stPickBottle(clientX, clientY) {
     while (o && !(o.userData && o.userData.bottle)) o = o.parent;
     if (o && o.userData.bottle && !o.userData.bottle.taken) return o.userData.bottle;
   }
-  return null;
+  // Fallback: Die Flasche in der Nähe des Fingers zählt auch, wenn der Strahl knapp daneben liegt
+  const R = Math.max(32, Math.min(window.innerWidth, window.innerHeight) * 0.07);
+  let best = null, bestD = R;
+  for (const b of list) {
+    stPickV.set(b.mesh.position.x, b.mesh.position.y + 0.12, b.mesh.position.z).project(camera);
+    if (stPickV.z < -1 || stPickV.z > 1) continue;
+    const sx = (stPickV.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-stPickV.y * 0.5 + 0.5) * window.innerHeight;
+    const d = Math.hypot(sx - clientX, sy - clientY);
+    if (d < bestD) { bestD = d; best = b; }
+  }
+  return best;
 }
 function stCollectBottle(b) {
   if (!b || b.taken) return;
@@ -4161,6 +4192,15 @@ function startGame() {
 }
 
 function wireUI() {
+  // Doppeltippen / Doppelklick darf die Seite nicht zoomen
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let lastTap = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now(), gap = now - lastTap; lastTap = now;
+    if (gap < 350 && e.cancelable && !(e.target && e.target.closest && e.target.closest('button,input,a,label,.panel,.overlay'))) e.preventDefault();
+  }, { passive: false });
   $('#startBtn').onclick = startGame;
   $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') startGame(); });
   $('#btnLobby').onclick = () => { if (mode !== 'lobby' && mode !== 'start') goLobby(); };
