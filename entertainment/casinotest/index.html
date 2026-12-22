@@ -739,6 +739,10 @@ function sfx(type) {
       case 'boss': // der Don redet: tiefer Zweiklang
         sTone(ac, t, 130, .18, 'sawtooth', .05, 110); sTone(ac, t + .2, 98, .26, 'sawtooth', .05, 82);
         break;
+      case 'elev': // Aufzug: Bing und kurzes Rucken
+        sTone(ac, t, 1175, .35, 'sine', .06, 1170); sTone(ac, t + .16, 1568, .5, 'sine', .055, 1560);
+        sNoise(ac, t, .3, .05, 'lowpass', 500, 160, .8);
+        break;
       case 'peg': // Kugel trifft Stift
         sTone(ac, t, 1100 + Math.random() * 400, .035, 'sine', .03, 850);
         break;
@@ -806,8 +810,11 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
 
 const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.05, 140);
-const hall = new THREE.Scene();
-const streetScene = new THREE.Scene();
+const hall = new THREE.Scene();          // Casino, erster Floor (Spiele)
+const floor2Scene = new THREE.Scene();   // Casino, zweiter Floor (Spiele)
+const entryScene = new THREE.Scene();    // Casino, Empfang mit großem Aufzug
+const yardScene = new THREE.Scene();     // Hof vor dem Casino (Limo, Shop, Gadgets)
+const streetScene = new THREE.Scene();   // alt (nicht mehr benutzt)
 const homeScene = new THREE.Scene();
 const limoScene = new THREE.Scene();
 const pitScene = new THREE.Scene();
@@ -1592,9 +1599,9 @@ function renderCloset() {
    Gadgets: Einmal-Los für die nächste Runde (Zuhause im Gadget-Shop)
    ===================================================================== */
 const GADGETS = [
-  { id: 'g_double', name: 'Double Luck', icon: '🍀', price: 40, mult: 2, desc: 'Vor dem nächsten Dreh oder der nächsten Runde laden: Ein Gewinn zählt doppelt. Verlierst du, ist es weg.' },
-  { id: 'g_triple', name: 'Triple Luck', icon: '🎯', price: 80, mult: 3, desc: 'Vor der nächsten Runde laden: Ein Gewinn zählt dreifach. Verlierst du, ist es weg.' },
-  { id: 'g_x10', name: 'Zehnfach-Los', icon: '🚀', price: 180, mult: 10, desc: 'Vor der nächsten Runde laden: Ein Gewinn zählt das Zehnfache. Verlierst du, ist es weg.' }
+  { id: 'g_double', name: 'Doppel-Einsatz', icon: '🍀', price: 40, mult: 2, desc: 'Vor dem nächsten Dreh oder der nächsten Runde laden: Dein Einsatz zählt doppelt. Aus 100 € werden 200 € – der Gewinn zählt ×2. Verlierst du, ist es weg.' },
+  { id: 'g_triple', name: 'Dreifach-Einsatz', icon: '🎯', price: 80, mult: 3, desc: 'Vor der nächsten Runde laden: Dein Einsatz zählt dreifach – der Gewinn zählt ×3. Verlierst du, ist es weg.' },
+  { id: 'g_x10', name: 'Zehnfach-Einsatz', icon: '🚀', price: 180, mult: 10, desc: 'Vor der nächsten Runde laden: Dein Einsatz zählt zehnfach – der Gewinn zählt ×10. Verlierst du, ist es weg.' }
 ];
 const GAD_BY_ID = {}; GADGETS.forEach(g => { GAD_BY_ID[g.id] = g; });
 let gadTxtCache = '';
@@ -1609,7 +1616,7 @@ function gadgetUpdateHud() {
   const owned = active ? GADGETS.filter(g => gadCount(g.id) > 0) : [];
   bar.classList.toggle('hidden', !owned.length && !armed);
   let html = '';
-  if (armed) html += `<div class="gadget-tag">${armed.icon} ×${armed.mult} AKTIV<br>nächster Gewinn</div>`;
+  if (armed) html += `<div class="gadget-tag">${armed.icon} ×${armed.mult} AKTIV<br>Einsatz ×${armed.mult}</div>`;
   html += owned.map(g => `<button class="gadget-btn ${armed && armed.id === g.id ? 'armed' : ''}" data-g="${g.id}" title="${g.name}: ${g.desc}"><span>${g.icon}</span><i>${armed && armed.id === g.id ? '×' + g.mult : gadCount(g.id)}</i></button>`).join('');
   bar.innerHTML = html;
   $$('.gadget-btn', bar).forEach(b => { b.onclick = () => useGadget(b.dataset.g, true); });
@@ -1625,10 +1632,10 @@ function useGadget(id, fromClick) {
   }
   if (gadCount(id) < 1) return false;
   if (state.armed) { const a = GAD_BY_ID[state.armed]; toast(`${a.icon} ${a.name} ist schon geladen – erst eine Runde spielen.`, 'loss'); sfx('lose'); return false; }
-  if (mode === 'street' || mode === 'limo') { toast('Erst zurück ins Casino – Gadgets wirken nur an den Spielen.', 'loss'); sfx('lose'); return false; }
+  if (mode === 'yard' || mode === 'street' || mode === 'limo') { toast('Erst zurück ins Casino – Gadgets wirken nur an den Spielen.', 'loss'); sfx('lose'); return false; }
   state.gadgets[id]--; state.armed = id; state.stats.gadgetsUsed = (state.stats.gadgetsUsed || 0) + 1;
   save(); gadgetUpdateHud(); sfx('buy');
-  toast(`${g.icon} ${g.name} geladen: Der nächste Gewinn zählt ×${g.mult}. Verlierst du die Runde, ist es weg.`, 'gold');
+  toast(`${g.icon} ${g.name} geladen: Dein Einsatz zählt ×${g.mult}. Verlierst du die Runde, ist es weg.`, 'gold');
   return true;
 }
 /* Auszahlung mit geladenem Gadget: Gewinn ×2 / ×3 / ×10. Ohne Gewinn verpufft es (gadgetMiss). */
@@ -1643,7 +1650,7 @@ function winMoney(n) {
     state.armed = null;
     const total = Math.round(base * g.mult * 100) / 100;
     addMoney(total); save(); gadgetUpdateHud();
-    toast(`${g.icon} ${g.name}: Gewinn ×${g.mult}! ${fmt(total)} statt ${fmt(n)}.`, 'gold'); sfx('jackpot');
+    toast(`${g.icon} ${g.name}: Einsatz zählt ×${g.mult} → Gewinn ×${g.mult}! ${fmt(total)} statt ${fmt(n)}.`, 'gold'); sfx('jackpot');
     return total;
   }
   addMoney(base); return base;
@@ -1657,15 +1664,15 @@ function openGadgetShop() {
   const bal = state.balance;
   const html = GADGETS.map(g => {
     const n = gadCount(g.id);
-    return `<div class="shop-item ${n ? 'eq' : ''}"><div class="si-ico" style="font-size:40px">${g.icon}</div><div class="si-name">${g.name} <small style="color:#8dffbf">Gewinn ×${g.mult}</small>${n ? ` <small style="color:#8dffbf">· ${n} im Beutel</small>` : ''}</div><div class="si-desc">${g.desc}</div><button class="si-btn" data-gbuy="${g.id}" ${bal < g.price ? 'disabled' : ''}>Kaufen · ${fmt(g.price)}</button></div>`;
+    return `<div class="shop-item ${n ? 'eq' : ''}"><div class="si-ico" style="font-size:40px">${g.icon}</div><div class="si-name">${g.name} <small style="color:#8dffbf">Einsatz ×${g.mult}</small>${n ? ` <small style="color:#8dffbf">· ${n} im Beutel</small>` : ''}</div><div class="si-desc">${g.desc}</div><button class="si-btn" data-gbuy="${g.id}" ${bal < g.price ? 'disabled' : ''}>Kaufen · ${fmt(g.price)}</button></div>`;
   }).join('');
   openModal(`
     <div class="shop-head">
-      <h2>🎮 Gadget-Shop</h2>
+      <h2>🎮 Gadget-Stand</h2>
       <span class="muted">Konto: <b style="color:var(--gold2)" id="gadBal">${fmt(bal)}</b></span>
       <button class="btn ghost small" id="gadClose">Fertig</button>
     </div>
-    <div class="muted" style="margin-bottom:8px;font-size:12px">Lade ein Gadget <b>vor</b> einer Runde über die Leiste links. Gewinnst du, zählt der Gewinn mal 2, mal 3 oder mal 10. Verlierst du die Runde, ist es weg. Nochmal tippen = wieder einpacken.</div>
+    <div class="muted" style="margin-bottom:8px;font-size:12px">Lade ein Gadget <b>vor</b> einer Runde über die Leiste links. Dann zählt dein Einsatz doppelt, dreifach oder zehnfach: Aus 100 € werden 200 €, 300 € oder 1.000 €. Gewinnst du, zählt der Gewinn genauso oft. Verlierst du die Runde, ist es weg. Nochmal tippen = wieder einpacken.</div>
     <div class="shop-grid" style="max-height:44vh">${html}</div>`);
   const box = $('#modalBox'); box.className = 'card-box wide'; box.dataset.view = 'gadget';
   $$('[data-gbuy]', box).forEach(b => { b.onclick = () => { if (buyGadget(b.dataset.gbuy)) openGadgetShop(); }; });
@@ -1955,23 +1962,24 @@ function setBoard(board, lines) {
 const GAMES = {};          // id -> Spielmodul {name, min, build, enter, leave}
 const tables = {};         // id -> {def, group, ...}
 
+/* Zwei Floors: floor 1 = erster Stock, floor 2 = zweiter Stock. Die Spiele sind über beide Floors verteilt. */
 const tableDefs = [
-  { id: 'roulette', name: 'Roulette', ico: '🎡', desc: 'Europa-Roulette mit 37 Zahlen. Setzen direkt auf dem 3D-Tisch, der Kessel dreht sich vor dir.', color: '#0b6b3a',
-    felt: [], pos: [-9.2, -4.2], rotY: 0.42, cam: [0, 2.95, 2.0], look: [0, 0.84, 0.03] },
-  { id: 'blackjack', name: 'Blackjack', ico: '🃏', desc: '21 gegen den Dealer. Zwei Bots (oder ein Freund) sitzen mit am Tisch.', color: '#0f5c3a',
-    felt: [], pos: [-3.1, -7.2], rotY: 0.14, cam: [0, 2.85, 2.05], look: [0, 0.84, 0.06] },
-  { id: 'poker', name: 'Texas Hold\'em', ico: '♠', desc: 'Poker gegen drei Bots mit Blinds, Raises und Showdown.', color: '#22307a',
-    felt: [], pos: [3.1, -7.2], rotY: -0.14, cam: [0, 3.0, 2.2], look: [0, 0.84, 0.0] },
-  { id: 'baccarat', name: 'Baccarat', ico: '🀄', desc: 'Setze auf Player, Banker oder Tie – wer kommt näher an die 9?', color: '#7a1a1a',
-    felt: [], pos: [9.2, -4.2], rotY: -0.42, cam: [0, 2.85, 2.05], look: [0, 0.84, 0.06] },
-  { id: 'craps', name: 'Craps', ico: '🎲', desc: 'Würfeln mit zwei Würfeln: Pass Line und Field.', color: '#0d5a70',
-    felt: [], pos: [-6.4, 3.4], rotY: 0.3, cam: [0, 2.9, 2.05], look: [0, 0.84, 0.05] },
-  { id: 'slots', name: 'Spielautomat', ico: '🎰', desc: 'Drei Walzen, ein Jackpot. Drei Siebenen zahlen das 50-Fache.', color: '#3a1d5c',
-    felt: [], pos: [6.4, 3.4], rotY: -0.3, cam: [0, 2.8, 2.75], look: [0, 1.0, -0.06] },
-  { id: 'plinko', name: 'Kugelfall', ico: '⚪', desc: 'Kugel fällt durch Stangen – unten warten ×10, ×4 und mehr. Du wählst den Einsatz.', color: '#1d3b6e',
-    felt: [], pos: [-2.5, 3.9], rotY: 0.14, cam: [0, 2.72, 3.55], look: [0, 1.34, -0.05] },
-  { id: 'wheel', name: 'Glücksrad', ico: '🎡', desc: 'Großes Rad mit ×10, ×1.75 und mehr. Dreh es und hoffe auf die richtige Zahl.', color: '#6e1d4a',
-    felt: [], pos: [2.5, 3.9], rotY: -0.14, cam: [0, 2.45, 3.05], look: [0, 1.52, -0.06] }
+  { id: 'roulette', name: 'Roulette', ico: '🎡', floor: 1, desc: 'Europa-Roulette mit 37 Zahlen. Setzen direkt auf dem 3D-Tisch, der Kessel dreht sich vor dir.', color: '#0b6b3a',
+    felt: [], pos: [-9.6, -5.2], rotY: 0.45, cam: [0, 2.95, 2.0], look: [0, 0.84, 0.03] },
+  { id: 'blackjack', name: 'Blackjack', ico: '🃏', floor: 2, desc: '21 gegen den Dealer. Zwei Bots (oder ein Freund) sitzen mit am Tisch.', color: '#0f5c3a',
+    felt: [], pos: [-8.6, -5.2], rotY: 0.42, cam: [0, 2.85, 2.05], look: [0, 0.84, 0.06] },
+  { id: 'poker', name: 'Texas Hold\'em', ico: '♠', floor: 2, desc: 'Poker gegen drei Bots mit Blinds, Raises und Showdown.', color: '#22307a',
+    felt: [], pos: [8.4, -5.4], rotY: -0.4, cam: [0, 3.0, 2.2], look: [0, 0.84, 0.0] },
+  { id: 'baccarat', name: 'Baccarat', ico: '🀄', floor: 2, desc: 'Setze auf Player, Banker oder Tie – wer kommt näher an die 9?', color: '#7a1a1a',
+    felt: [], pos: [-8.2, 4.6], rotY: 0.45, cam: [0, 2.85, 2.05], look: [0, 0.84, 0.06] },
+  { id: 'craps', name: 'Craps', ico: '🎲', floor: 2, desc: 'Würfeln mit zwei Würfeln: Pass Line und Field.', color: '#0d5a70',
+    felt: [], pos: [8.2, 4.6], rotY: -0.45, cam: [0, 2.9, 2.05], look: [0, 0.84, 0.05] },
+  { id: 'slots', name: 'Spielautomat', ico: '🎰', floor: 1, desc: 'Drei Walzen, ein Jackpot. Drei Siebenen zahlen das 50-Fache.', color: '#3a1d5c',
+    felt: [], pos: [-8.6, 4.2], rotY: 0.5, cam: [0, 2.8, 2.75], look: [0, 1.0, -0.06] },
+  { id: 'plinko', name: 'Kugelfall', ico: '⚪', floor: 1, desc: 'Kugel fällt durch Stangen – unten warten ×10, ×4 und mehr. Du wählst den Einsatz.', color: '#1d3b6e',
+    felt: [], pos: [8.4, 4.4], rotY: -0.45, cam: [0, 2.72, 3.55], look: [0, 1.34, -0.05] },
+  { id: 'wheel', name: 'Glücksrad', ico: '🎡', floor: 1, desc: 'Großes Rad mit ×10, ×1.75 und mehr. Dreh es und hoffe auf die richtige Zahl.', color: '#6e1d4a',
+    felt: [], pos: [8.8, -5.4], rotY: -0.42, cam: [0, 2.45, 3.05], look: [0, 1.52, -0.06] }
 ];
 
 /* ---------- Koordinaten ---------- */
@@ -2070,7 +2078,7 @@ function hallWallTex(kind) {
 
 function buildHall() {
   hall.background = new THREE.Color(0x0a0612);
-  hall.fog = new THREE.Fog(0x0a0612, 30, 70);
+  hall.fog = new THREE.Fog(0x0a0612, 42, 96);
 
   // Teppich (Hotel-Muster)
   const carpet = makeTex(512, 512, (g, w, h) => {
@@ -2168,7 +2176,7 @@ function buildHall() {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#ffe08a'; g.font = '900 126px Georgia';
     g.shadowColor = 'rgba(255,170,60,.8)'; g.shadowBlur = 22;
-    g.fillText('♠ ROYAL VEGAS ♠', w / 2, h / 2 + 8);
+    g.fillText('♠ LAS VEGAS ♠', w / 2, h / 2 + 8);
   });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 3.45), new THREE.MeshBasicMaterial({ map: signTex, transparent: true }));
   sign.position.set(0, 5.9, -16.4); hall.add(sign);
@@ -2256,8 +2264,34 @@ function buildHall() {
   const chLight = new THREE.PointLight(0xffd9a0, .9, 24, 1.5);
   chLight.position.set(0, 7.6, -1.5); hall.add(chLight);
 
-  // Tische
+  // Spiele für den ersten Floor (über den ganzen Saal verteilt)
+  buildTablesInto(hall, 1);
+
+  // Pflanzen als Deko
+  for (const [x, z, s] of [[-17.2, -6, 1.25], [17.2, -6, 1.25], [-16.8, 12.5, 1.15], [16.8, 12.5, 1.15]]) {
+    const plant = makePlant(s); plant.position.set(x, 0, z); hall.add(plant);
+  }
+
+  // Las Vegas: leuchtende Schilder an den Seitenwänden
+  const vsL = makeSignBoard('★ VEGAS ★\nLUCKY DAYS', 7.6, 2.4, { color: '#ff8ade', color2: '#ffe08a', glow: 'rgba(255,60,200,.9)' });
+  vsL.position.set(-19.6, 7.6, -2.5); vsL.rotation.y = Math.PI / 2; hall.add(vsL);
+  const vsR = makeSignBoard('JACKPOT\n★ LAS VEGAS ★', 7.6, 2.4, { color: '#7df3ff', color2: '#ffe08a', glow: 'rgba(40,200,255,.9)' });
+  vsR.position.set(19.6, 7.6, -2.5); vsR.rotation.y = -Math.PI / 2; hall.add(vsR);
+  // Neonröhren unter der Decke
+  for (const [sx, col, glowCol] of [[-1, 0xff4fc8, 'rgba(255,80,200,1)'], [1, 0x35e0ff, 'rgba(60,220,255,1)']]) {
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 34), new THREE.MeshBasicMaterial({ color: col })); tube.position.set(sx * 11.5, 10.3, 2); hall.add(tube);
+    for (const gz of [-10, 0, 10]) { const gl = makeGlow(glowCol, 4.2, .34); gl.position.set(sx * 11.5, 10.3, gz); hall.add(gl); }
+  }
+  for (const gz of [-11, 1, 12]) { const gl = makeGlow('rgba(255,200,110,1)', 3.4, .26); gl.position.set(0, 10.2, gz); hall.add(gl); }
+
+  // Vorderwand mit großem Aufzug und dem Las-Vegas-Willkommensschild
+  buildElevatorLobby(hall, hallWallTex('back'), 1);
+}
+
+/* Tische eines Floors in die Szene setzen (jeder Tisch gleich aufgebaut) */
+function buildTablesInto(scene, floorNo) {
   for (const def of tableDefs) {
+    if (def.floor !== floorNo) continue;
     const group = new THREE.Group();
     group.position.set(def.pos[0], 0, def.pos[1]);
     group.rotation.y = def.rotY;
@@ -2279,18 +2313,272 @@ function buildHall() {
 
     // Licht über dem Tisch
     const pl = new THREE.PointLight(def.id === 'slots' ? 0xff9ad5 : 0xffd9a0, .78, 9.5, 1.6);
-    pl.position.set(0, 3.3, 0.2);
+    pl.position.set(0, 3.3, 0.3);
     group.add(pl);
 
     if (mod && mod.build) { try { mod.build(t); } catch (e) { console.error('Tisch-Build ' + def.id, e); } }
 
-    hall.add(group);
+    scene.add(group);
   }
+}
 
-  // Pflanzen als Deko
-  for (const [x, z, s] of [[-17.2, -6, 1.25], [17.2, -6, 1.25], [-10.5, 9.6, 1.1], [10.5, 9.6, 1.1]]) {
-    const plant = makePlant(s); plant.position.set(x, 0, z); hall.add(plant);
+/* ---------- Las-Vegas-Schriften und Deko (für alle Casino-Szenen) ---------- */
+function makeSignBoard(text, w, h, opts = {}) {
+  const H = Math.max(64, Math.round(1024 * h / w));
+  const tex = makeTex(1024, H, (g, cw, ch) => {
+    g.clearRect(0, 0, cw, ch);
+    roundRect(g, 12, 12, cw - 24, ch - 24, 44); g.fillStyle = opts.bg || 'rgba(12,5,16,.95)'; g.fill();
+    g.strokeStyle = opts.border || '#ffd24a'; g.lineWidth = 12; roundRect(g, 12, 12, cw - 24, ch - 24, 44); g.stroke();
+    g.strokeStyle = 'rgba(255,240,190,.5)'; g.lineWidth = 4; roundRect(g, 30, 30, cw - 60, ch - 60, 30); g.stroke();
+    // Glühbirnen außen herum
+    const n = 20;
+    for (let i = 0; i < n; i++) {
+      const bx = 44 + i * (cw - 88) / (n - 1);
+      for (const by of [34, ch - 34]) { g.fillStyle = '#fff6d0'; g.beginPath(); g.arc(bx, by, 9, 0, Math.PI * 2); g.fill(); }
+    }
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lines = String(text).split('\n');
+    const longest = Math.max(...lines.map(l => l.length));
+    const fs = Math.min(opts.size || 200, (cw - 140) / (longest * 0.62)) / (lines.length > 1 ? 1 : 1);
+    const gap = fs * 1.1;
+    lines.forEach((ln, i) => {
+      const y = ch / 2 + (i - (lines.length - 1) / 2) * gap;
+      g.font = `900 ${Math.round(fs / (lines.length > 1 && i === 1 ? 1 : 1))}px Georgia`;
+      g.shadowColor = opts.glow || 'rgba(255,170,60,.9)'; g.shadowBlur = 28;
+      g.fillStyle = i === lines.length - 1 && opts.color2 ? opts.color2 : (opts.color || '#ffe08a');
+      g.fillText(ln, cw / 2, y, cw - 90);
+    });
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+}
+/* Das berühmte Schild: WELCOME TO FABULOUS LAS VEGAS */
+function makeWelcomeSign(w, h) {
+  const H = Math.max(64, Math.round(1024 * h / w));
+  const tex = makeTex(1024, H, (g, cw, ch) => {
+    g.clearRect(0, 0, cw, ch);
+    g.save(); g.translate(cw / 2, ch / 2);
+    g.beginPath(); g.moveTo(0, -ch / 2 + 8); g.lineTo(cw / 2 - 8, 0); g.lineTo(0, ch / 2 - 8); g.lineTo(-cw / 2 + 8, 0); g.closePath();
+    g.fillStyle = '#f6f1e4'; g.fill(); g.lineWidth = 18; g.strokeStyle = '#c8102e'; g.stroke();
+    g.beginPath(); g.moveTo(0, -ch / 2 + 30); g.lineTo(cw / 2 - 40, 0); g.lineTo(0, ch / 2 - 30); g.lineTo(-cw / 2 + 40, 0); g.closePath();
+    g.lineWidth = 6; g.strokeStyle = '#1b3a8a'; g.stroke();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#151515'; g.font = `900 ${Math.round(ch * 0.12)}px Georgia`; g.fillText('WELCOME', 0, -ch * 0.30);
+    g.fillStyle = '#c8102e'; g.font = `italic 900 ${Math.round(ch * 0.125)}px Georgia`; g.fillText('to Fabulous', 0, -ch * 0.13);
+    g.fillStyle = '#151515'; g.font = `900 ${Math.round(ch * 0.14)}px Georgia`; g.fillText('LAS VEGAS', 0, ch * 0.06);
+    g.fillStyle = '#1b3a8a'; g.font = `italic 900 ${Math.round(ch * 0.13)}px Georgia`; g.fillText('NEVADA', 0, ch * 0.24);
+    g.fillStyle = '#ffb300'; g.font = `${Math.round(ch * 0.12)}px Georgia`; g.fillText('★', -cw * 0.33, ch * 0.2); g.fillText('★', cw * 0.33, ch * 0.2);
+    g.restore();
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+}
+/* Großer goldener Aufzug (Türen zeigen in lokale +Z-Richtung) */
+function buildElevatorInto(scene, x, z, rotY, floorNo) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe0aa3c, roughness: .26, metalness: .85, emissive: 0x3a2600, emissiveIntensity: .4 });
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0xe2b04a, roughness: .2, metalness: .9, emissive: 0x5a3c0a, emissiveIntensity: .45 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x140b18, roughness: .7 });
+  const box = (w, h, d, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); g.add(m); return m; };
+  // Kabine: dunkler Innenraum, warm beleuchtet
+  const cab = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 4.9), new THREE.MeshBasicMaterial({ color: 0x7a4518 })); cab.position.set(0, 2.45, -0.34); g.add(cab);
+  const light = new THREE.PointLight(0xffc46a, 1.1, 9, 1.6); light.position.set(0, 2.4, 0.9); g.add(light);
+  // Goldener Rahmen
+  for (const sx of [-1, 1]) box(0.55, 5.6, 0.7, gold, sx * 2.62, 2.8, 0.1);
+  box(5.8, 0.62, 0.8, gold, 0, 5.75, 0.1);
+  // Zwei goldene Türen mit Mittelspalt
+  for (const sx of [-1, 1]) {
+    box(2.2, 4.85, 0.14, doorMat, sx * 1.14, 2.42, 0.06);
+    box(0.06, 4.5, 0.16, dark, sx * 0.22, 2.42, 0.09);
+    box(1.4, 0.05, 0.16, dark, sx * 1.2, 1.2, 0.09);
+    box(1.4, 0.05, 0.16, dark, sx * 1.2, 3.6, 0.09);
   }
+  // Schilder: AUFZUG, Floor-Name, Pfeile
+  const sign = makeLabelSprite('🛗 AUFZUG', { size: 60, scaleX: 3.4, scaleY: .82, bg: 'rgba(14,6,10,.96)', border: '#ffd24a', color: '#ffe9a8' }); sign.position.set(0, 6.62, 0.7); g.add(sign);
+  const floorName = floorNo === 0 ? 'EMPFANG' : floorNo === 1 ? '1. STOCK' : '2. STOCK';
+  const fs = makeLabelSprite(floorName, { size: 42, scaleX: 1.9, scaleY: .46, bg: 'rgba(14,6,10,.9)', border: '#35e0ff', color: '#c9fbff' }); fs.position.set(0, 5.24, 0.6); g.add(fs);
+  for (const [sym, py] of [['▲', 4.2], ['▼', 3.5]]) {
+    const ar = makeLabelSprite(sym, { size: 80, scaleX: .5, scaleY: .5, bg: 'rgba(40,30,4,.95)', border: '#ffd24a', color: '#ffe066' }); ar.position.set(2.62, py, 0.5); g.add(ar);
+  }
+  const gl = makeGlow('rgba(255,196,100,1)', 6.5, .3); gl.position.set(0, 2.4, 0.6); g.add(gl);
+  return g;
+}
+/* Vorderwand + Aufzug + Willkommensschild für die beiden Spiel-Floors */
+function buildElevatorLobby(scene, wallTex, floorNo) {
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(48, 11, .5), new THREE.MeshStandardMaterial({ map: wallTex, roughness: .86 }));
+  wall.position.set(0, 5.5, 20.3); scene.add(wall);
+  for (const y of [3.4, 7.2]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(46, .18, .14), goldMat); tr.position.set(0, y, 19.98); scene.add(tr); }
+  for (const sx of [-1, 1]) {
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, 30), new THREE.MeshBasicMaterial({ color: 0xff5ad0 })); strip.position.set(sx * 8.5, 10.1, 19.9); scene.add(strip);
+    for (const gz of [4, 12, 18]) { const g1 = makeGlow('rgba(255,90,208,1)', 3.4, .3); g1.position.set(sx * 8.5, 10.1, gz); scene.add(g1); }
+  }
+  buildElevatorInto(scene, 0, 19.3, Math.PI, floorNo);
+  const ws = makeWelcomeSign(9.4, 4.1); ws.position.set(0, 9.3, 19.92); ws.rotation.y = Math.PI; scene.add(ws);
+  const wgl = makeGlow('rgba(255,245,220,1)', 11, .28); wgl.position.set(0, 9.3, 19.6); scene.add(wgl);
+}
+
+/* ---------- Las Vegas: Palme ---------- */
+function makePalm(scale = 1) {
+  const g = new THREE.Group();
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f9a4a, roughness: .7, emissive: 0x0a2a12, emissiveIntensity: .4 });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.21, 3.4, 10), trunkMat); trunk.position.y = 1.7; trunk.rotation.z = 0.06; g.add(trunk);
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2;
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), leafMat);
+    leaf.scale.set(1.5, 0.07, 0.4);
+    leaf.position.set(Math.cos(a) * 1.05, 3.42 + (i % 2) * 0.12, Math.sin(a) * 1.05);
+    leaf.rotation.set(0, -a, -0.4);
+    g.add(leaf);
+  }
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), trunkMat); crown.position.y = 3.42; g.add(crown);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/* =====================================================================
+   CASINO – ZWEITER FLOOR: High Roller, Las Vegas Strip
+   ===================================================================== */
+function buildFloor2() {
+  const S = floor2Scene;
+  S.background = new THREE.Color(0x08040e);
+  S.fog = new THREE.Fog(0x08040e, 42, 96);
+  // Teppich: dunkelrot mit goldenen Sternen
+  const carpet = makeTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#2a0512'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3600; i++) { g.fillStyle = `rgba(255,${190 + Math.random() * 50 | 0},120,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const cx = x * 128 + 64, cy = y * 128 + 64;
+      g.strokeStyle = 'rgba(242,193,78,.5)'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 46, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(242,193,78,.22)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 34, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = 'rgba(255,214,90,.85)'; g.beginPath();
+      for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 8 : 21; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      g.closePath(); g.fill();
+    }
+  });
+  carpet.wrapS = carpet.wrapT = THREE.RepeatWrapping; carpet.repeat.set(6, 5);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(48, 40), new THREE.MeshStandardMaterial({ map: carpet, roughness: .82 }));
+  floor.rotation.x = -Math.PI / 2; S.add(floor);
+  // Rückwand mit Strip-Panorama (Pyramide, Eiffelturm, Riesenrad, Neon-Hotels)
+  const back = new THREE.Mesh(new THREE.BoxGeometry(48, 11, .5), new THREE.MeshBasicMaterial({ color: 0x050210 })); back.position.set(0, 5.5, -17); S.add(back);
+  // Goldene Zierleisten neben dem Strip-Bild
+  for (const sx of [-1, 1]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(.22, 11, .1), new THREE.MeshBasicMaterial({ color: 0x8a6420 })); tr.position.set(sx * 17.25, 5.5, -16.72); S.add(tr); const tr2 = new THREE.Mesh(new THREE.BoxGeometry(.2, 11, .1), new THREE.MeshBasicMaterial({ color: 0x8a6420 })); tr2.position.set(sx * 19.6, 5.5, -16.72); S.add(tr2); }
+  const muralTex = makeTex(1024, 240, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#120a2e'); gr.addColorStop(.55, '#4a1248'); gr.addColorStop(1, '#b0432a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .7})`; g.fillRect(Math.random() * w, Math.random() * h * .45, 1.6, 1.6); }
+    // Hotels mit Fenstern
+    const blds = [[40, 70, 90, '#2a0f3a'], [150, 50, 120, '#3a1230'], [225, 84, 70, '#1a1a44'], [320, 60, 130, '#40102a'], [430, 76, 100, '#221040'], [540, 56, 140, '#3a1424'], [660, 80, 96, '#161a3a'], [760, 62, 124, '#3a1030'], [880, 78, 86, '#20123c'], [950, 54, 130, '#35102a']];
+    for (const [x, bw, bh, col] of blds) {
+      g.fillStyle = col; g.fillRect(x, h - bh, bw, bh);
+      const nc = ['#ffd98a', '#7ad8ff', '#ff6bd6', '#7dffb0'][Math.floor(Math.random() * 4)]; g.fillStyle = nc; g.fillRect(x + 4, h - bh - 12, bw - 8, 10);
+      for (let yy = h - bh + 8; yy < h - 6; yy += 11) for (let xx = x + 5; xx < x + bw - 6; xx += 9) { if (Math.random() < .55) { g.fillStyle = Math.random() < .7 ? 'rgba(255,220,140,.85)' : 'rgba(120,220,255,.8)'; g.fillRect(xx, yy, 5, 6); } }
+    }
+    // Pyramide mit Lichtstrahl
+    g.fillStyle = '#1a1230'; g.beginPath(); g.moveTo(230, h); g.lineTo(285, h - 96); g.lineTo(340, h); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,230,150,.5)'; g.beginPath(); g.moveTo(285, h - 96); g.lineTo(250, 0); g.lineTo(262, 0); g.closePath(); g.fill();
+    // Eiffelturm
+    g.strokeStyle = '#ffb347'; g.lineWidth = 4; g.beginPath(); g.moveTo(500, h); g.lineTo(530, h - 130); g.lineTo(560, h); g.stroke();
+    for (let k = 1; k < 6; k++) { const yy = h - k * 20; const hw = 30 - k * 4.2; g.beginPath(); g.moveTo(530 - hw, yy + 10); g.lineTo(530 + hw, yy + 10); g.stroke(); }
+    // Riesenrad
+    g.strokeStyle = '#ff6bd6'; g.lineWidth = 4; g.beginPath(); g.arc(800, h - 82, 60, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,107,214,.5)'; g.lineWidth = 2;
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.beginPath(); g.moveTo(800, h - 82); g.lineTo(800 + Math.cos(a) * 60, h - 82 + Math.sin(a) * 60); g.stroke(); }
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.fillStyle = ['#ffd98a', '#7ad8ff', '#ff6bd6'][k % 3]; g.beginPath(); g.arc(800 + Math.cos(a) * 60, h - 82 + Math.sin(a) * 60, 5, 0, Math.PI * 2); g.fill(); }
+  });
+  const mural = new THREE.Mesh(new THREE.PlaneGeometry(34, 7.6), new THREE.MeshBasicMaterial({ map: muralTex })); mural.position.set(0, 4.3, -16.72); S.add(mural);
+  const sign = makeSignBoard('★ HIGH ROLLER ★\nVIVA LAS VEGAS', 15, 2.5, { color: '#ffe08a', color2: '#7df3ff', glow: 'rgba(255,120,40,.9)', size: 190 }); sign.position.set(0, 9.2, -16.65); S.add(sign);
+  // Seitenwände
+  const sideTex = hallWallTex('side'); sideTex.wrapS = sideTex.wrapT = THREE.RepeatWrapping; sideTex.repeat.set(3.4, 1);
+  const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: .86 });
+  for (const sx of [-1, 1]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(.5, 11, 40), sideMat); side.position.set(sx * 20, 5.5, 2); S.add(side);
+    for (const y of [3.4, 7.2]) { const trim = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, 38), goldMat); trim.position.set(sx * 19.7, y, 2); S.add(trim); }
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(.14, .14, 34), new THREE.MeshBasicMaterial({ color: sx < 0 ? 0xffc93c : 0xff4fc8 })); tube.position.set(sx * 10.5, 10.4, 2); S.add(tube);
+    for (const gz of [-10, 0, 10]) { const gl = makeGlow(sx < 0 ? 'rgba(255,200,70,1)' : 'rgba(255,80,200,1)', 4.4, .32); gl.position.set(sx * 10.5, 10.4, gz); S.add(gl); }
+  }
+  // Decke mit goldener Kassette
+  const ceilTex = makeTex(256, 256, (g, w, h) => { g.fillStyle = '#140a1e'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(242,193,78,.3)'; g.lineWidth = 6; g.strokeRect(12, 12, w - 24, h - 24); });
+  ceilTex.wrapS = ceilTex.wrapT = THREE.RepeatWrapping; ceilTex.repeat.set(8, 7);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(48, 42), new THREE.MeshStandardMaterial({ map: ceilTex, roughness: .9 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 11, 2); S.add(ceil);
+  // Goldene Säulen
+  const colMat = new THREE.MeshStandardMaterial({ color: 0xb8862a, roughness: .3, metalness: .8 });
+  for (const [x, z] of [[-13.5, -12.6], [13.5, -12.6], [-15.5, 1.5], [15.5, 1.5], [-13.5, 10.5], [13.5, 10.5]]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(.42, .5, 9.4, 20), colMat); col.position.set(x, 4.7, z); S.add(col);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.62, .66, .35, 20), goldMat); base.position.set(x, .18, z); S.add(base);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.62, .5, .3, 20), goldMat); cap.position.set(x, 9.3, z); S.add(cap);
+  }
+  // Palmen
+  for (const [x, z, s] of [[-16.8, -14.2, 1.15], [16.8, -14.2, 1.15], [-16.8, 12.5, 1.1], [16.8, 12.5, 1.1]]) { const p = makePalm(s); p.position.set(x, 0, z); S.add(p); }
+  // Beleuchtung
+  S.add(new THREE.HemisphereLight(0xffd8e8, 0x2a1218, .85));
+  S.add(new THREE.AmbientLight(0x7a5a80, .5));
+  const l1 = new THREE.PointLight(0xffd9a0, 1.2, 40, 1.3); l1.position.set(0, 8.4, -1.5); S.add(l1);
+  const l2 = new THREE.PointLight(0xff5ac8, .85, 28, 1.5); l2.position.set(-14, 6.5, 2); S.add(l2);
+  const l3 = new THREE.PointLight(0x5ad8ff, .85, 28, 1.5); l3.position.set(14, 6.5, 2); S.add(l3);
+  const l4 = new THREE.PointLight(0xffc070, .9, 26, 1.5); l4.position.set(0, 6.5, 13); S.add(l4);
+  // Spiele für den zweiten Floor
+  buildTablesInto(S, 2);
+  // Vorderwand mit Aufzug
+  buildElevatorLobby(S, hallWallTex('back'), 2);
+}
+
+/* =====================================================================
+   CASINO – EMPFANG (Erdgeschoss): großer Aufzug, Glasportal zum Hof
+   ===================================================================== */
+function buildEntry() {
+  const S = entryScene;
+  S.background = new THREE.Color(0x0a0410);
+  S.fog = new THREE.Fog(0x0a0410, 26, 64);
+  const H = 7.2, HW = 12;                // Höhe und halbe Breite
+  // Roter Teppich mit Goldmuster
+  const carpet = makeTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#5a0a18'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,${180 + Math.random() * 50 | 0},130,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+      const cx = x * 128 + 64, cy = y * 128 + 64;
+      g.strokeStyle = 'rgba(242,193,78,.55)'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy - 44); g.lineTo(cx + 44, cy); g.lineTo(cx, cy + 44); g.lineTo(cx - 44, cy); g.closePath(); g.stroke();
+      g.fillStyle = 'rgba(242,193,78,.8)'; g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI * 2); g.fill();
+    }
+  });
+  carpet.wrapS = carpet.wrapT = THREE.RepeatWrapping; carpet.repeat.set(5, 5);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ map: carpet, roughness: .85 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 1); S.add(floor);
+  // Wände (Rückwand z = -9.4, Seiten x = ±12, Vorderwand z = +11.2)
+  const wallTex = hallWallTex('back');
+  const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: .86 });
+  const backW = new THREE.Mesh(new THREE.BoxGeometry(24, H, .5), wallMat); backW.position.set(0, H / 2, -9.4); S.add(backW);
+  const fTex = hallWallTex('side'); fTex.wrapS = fTex.wrapT = THREE.RepeatWrapping; fTex.repeat.set(3, 1.4);
+  const frontMat = new THREE.MeshStandardMaterial({ map: fTex, roughness: .86 });
+  for (const sx of [-1, 1]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(.5, H, 21), frontMat); side.position.set(sx * HW, H / 2, 1); S.add(side);
+    for (const y of [2.9, 5.4]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(.12, .16, 20.6), goldMat); tr.position.set(sx * (HW - 0.3), y, 1); S.add(tr); }
+  }
+  for (const sx of [-1, 1]) {
+    const seg = new THREE.Mesh(new THREE.BoxGeometry(9.7, H, .5), frontMat); seg.position.set(sx * 7.3, H / 2, 11.2); S.add(seg);
+  }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, .5), frontMat); lintel.position.set(0, H - 1.4, 11.2); S.add(lintel);
+  // Decke + Lichtbänder
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(24, 21.5), new THREE.MeshStandardMaterial({ color: 0x1a0d26, roughness: .9 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, 0.9); S.add(ceil);
+  for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, 17), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); st.position.set(sx * 4.4, H - 0.25, 1); S.add(st); }
+  // Glasportal zum Hof (Vorderwand, Mitte)
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.5), new THREE.MeshStandardMaterial({ color: 0x2a3c6a, roughness: .1, metalness: .5, transparent: true, opacity: .5, emissive: 0x1a2a55, emissiveIntensity: .5 }));
+  glass.position.set(0, 2.25, 11.1); glass.rotation.y = Math.PI; S.add(glass);
+  for (const [w, h, px, py] of [[5.3, .3, 0, 4.6], [.3, 4.8, -2.5, 2.4], [.3, 4.8, 2.5, 2.4], [.14, 4.5, 0, 2.25]]) { const f = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), goldMat); f.position.set(px, py, 11.0); S.add(f); }
+  const doorGlow = makeGlow('rgba(120,180,255,1)', 6, .35); doorGlow.position.set(0, 2.4, 10.6); S.add(doorGlow);
+  const rv = makeSignBoard('♠ ROYAL VEGAS ♠', 7.6, 1.7, { color: '#ffe08a', glow: 'rgba(255,170,60,.9)' }); rv.position.set(0, 5.6, 10.88); rv.rotation.y = Math.PI; S.add(rv);
+  // Aufzug an der Rückwand + Willkommensschild daneben
+  buildElevatorInto(S, 0, -8.3, 0, 0);
+  const ws = makeWelcomeSign(6.4, 2.8); ws.position.set(-7.4, 4.3, -9.05); S.add(ws);
+  const wsGlow = makeGlow('rgba(255,240,210,1)', 7, .26); wsGlow.position.set(-7.4, 4.3, -8.8); S.add(wsGlow);
+  const vs = makeSignBoard('★ VEGAS ★\nSHOWTIME', 5.4, 1.9, { color: '#7df3ff', color2: '#ffe08a', glow: 'rgba(40,200,255,.9)' }); vs.position.set(7.4, 4.3, -9.05); S.add(vs);
+  // Palmen in den Ecken
+  for (const [x, z, s] of [[-9.6, -6.6, 0.92], [9.6, -6.6, 0.92], [-9.6, 8.2, 0.92], [9.6, 8.2, 0.92]]) { const p = makePalm(s); p.position.set(x, 0, z); S.add(p); }
+  // Licht
+  S.add(new THREE.HemisphereLight(0xffd8e8, 0x2a1218, .82));
+  S.add(new THREE.AmbientLight(0x805a80, .5));
+  const c1 = new THREE.PointLight(0xffd9a0, 1.1, 22, 1.5); c1.position.set(0, 6.2, 0); S.add(c1);
+  const c2 = new THREE.PointLight(0xff6ac8, .7, 16, 1.6); c2.position.set(-8, 4.5, 3); S.add(c2);
+  const c3 = new THREE.PointLight(0x5ad8ff, .7, 16, 1.6); c3.position.set(8, 4.5, 3); S.add(c3);
+  const c4 = new THREE.PointLight(0xffc070, .9, 14, 1.6); c4.position.set(0, 4.2, 9); S.add(c4);
+  const ch = makeGlow('rgba(255,220,160,1)', 5.5, .4); ch.position.set(0, 6.6, 1); S.add(ch);
 }
 
 /* ---------- Gemeinsamer Tisch-Sockel ---------- */
@@ -2366,13 +2654,16 @@ function toggleFriend() {
   FP.lastKey = ''; fpTickPrompt();
 }
 
+/* Welche Szene gehört zu welchem Casino-Level? 0 = Empfang, 1 = erster Floor, 2 = zweiter Floor */
+function floorScene(n) { return n === 2 ? floor2Scene : n === 1 ? hall : entryScene; }
 function goLobby() {
   if (mode === 'lobby') return;
   const wasGame = mode === 'game';
   if (activeGame) leaveCurrentGame(); else uiReset();
   camAnim = null;
   fadeTo(() => {
-    mode = 'lobby'; activeScene = hall;
+    if (activeGame) leaveCurrentGame(); else uiReset();
+    mode = 'lobby'; activeScene = floorScene(FP.hallLevel);
     if (HALL.g) HALL.g.visible = false;
     canvas.style.cursor = '';
     stClosetReset();
@@ -2393,7 +2684,8 @@ function enterGame(id, viaWalk) {
   if (state.balance < 1) { limoArrive('broke'); toast('Kein Geld mehr – die Limo holt dich ab.', 'loss'); return; }
   if (mode === 'lobby') {
     // Standpunkt merken: Nach dem Tisch kommst du genau hierher zurück.
-    FP.hallPos.x = FP.x; FP.hallPos.z = FP.z; FP.hallPos.yaw = FP.yaw; FP.hallPos.pitch = FP.pitch;
+    const hp = fpCurPos();
+    hp.x = FP.x; hp.z = FP.z; hp.yaw = FP.yaw; hp.pitch = FP.pitch;
     if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
     fpResetInput();
   }
@@ -2401,12 +2693,12 @@ function enterGame(id, viaWalk) {
   activeGame = null; camAnim = null;
   uiReset();
   fadeTo(() => {
-    mode = 'game'; activeGame = id; activeScene = hall;
+    const t = tables[id];
+    mode = 'game'; activeGame = id; activeScene = floorScene(t.def.floor);
     if (HALL.g) HALL.g.visible = false;
     $('#streetPanel').classList.add('hidden');
     $('#modal').classList.add('hidden');
     $('#gamePanel').classList.add('hidden');
-    const t = tables[id];
     const targetPos = toWorld(t.def, t.def.cam);
     const targetLook = toWorld(t.def, t.def.look);
     const startPos = toWorld(t.def, [t.def.cam[0], t.def.cam[1] + 0.5, t.def.cam[2] + 0.8]);
@@ -5456,7 +5748,229 @@ function buildStreet() {
 }
 
 /* =====================================================================
-   ZUHAUSE – Wohnung mit Umkleide, Style-Ecke und Gadget-Automat
+   HOF – Vorplatz des Casinos: Limo fährt ein, Klamotten-Shop, Gadget-Stand
+   ===================================================================== */
+const YARD = { limo: null, wheels: null, state: 'off', t: 0, bubble: null, lampMats: [] };
+const YARD_LIMO = { x: 5.2, farZ: 44, stopZ: 6.4 };
+const YARD_SPOTS = {
+  casinoDoor: { x: 0, z: -13.6, r: 2.7 },
+  shop: { x: -10, z: -10.0, r: 2.6 },
+  gadget: { x: 10, z: -11.15, r: 2.6 },
+  limo: { x: 3.1, z: 8.0, r: 2.9 }
+};
+function buildYard() {
+  const S = yardScene;
+  S.background = new THREE.Color(0x07061a);
+  S.fog = new THREE.Fog(0x100c2a, 34, 92);
+
+  // Himmel mit Sternen, Mond und Las-Vegas-Skyline (Pyramide, Riesenrad, Turm)
+  const skyTex = makeTex(1024, 400, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#04050f'); gr.addColorStop(.5, '#141036'); gr.addColorStop(.8, '#4a1c52'); gr.addColorStop(1, '#a23c4a');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .85})`; g.fillRect(Math.random() * w, Math.random() * h * .55, 1.6, 1.6); }
+    g.fillStyle = '#fff4d0'; g.beginPath(); g.arc(820, 70, 26, 0, Math.PI * 2); g.fill();
+    const rg = g.createRadialGradient(820, 70, 10, 820, 70, 90); rg.addColorStop(0, 'rgba(255,240,200,.45)'); rg.addColorStop(1, 'rgba(255,240,200,0)'); g.fillStyle = rg; g.fillRect(720, 0, 200, 180);
+    // Hotels
+    const blds = [[10, 70, 110, '#1a0c30'], [100, 50, 150, '#241038'], [165, 62, 96, '#180c2a'], [250, 44, 170, '#2a1238']];
+    for (const [x, bw, bh, col] of blds) {
+      g.fillStyle = col; g.fillRect(x, h - bh, bw, bh);
+      for (let yy = h - bh + 8; yy < h - 6; yy += 10) for (let xx = x + 5; xx < x + bw - 6; xx += 8) { if (Math.random() < .5) { g.fillStyle = Math.random() < .7 ? 'rgba(255,220,140,.85)' : 'rgba(120,220,255,.8)'; g.fillRect(xx, yy, 4, 5); } }
+      g.fillStyle = ['#ff6bd6', '#5ad0ff', '#ffd23a'][Math.floor(Math.random() * 3)]; g.fillRect(x + 4, h - bh - 10, bw - 8, 8);
+    }
+    // Pyramide (Luxor) mit Lichtstrahl
+    g.fillStyle = '#100a22'; g.beginPath(); g.moveTo(310, h); g.lineTo(385, h - 150); g.lineTo(460, h); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,220,140,.35)'; g.lineWidth = 2; for (let k = 1; k < 7; k++) { const yy = h - k * 20; const hw = (150 - k * 20) * .5; g.beginPath(); g.moveTo(385 - hw, yy); g.lineTo(385 + hw, yy); g.stroke(); }
+    g.fillStyle = 'rgba(255,235,170,.45)'; g.beginPath(); g.moveTo(385, h - 150); g.lineTo(342, 0); g.lineTo(356, 0); g.closePath(); g.fill();
+    // Eiffelturm (Paris)
+    g.strokeStyle = '#ffb347'; g.lineWidth = 4; g.beginPath(); g.moveTo(560, h); g.lineTo(600, h - 190); g.lineTo(640, h); g.stroke();
+    for (let k = 1; k < 8; k++) { const yy = h - k * 24; const hw = 40 - k * 5; g.beginPath(); g.moveTo(600 - hw, yy + 12); g.lineTo(600 + hw, yy + 12); g.stroke(); }
+    // Riesenrad (High Roller)
+    g.strokeStyle = '#ff6bd6'; g.lineWidth = 5; g.beginPath(); g.arc(900, h - 150, 105, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,107,214,.45)'; g.lineWidth = 2;
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.beginPath(); g.moveTo(900, h - 150); g.lineTo(900 + Math.cos(a) * 105, h - 150 + Math.sin(a) * 105); g.stroke(); }
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.fillStyle = ['#ffd98a', '#7ad8ff', '#ff6bd6'][k % 3]; g.beginPath(); g.arc(900 + Math.cos(a) * 105, h - 150 + Math.sin(a) * 105, 7, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = '#7ad8ff'; g.lineWidth = 5; g.beginPath(); g.moveTo(870, h); g.lineTo(900, h - 150); g.lineTo(930, h); g.stroke();
+    // STRAT-Turm
+    g.fillStyle = '#14102c'; g.fillRect(700, 140, 26, h - 140);
+    g.fillStyle = 'rgba(255,220,140,.8)'; g.fillRect(696, 132, 34, 10); g.beginPath(); g.arc(713, 110, 16, 0, Math.PI * 2); g.fill();
+  });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(150, 56), new THREE.MeshBasicMaterial({ map: skyTex, fog: false }));
+  sky.position.set(0, 25, -62); S.add(sky);
+
+  // Boden: heller Beton / Pflastersteine
+  const gTex = makeTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#2e2c3a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5200; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = 3;
+    for (let y = 0; y <= h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let r = 0; r < 8; r++) for (let x = (r % 2) * 32; x <= w; x += 64) { g.beginPath(); g.moveTo(x, r * 64); g.lineTo(x, r * 64 + 64); g.stroke(); }
+  });
+  gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set(14, 14);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshStandardMaterial({ map: gTex, roughness: .8, metalness: .08 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 8); S.add(ground);
+
+  // Rote Teppichbahn vom Tor zum Hof
+  const carpetTex = makeTex(256, 512, (g, w, h) => {
+    g.fillStyle = '#8c1222'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,200,140,${Math.random() * .06})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+    g.strokeStyle = '#e6b24a'; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
+    g.strokeStyle = 'rgba(255,220,150,.4)'; g.lineWidth = 3; g.strokeRect(26, 26, w - 52, h - 52);
+  });
+  const carpet = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 12), new THREE.MeshStandardMaterial({ map: carpetTex, roughness: .95 }));
+  carpet.rotation.x = -Math.PI / 2; carpet.position.set(0, 0.012, -8.4); S.add(carpet);
+
+  // Casino-Fassade (z = -16) mit großem Tor
+  const facTex = makeTex(1024, 384, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1a0b2e'); gr.addColorStop(1, '#2c1038'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(242,193,78,.5)'; g.lineWidth = 6;
+    for (let x = 0; x < w; x += 128) { g.strokeRect(x + 10, 14, 108, h - 28); }
+    for (let i = 0; i < 70; i++) {
+      const x = 24 + (i % 14) * 70, y = 34 + Math.floor(i / 14) * 66;
+      const c = ['#ffd98a', '#ff7ac8', '#5ad0ff'][i % 3];
+      g.fillStyle = c; g.globalAlpha = .7 + Math.random() * .3;
+      g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+    }
+  });
+  const facMat = new THREE.MeshStandardMaterial({ map: facTex, roughness: .7, emissiveMap: facTex, emissive: 0xffffff, emissiveIntensity: .35 });
+  const facL = new THREE.Mesh(new THREE.BoxGeometry(20, 13, 1), facMat); facL.position.set(-14, 6.5, -16.5); S.add(facL);
+  const facR = new THREE.Mesh(new THREE.BoxGeometry(20, 13, 1), facMat); facR.position.set(14, 6.5, -16.5); S.add(facR);
+  const facTop = new THREE.Mesh(new THREE.BoxGeometry(9, 7.6, 1), facMat); facTop.position.set(0, 9.2, -16.5); S.add(facTop);
+  // Tor-Rahmen + offene Flügel + Licht
+  for (const sx of [-1, 1]) { const post = new THREE.Mesh(new THREE.BoxGeometry(.6, 5.6, 1.0), goldMat); post.position.set(sx * 3.0, 2.8, -15.9); S.add(post); }
+  const lint = new THREE.Mesh(new THREE.BoxGeometry(6.6, .6, 1.0), goldMat); lint.position.set(0, 5.5, -15.9); S.add(lint);
+  for (const sx of [-1, 1]) { const wing = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.8, .14), goldMat); wing.position.set(sx * 3.75, 2.4, -14.9); wing.rotation.y = sx * 0.85; S.add(wing); }
+  const gateGlow = makeGlow('rgba(255,190,110,1)', 9, .5); gateGlow.position.set(0, 2.6, -15.2); S.add(gateGlow);
+  const gateL = new THREE.PointLight(0xffc070, 1.6, 18, 1.5); gateL.position.set(0, 4.2, -13.2); S.add(gateL);
+  // Leuchtschild über dem Tor
+  const marq = makeSignBoard('♠ ROYAL VEGAS ♠\n★ CASINO ★', 13, 3.3, { color: '#ffe08a', color2: '#ff9ae0', glow: 'rgba(255,120,220,.95)', size: 200 });
+  marq.position.set(0, 8.4, -15.9); S.add(marq);
+  const marqGlow = makeGlow('rgba(255,110,210,1)', 15, .3); marqGlow.position.set(0, 8.4, -15.5); S.add(marqGlow);
+  // Türsteher neben dem Tor
+  const door = makePerson(0x8a1424, SKIN[2], { arms: 'down', pants: 0x14121c, tie: true, tieColor: 0x120c10, mood: 'neutral', blazer: true, shades: true, style: 1, earring: true });
+  door.scale.setScalar(1.06); door.position.set(-3.9, 0.02, -14.3); door.rotation.y = 0.7; S.add(door);
+
+  // KLAMOTTEN-SHOP (links an der Fassade)
+  const shop = new THREE.Group(); shop.position.set(-10, 0, -12.6); S.add(shop);
+  const shopBody = new THREE.Mesh(new THREE.BoxGeometry(7, 4.4, 4.6), new THREE.MeshStandardMaterial({ color: 0x3a1e5c, roughness: .8 })); shopBody.position.y = 2.2; shop.add(shopBody);
+  const shopFace = makeTex(640, 384, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff9ad8'); gr.addColorStop(1, '#7a3ad0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    // Schaufenster mit Kleidung
+    g.fillStyle = '#140c24'; g.fillRect(40, 120, 250, 230); g.fillRect(350, 120, 250, 230);
+    const cols = ['#ff4fa3', '#ffd23a', '#35c7e0', '#4fe08a', '#ff8a2a', '#c08aff'];
+    for (let k = 0; k < 3; k++) {
+      const c = cols[k % cols.length];
+      // T-Shirt
+      g.fillStyle = c; roundRect(g, 70 + k * 76, 170, 58, 74, 10); g.fill();
+      g.fillRect(52 + k * 76, 176, 18, 34); g.fillRect(128 + k * 76, 176, 18, 34);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(88 + k * 76, 170, 10, 10);
+      const c2 = cols[(k + 3) % cols.length];
+      g.fillStyle = c2; roundRect(g, 380 + k * 76, 200, 58, 120, 12); g.fill();
+    }
+    g.fillStyle = '#fff'; g.font = '900 52px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KLAMOTTEN', w / 2, 56);
+    g.fillStyle = '#2a1030'; g.fillRect(0, h - 30, w, 30);
+  });
+  const shopPlane = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.7), new THREE.MeshStandardMaterial({ map: shopFace, emissiveMap: shopFace, emissive: 0xffffff, emissiveIntensity: .55, roughness: .4 }));
+  shopPlane.position.set(0, 2.2, 2.32); shop.add(shopPlane);
+  const shopSp = makeLabelSprite('👕 KLAMOTTEN-SHOP', { size: 52, scaleX: 3.3, scaleY: .62, bg: 'rgba(40,10,50,.95)', border: '#ff7ac8', color: '#ffe9f6' }); shopSp.position.set(0, 5.0, 2.5); shop.add(shopSp);
+  const shopGlow = makeGlow('rgba(255,120,210,1)', 7, .32); shopGlow.position.set(0, 2.3, 2.9); shop.add(shopGlow);
+  const shopL = new THREE.PointLight(0xff8ad8, 1.3, 14, 1.5); shopL.position.set(0, 3.2, 4.2); shop.add(shopL);
+  // Kleiderständer vor dem Shop
+  for (const sx of [-1, 1]) { const pole = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.7, 8), goldMat); pole.position.set(-2.0 + sx * 1.3, .85, 5.0); shop.add(pole); }
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 2.7, 8), goldMat); bar.rotation.z = Math.PI / 2; bar.position.set(-2.0, 1.68, 5.0); shop.add(bar);
+  [0xff4fa3, 0xffd23a, 0x35c7e0, 0x4fe08a, 0x7a4aee].forEach((c, i) => { const cl = new THREE.Mesh(new THREE.BoxGeometry(.34, .8, .09), personMat(c, .8)); cl.position.set(-3.0 + i * .5, 1.22, 5.0); shop.add(cl); });
+
+  // GADGET-STAND (rechts an der Fassade)
+  const gad = new THREE.Group(); gad.position.set(10, 0, -12.4); S.add(gad);
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.15, 1.3), new THREE.MeshStandardMaterial({ color: 0x10203a, roughness: .45, metalness: .5 })); counter.position.y = .58; gad.add(counter);
+  const cTop = new THREE.Mesh(new THREE.BoxGeometry(3.6, .1, 1.5), new THREE.MeshStandardMaterial({ color: 0x0a3a4a, emissive: 0x1fd8ff, emissiveIntensity: 1.0, roughness: .35 })); cTop.position.y = 1.2; gad.add(cTop);
+  for (const sx of [-1.55, 1.55]) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3.2, 8), goldMat); pl.position.set(sx, 1.6, -0.4); gad.add(pl); }
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.9, .22, 2.0), new THREE.MeshStandardMaterial({ color: 0x1a0d2e, roughness: .5 })); canopy.position.set(0, 3.25, -0.1); canopy.rotation.x = 0.14; gad.add(canopy);
+  const gadSp = makeLabelSprite('🎮 GADGETS', { size: 56, scaleX: 3.1, scaleY: .64, bg: 'rgba(6,18,34,.96)', border: '#35f0ff', color: '#c9fbff' }); gadSp.position.set(0, 3.75, 0.3); gad.add(gadSp);
+  const gadSub = makeLabelSprite('DOPPEL-EINSATZ · ×2 ×3 ×10', { size: 40, scaleX: 3.2, scaleY: .44, bg: 'rgba(30,20,4,.95)', border: '#ffd24a', color: '#ffe9a8' }); gadSub.position.set(0, 1.72, 0.72); gad.add(gadSub);
+  // Gadget-Auslage: drei leuchtende Würfel
+  [['×2', 0x7dffb0], ['×3', 0xffd23a], ['×10', 0xff7ac8]].forEach(([tx, col], i) => {
+    const bx = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .5), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .55, roughness: .35 })); bx.position.set(-1.0 + i * 1.0, 1.52, .2); bx.rotation.y = .5; gad.add(bx);
+  });
+  const gadGlow = makeGlow('rgba(60,220,255,1)', 6.4, .36); gadGlow.position.set(0, 1.7, 1.0); gad.add(gadGlow);
+  const gadL = new THREE.PointLight(0x4fe0ff, 1.3, 13, 1.5); gadL.position.set(0, 2.6, 2.4); gad.add(gadL);
+  const gadgetVendor = makePerson(0x1a3a6a, SKIN[1], { arms: 'down', pants: 0x12141c, tie: false, mood: 'happy', style: 2, cap: 0x35c7e0 });
+  gadgetVendor.scale.setScalar(1.0); gadgetVendor.position.set(-2.3, 0.02, -11.4); gadgetVendor.rotation.y = 0.5; S.add(gadgetVendor);
+
+  // Springbrunnen
+  const fnt = new THREE.Group(); fnt.position.set(-7, 0, 8.0); S.add(fnt);
+  const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.2, .55, 32), new THREE.MeshStandardMaterial({ color: 0x8a8496, roughness: .8 })); basin.position.y = .28; fnt.add(basin);
+  const water = new THREE.Mesh(new THREE.CircleGeometry(1.95, 32), new THREE.MeshStandardMaterial({ color: 0x1a6ab0, roughness: .1, metalness: .3, emissive: 0x0a3a7a, emissiveIntensity: .6, transparent: true, opacity: .9 })); water.rotation.x = -Math.PI / 2; water.position.y = .57; fnt.add(water);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.22, .34, 1.5, 16), new THREE.MeshStandardMaterial({ color: 0x9a94a6, roughness: .7 })); ped.position.y = 1.2; fnt.add(ped);
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.8, .3, .28, 20), new THREE.MeshStandardMaterial({ color: 0x9a94a6, roughness: .7 })); bowl.position.y = 2.0; fnt.add(bowl);
+  const fGlow = makeGlow('rgba(120,200,255,1)', 4.4, .4); fGlow.position.y = 1.6; fnt.add(fGlow);
+  const fL = new THREE.PointLight(0x6ac8ff, 1.0, 12, 1.6); fL.position.set(0, 2.6, 0); fnt.add(fL);
+
+  // Palmen
+  for (const [x, z, s] of [[-14.5, -4.5, 1.15], [14.5, -4.5, 1.15], [-15.2, 6.5, 1.05], [15.2, 12.5, 1.1], [-14.2, 15.5, 1.0], [13.8, 19.5, 1.05], [-8.5, 20.5, 1.0], [8.0, 21.5, 1.0]]) { const p = makePalm(s); p.position.set(x, 0, z); S.add(p); }
+
+  // Laternen
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x24222e, roughness: .5, metalness: .6 });
+  for (const [lx, lz] of [[-4.6, -3.5], [4.6, -3.5], [-3.4, 14.5], [10.5, 17.5], [-11, 0.5], [12, 1.5]]) {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, .5, 12), metalMat); base.position.set(lx, .25, lz); S.add(base);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .09, 4.3, 12), metalMat); pole.position.set(lx, 2.5, lz); S.add(pole);
+    const glassL = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .42, 6), new THREE.MeshBasicMaterial({ color: 0xffe6b0 })); glassL.position.set(lx, 4.8, lz); S.add(glassL);
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(.34, .26, 6), metalMat); hood.position.set(lx, 5.12, lz); S.add(hood);
+    const gl = makeGlow('rgba(255,200,120,1)', 2.6, .55); gl.position.set(lx, 4.8, lz); S.add(gl);
+    const pl = new THREE.PointLight(0xffc27a, 1.0, 17, 1.5); pl.position.set(lx, 4.4, lz); S.add(pl);
+  }
+
+  // Das berühmte Willkommensschild am Hofeingang
+  const ws = makeWelcomeSign(9.0, 3.9); ws.position.set(-12.4, 4.6, 17.5); ws.rotation.y = 0.55; S.add(ws);
+  for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, 3.6, 10), metalMat); p.position.set(-12.4 + sx * 2.6 * Math.cos(0.55), 1.8, 17.5 - sx * 2.6 * Math.sin(0.55)); S.add(p); }
+  const wsL = new THREE.PointLight(0xfff0d0, .9, 14, 1.6); wsL.position.set(-11.6, 4.4, 18.6); S.add(wsL);
+
+  // Himmel-Licht
+  S.add(new THREE.HemisphereLight(0x8088d8, 0x2a2034, .9));
+  S.add(new THREE.AmbientLight(0x5a588a, .55));
+  const moon = new THREE.DirectionalLight(0x9fb4ff, .5); moon.position.set(-8, 16, 8); S.add(moon);
+
+  // Limousine (kommt von hinten angefahren) + Fahrer
+  const { g, wheels } = makeLimoMesh();
+  g.position.set(YARD_LIMO.x, 0.02, YARD_LIMO.farZ); g.rotation.y = Math.PI; g.visible = false;
+  S.add(g);
+  YARD.limo = g; YARD.wheels = wheels;
+  const drv = new THREE.Group();
+  const man = makePerson(0x14141c, 0xa9cf82, { arms: 'down', mood: 'angry', pants: 0x12121a, shoes: 0x0a0a0e, hair: 0x14121a, style: 1, blazer: true, tie: true, tieColor: 0x9a1428, stars: true, trim: 0xffd23a, hat: 'fedora', hatColor: 0x101014, shades: true, chain: true });
+  man.scale.setScalar(1.08); drv.add(man);
+  drv.position.set(YARD_LIMO.x - 1.35, 0, YARD_LIMO.stopZ - 0.4); drv.rotation.y = 0.6; drv.visible = false;
+  S.add(drv); YARD.drv = drv;
+  YARD.bubble = makeLabelSprite('STEIG EIN!', { size: 48, scaleX: 2.0, scaleY: .5, bg: 'rgba(44,8,16,.95)', border: '#ff5a70', color: '#ffe1e5' });
+  YARD.bubble.position.set(0, 2.45, 0); YARD.bubble.visible = false; drv.add(YARD.bubble);
+  const lampL = new THREE.PointLight(0xff3cd0, 1.2, 9, 1.8); lampL.position.set(0, .8, 0); g.add(lampL);
+}
+function yardLimoSet(s) {
+  const g = YARD.limo; if (!g) return;
+  YARD.state = s; YARD.t = 0;
+  if (s === 'off') { g.visible = false; if (YARD.drv) YARD.drv.visible = false; return; }
+  g.visible = true; if (YARD.drv) YARD.drv.visible = true;
+  g.position.set(YARD_LIMO.x, 0.02, s === 'arrive' ? YARD_LIMO.farZ : YARD_LIMO.stopZ);
+  if (YARD.bubble) YARD.bubble.visible = (s === 'wait');
+}
+function yardUpdate(dt, t) {
+  const g = YARD.limo;
+  if (!g || !g.visible) return;
+  if (YARD.state === 'arrive') {
+    YARD.t += dt; const k = clamp(YARD.t / 3.4, 0, 1);
+    g.position.z = lerp(YARD_LIMO.farZ, YARD_LIMO.stopZ, easeOut(k));
+    if (YARD.wheels) YARD.wheels.forEach(w => { w.rotation.x += dt * 14 * (1 - k * 0.7); });
+    if (k >= 1) { YARD.state = 'wait'; YARD.t = 0; if (YARD.bubble) YARD.bubble.visible = true; }
+  } else if (YARD.state === 'leave') {
+    YARD.t += dt; const k = clamp(YARD.t / 2.8, 0, 1);
+    g.position.z = lerp(YARD_LIMO.stopZ, YARD_LIMO.farZ, k * k);
+    if (YARD.wheels) YARD.wheels.forEach(w => { w.rotation.x += dt * 14; });
+    if (k >= 1) yardLimoSet('off');
+  } else if (YARD.state === 'wait') {
+    g.position.y = 0.02 + Math.sin(t * 6) * 0.004;
+  }
+}
+
+/* =====================================================================
+   ZUHAUSE – Wohnung mit Umkleide (nur hier!) – Shop und Gadgets sind draußen auf dem Hof
    ===================================================================== */
 const HOME = { shopG: null, closetG: null, gadgetG: null, charG: null, char: null, walk: null, pop: 0, cx: -0.55, cz: 0.7, ry: 0.14, t: 0 };
 const HOME_CHAR = { x: -0.55, z: 0.7 };
@@ -5702,6 +6216,7 @@ function buildHome() {
   srSp.position.set(0, 2.14, 0.1); sr.add(srSp);
   const srGlow = makeGlow('rgba(255,120,210,1)', 2.0, .3); srGlow.position.set(0, 1.3, 0.4); sr.add(srGlow);
   const srHit = new THREE.Mesh(new THREE.BoxGeometry(1.75, 2.05, 0.6), new THREE.MeshBasicMaterial({ visible: false })); srHit.position.set(0, 1.03, 0.05); srHit.userData.spot = 'shop'; sr.add(srHit);
+  sr.visible = false;            // Klamotten gibt es draußen auf dem Hof im Shop
   HOME.shopG = sr;
 
   // Gadget-Automat (rechts vorn)
@@ -5728,6 +6243,7 @@ function buildHome() {
   gsSp.position.set(0, 2.32, 0.1); gs.add(gsSp);
   const gsGlow = makeGlow('rgba(60,220,255,1)', 2.1, .34); gsGlow.position.set(0, 1.3, 0.45); gs.add(gsGlow);
   const gsHit = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.1, 0.64), new THREE.MeshBasicMaterial({ visible: false })); gsHit.position.set(0, 1.05, 0); gsHit.userData.spot = 'gadget'; gs.add(gsHit);
+  gs.visible = false;            // Gadgets gibt es draußen auf dem Hof am Gadget-Stand
   HOME.gadgetG = gs;
 
   // Sitzsack + kleiner Tisch mit Pizza (vorn links)
@@ -5961,11 +6477,19 @@ const FP = {
   x: 0, z: 10.6, yaw: 0, pitch: 0, vx: 0, vz: 0, bobT: 0, moving: 0,
   keys: {}, joy: { id: null, ox: 0, oy: 0, x: 0, y: 0 }, look: { id: null, x: 0, y: 0, moved: 0 },
   drag: null, touch: false, target: null, vm: null, itemG: null, handR: null,
-  hallPos: { x: 0, z: 10.6, yaw: 0, pitch: 0 }, homePos: { x: -3.25, z: 2.45, yaw: -Math.PI / 2, pitch: 0 },
+  hallLevel: 0,                  // 0 = Empfang, 1 = erster Floor, 2 = zweiter Floor
+  hallPos: [{ x: 0, z: 6.8, yaw: 0, pitch: 0 }, { x: 0, z: 17.0, yaw: 0, pitch: 0 }, { x: 0, z: 17.0, yaw: 0, pitch: 0 }],
+  yardPos: { x: 0, z: 16.5, yaw: 0, pitch: 0 }, homePos: { x: -3.25, z: 2.45, yaw: -Math.PI / 2, pitch: 0 },
   hintUntil: 0, seenTouch: false, lastKey: 'H', lastUi: '', lastTag: '', lastPrompt: null
 };
 const FP_MOVE_KEYS = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
-function fpWalkMode() { return mode === 'lobby' || mode === 'home'; }
+function fpWalkMode() { return mode === 'lobby' || mode === 'home' || mode === 'yard'; }
+/* Wo du gerade stehst (zum Merken der Position) */
+function fpCurPos() {
+  if (mode === 'home') return FP.homePos;
+  if (mode === 'yard') return FP.yardPos;
+  return FP.hallPos[FP.hallLevel] || FP.hallPos[1];
+}
 function fpBlocked() {
   if (fading || camAnim) return true;
   const m = $('#modal'); if (m && !m.classList.contains('hidden')) return true;
@@ -6053,6 +6577,7 @@ function takeItem(id) {
 }
 function dropItem() {
   const it = heldItem(); if (!it || !fpWalkMode() || fpBlocked()) return;
+  if (mode === 'yard') { toast(`${it.icon} ${it.name} bleibt in der Hand – ablegen geht im Casino oder zu Hause.`); return; }
   fpItemDropSpot(it);
   state.item = null; save(); sfx('click');
   toast(`${it.icon} ${it.name} abgelegt.`);
@@ -6060,9 +6585,12 @@ function dropItem() {
 }
 
 /* ---------- Kollision: Tische, Säulen, Möbel, Wände ---------- */
-const FP_HALL_COLS = [[-13.5, -12.6], [13.5, -12.6], [-15.5, 1.5], [15.5, 1.5], [-13.5, 10.5], [13.5, 10.5], [-17.2, -6], [17.2, -6], [-10.5, 9.6], [10.5, 9.6]];
+const FP_HALL_COLS = [[-13.5, -12.6], [13.5, -12.6], [-15.5, 1.5], [15.5, 1.5], [-13.5, 10.5], [13.5, 10.5], [-17.2, -6], [17.2, -6], [-16.8, 12.5], [16.8, 12.5]];
 const FP_HOME_CIRCLES = [[-1.55, 2.3, 0.78], [-2.7, 2.15, 0.8], [1.5, -2.12, 0.55]];
-const FP_HOME_RECTS = [[1.88, -1.52, 3.72, 0.16], [2.1, -2.62, 3.55, -1.86], [-3.42, -1.3, -2.72, 0.7], [1.86, 0.46, 2.54, 1.54], [-0.98, -2.7, 1.08, -2.12]];
+const FP_HOME_RECTS = [[1.88, -1.52, 3.72, 0.16], [2.1, -2.62, 3.55, -1.86], [-0.98, -2.7, 1.08, -2.12]];
+/* Hof: Brunnen, Palmen, Laternen, Palmen am Rand */
+const FP_YARD_CIRCLES = [[-7, 8.0, 2.45], [-14.5, -4.5, 0.55], [14.5, -4.5, 0.55], [-15.2, 6.5, 0.55], [15.2, 12.5, 0.55], [-14.2, 15.5, 0.55], [13.8, 19.5, 0.55], [-8.5, 20.5, 0.55], [8.0, 21.5, 0.55], [-4.6, -3.5, 0.35], [4.6, -3.5, 0.35], [-3.4, 14.5, 0.35], [10.5, 17.5, 0.35], [-11, 0.5, 0.35], [12, 1.5, 0.35], [-10.2, 16.1, 0.35], [-14.6, 18.9, 0.35], [-3.9, -14.3, 0.5], [7.7, -11.4, 0.5]];
+const FP_YARD_RECTS = [[-13.5, -14.9, -6.5, -10.3], [-13.6, -8.3, -10.4, -6.9], [8.1, -13.6, 11.9, -11.4]];
 function fpPushCircle(x, z, cx, cz, r) {
   const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
   if (d >= r) return [x, z];
@@ -6078,6 +6606,7 @@ function fpPushRect(x, z, x0, z0, x1, z1, pad) {
 }
 function fpCollideHall(x, z) {
   for (const d of tableDefs) {
+    if (d.floor !== FP.hallLevel) continue;
     const dx = x - d.pos[0], dz = z - d.pos[1];
     const c = Math.cos(d.rotY), s = Math.sin(d.rotY);
     let lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -6085,7 +6614,22 @@ function fpCollideHall(x, z) {
     if (k < 1) { const kk = 1 / Math.max(k, 1e-4); lx *= kk; lz *= kk; x = d.pos[0] + lx * c + lz * s; z = d.pos[1] - lx * s + lz * c; }
   }
   for (const [cx, cz] of FP_HALL_COLS) [x, z] = fpPushCircle(x, z, cx, cz, 0.85);
-  return [clamp(x, -18.6, 18.6), clamp(z, -15.4, 18.4)];
+  // Empfang ist kleiner als die Floors; im Empfang steht der Aufzug hinten (z = -8.3).
+  if (FP.hallLevel === 0) {
+    x = clamp(x, -10.9, 10.9); z = clamp(z, -6.5, 9.7);
+    for (const [cx, cz] of [[-9.6, -6.6], [9.6, -6.6], [-9.6, 8.2], [9.6, 8.2]]) [x, z] = fpPushCircle(x, z, cx, cz, 0.6);
+    return [x, z];
+  }
+  for (const sx of [-1, 1]) [x, z] = fpPushRect(x, z, sx > 0 ? 2.6 : -3.6, 18.4, sx > 0 ? 3.6 : -2.6, 20.2, 0.35);   // Aufzugsrahmen
+  return [clamp(x, -18.6, 18.6), clamp(z, -15.4, 17.7)];
+}
+function fpCollideYard(x, z) {
+  x = clamp(x, -15.6, 15.6); z = clamp(z, -14.2, 22.6);
+  for (const r of FP_YARD_RECTS) [x, z] = fpPushRect(x, z, r[0], r[1], r[2], r[3], 0.35);
+  for (const c of FP_YARD_CIRCLES) [x, z] = fpPushCircle(x, z, c[0], c[1], c[2]);
+  // Die Limo, solange sie auf dem Hof steht
+  if (YARD.limo && YARD.limo.visible) [x, z] = fpPushRect(x, z, 4.1, YARD.limo.position.z - 3.8, 6.3, YARD.limo.position.z + 3.8, 0.35);
+  return [clamp(x, -15.6, 15.6), clamp(z, -14.2, 22.6)];
 }
 function fpCollideHome(x, z) {
   x = clamp(x, -3.86, 3.86); z = clamp(z, -2.34, 3.58);
@@ -6098,15 +6642,22 @@ function fpCollideHome(x, z) {
 function fpSpots(kind) {
   const out = [];
   if (kind === 'lobby') {
-    for (const d of tableDefs) { if (GAMES[d.id]) out.push({ kind: 'table', id: d.id, x: d.pos[0], z: d.pos[1], r: 3.0, label: `${d.ico} ${d.name} spielen` }); }
+    for (const d of tableDefs) { if (d.floor === FP.hallLevel && GAMES[d.id]) out.push({ kind: 'table', id: d.id, x: d.pos[0], z: d.pos[1], r: 3.0, label: `${d.ico} ${d.name} spielen` }); }
+    if (FP.hallLevel === 0) out.push({ kind: 'yardDoor', x: 0, z: 10.2, r: 2.3, label: '🚪 Raus auf den Hof' });
+    out.push({ kind: 'elevator', id: 'e' + FP.hallLevel, x: 0, z: FP.hallLevel === 0 ? -7.4 : 19.0, r: 2.4, label: '🛗 Aufzug · Taste drücken' });
+  } else if (kind === 'yard') {
+    for (const [k, lab] of [['casinoDoor', '🎰 Ins Casino gehen'], ['shop', '👕 Klamotten-Shop öffnen'], ['gadget', '🎮 Gadget-Stand öffnen']]) {
+      const s = YARD_SPOTS[k]; out.push({ kind: k, x: s.x, z: s.z, r: s.r, label: lab });
+    }
+    // Die Limo kann man nur benutzen, wenn sie auf dem Hof steht.
+    if (YARD.state === 'wait') { const s = YARD_SPOTS.limo; out.push({ kind: 'limo', x: s.x, z: s.z, r: s.r, label: '🚘 In die Limo einsteigen' }); }
   } else if (kind === 'home') {
     out.push({ kind: 'closet', x: 2.3, z: -1.95, r: 1.7, label: '🚪 Umkleide öffnen' });
-    out.push({ kind: 'shop', x: -2.1, z: -0.3, r: 1.6, label: '🛍️ Style-Shop öffnen' });
-    out.push({ kind: 'gadget', x: 1.35, z: 1.0, r: 1.7, label: '🎮 Gadget-Shop öffnen' });
-    out.push({ kind: 'door', x: -3.7, z: 2.45, r: 1.25, label: '🎰 Ins Casino gehen' });
+    out.push({ kind: 'door', x: -3.7, z: 2.45, r: 1.25, label: '🚪 Raus auf den Hof' });
     out.push({ kind: 'friend', x: 0.05, z: -2.25, r: 1.5, label: `📺 Freund-Modus: ${state.friend ? 'An' : 'Aus'}` });
   }
-  const key = kind === 'lobby' ? 'hall' : 'home';
+  const key = kind === 'lobby' ? (FP.hallLevel === 1 ? 'hall' : '') : kind === 'home' ? 'home' : '';
+  if (!key) return out;
   const held = heldItem();
   for (const it of ITEMS) {
     if (it.taken || it.sceneKey !== key) continue;
@@ -6132,7 +6683,7 @@ function fpTickPrompt() {
     const dx = s.x - FP.x, dz = s.z - FP.z, d = Math.hypot(dx, dz);
     if (d >= s.r) continue;
     // Nur was vor dir liegt (die Tür ist immer benutzbar, damit du sicher hinauskommst).
-    if (s.kind !== 'door' && d > 0.15 && (dx * fx + dz * fz) / d < 0.15) continue;
+    if (s.kind !== 'door' && s.kind !== 'yardDoor' && d > 0.15 && (dx * fx + dz * fz) / d < 0.15) continue;
     if (d < bd) { bd = d; best = s; }
   }
   FP.target = best; fpSetPrompt(best);
@@ -6143,6 +6694,14 @@ function fpInteract() {
   if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
   if (s.kind === 'table') { sfx('click'); enterGame(s.id, true); return true; }
   if (s.kind === 'item') { takeItem(s.id); return true; }
+  if (s.kind === 'elevator') { sfx('click'); openElevator(); return true; }
+  if (s.kind === 'yardDoor') { sfx('click'); goYard('casino'); return true; }
+  if (mode === 'yard') {
+    if (s.kind === 'casinoDoor') { sfx('click'); enterCasino(); return true; }
+    if (s.kind === 'shop') { sfx('click'); openShop(); return true; }
+    if (s.kind === 'gadget') { sfx('click'); openGadgetShop(); return true; }
+    if (s.kind === 'limo') { sfx('click'); enterLimo(); return true; }
+  }
   if (mode === 'home') {
     if (s.kind === 'closet') { openCloset(); return true; }
     if (s.kind === 'shop') { sfx('click'); openShop(); return true; }
@@ -6155,7 +6714,7 @@ function fpInteract() {
 
 /* ---------- Kamera der ersten Person ---------- */
 function fpEnter(kind) {
-  const p = kind === 'home' ? FP.homePos : FP.hallPos;
+  const p = kind === 'home' ? FP.homePos : kind === 'yard' ? FP.yardPos : (FP.hallPos[FP.hallLevel] || FP.hallPos[1]);
   FP.x = p.x; FP.z = p.z; FP.yaw = p.yaw; FP.pitch = p.pitch || 0;
   FP.vx = 0; FP.vz = 0; FP.moving = 0; FP.bobT = 0; FP.target = null; FP.lastKey = '';
   fpResetInput();
@@ -6189,15 +6748,14 @@ function fpUpdate(dt, t) {
   FP.vx += (tvx - FP.vx) * k; FP.vz += (tvz - FP.vz) * k;
   if (Math.abs(FP.vx) < 0.01 && Math.abs(FP.vz) < 0.01) { FP.vx = 0; FP.vz = 0; }
   let nx = FP.x + FP.vx * dt, nz = FP.z + FP.vz * dt;
-  if (mode === 'lobby') [nx, nz] = fpCollideHall(nx, nz); else [nx, nz] = fpCollideHome(nx, nz);
+  if (mode === 'lobby') [nx, nz] = fpCollideHall(nx, nz); else if (mode === 'yard') [nx, nz] = fpCollideYard(nx, nz); else [nx, nz] = fpCollideHome(nx, nz);
   FP.x = nx; FP.z = nz;
   const mv = clamp(Math.hypot(FP.vx, FP.vz) / sp, 0, 1);
   FP.moving += (mv - FP.moving) * Math.min(1, dt * 9);
   if (FP.moving > 0.04) FP.bobT += dt * (6.4 + 2.2 * FP.moving);
   camera.position.set(FP.x, FP_EYE + Math.sin(FP.bobT * 2) * 0.022 * FP.moving, FP.z);
   camera.rotation.set(FP.pitch, FP.yaw, Math.sin(FP.bobT) * 0.004 * FP.moving);
-  if (mode === 'lobby') { FP.hallPos.x = FP.x; FP.hallPos.z = FP.z; FP.hallPos.yaw = FP.yaw; FP.hallPos.pitch = FP.pitch; }
-  else { FP.homePos.x = FP.x; FP.homePos.z = FP.z; FP.homePos.yaw = FP.yaw; FP.homePos.pitch = FP.pitch; }
+  const cp = fpCurPos(); cp.x = FP.x; cp.z = FP.z; cp.yaw = FP.yaw; cp.pitch = FP.pitch;
   fpTickPrompt();
 }
 
@@ -6254,14 +6812,14 @@ function fpCanvasMove(e) {
     } else if (e.pointerId === FP.look.id) {
       const dx = e.clientX - FP.look.x, dy = e.clientY - FP.look.y;
       FP.look.x = e.clientX; FP.look.y = e.clientY; FP.look.moved += Math.abs(dx) + Math.abs(dy);
-      if (!fpBlocked()) fpLook(dx * 0.0045, dy * 0.0045);
+      if (!fpBlocked()) fpLook(dx * 0.0068, dy * 0.0068);
     }
   } else if (document.pointerLockElement === canvas) {
-    if (!fpBlocked()) fpLook(e.movementX * 0.0024, e.movementY * 0.0024);
+    if (!fpBlocked()) fpLook(e.movementX * 0.0036, e.movementY * 0.0036);
   } else if (FP.drag && e.pointerId === FP.drag.id) {
     const dx = e.clientX - FP.drag.x, dy = e.clientY - FP.drag.y;
     FP.drag.x = e.clientX; FP.drag.y = e.clientY; FP.drag.moved += Math.abs(dx) + Math.abs(dy);
-    if (!fpBlocked()) fpLook(dx * 0.0045, dy * 0.0045);
+    if (!fpBlocked()) fpLook(dx * 0.0068, dy * 0.0068);
   }
 }
 function fpCanvasUp(e, cancelled) {
@@ -6374,7 +6932,8 @@ function fpFrame(dt, t) {
     if (!p.g || !p.g.visible) continue;
     p.mesh.rotation.y = t * 1.3 + p.spin; p.mesh.position.y = 1.02 + Math.sin(t * 2.1 + p.spin) * 0.05;
     // Das Schild über dem Item verschwindet, wenn du direkt davorstehst (dann zeigt es der Benutzen-Knopf).
-    if (p.lab) p.lab.visible = !(walk && Math.hypot(FP.x - p.x, FP.z - p.z) < 2.7);
+    const here = (p.sceneKey === 'home' && mode === 'home') || (p.sceneKey === 'hall' && mode === 'lobby' && FP.hallLevel === 1);
+    if (p.lab) p.lab.visible = !(here && Math.hypot(FP.x - p.x, FP.z - p.z) < 2.7);
   }
 }
 
@@ -6491,30 +7050,73 @@ function stUpdate(dt, t) {
   stUpdateLimo(dt, t);
 }
 
-/* ---------- Casino verlassen → Straße: die Limo fährt vor ---------- */
-function goStreet() {
-  if (mode === 'street' || mode === 'limo') return;
+/* ---------- Casino verlassen → Hof: die Limo fährt ein, wenn sie kommt ---------- */
+function goYard(origin) {
+  if (mode === 'yard' || mode === 'limo' || mode === 'dead' || mode === 'pit') return;
   if (activeGame) leaveCurrentGame();
   camAnim = null; lobbySway = 0;
   fadeTo(() => {
-    mode = 'street'; activeScene = streetScene;
-    ['#lobbyPanel', '#gamePanel', '#homePanel', '#limoPanel', '#modal'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
+    if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+    mode = 'yard'; activeScene = yardScene;
+    ['#lobbyPanel', '#gamePanel', '#homePanel', '#limoPanel', '#modal', '#streetPanel'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
     stClosetReset();
-    $('#streetPanel').classList.remove('hidden');
-    streetT = 0;
-    camera.position.set(ST_CAM.x, ST_CAM.y, ST_CAM.z);
-    camLook.set(ST_CAM.lx, ST_CAM.ly, ST_CAM.lz);
-    camera.lookAt(camLook);
-    ST.hoverT = 0; canvas.style.cursor = '';
+    // Du kommst aus dem Casino-Tor (oder von zu Hause über den Hofeingang).
+    if (origin === 'home') { FP.yardPos.x = 0; FP.yardPos.z = 16.5; FP.yardPos.yaw = 0; FP.yardPos.pitch = 0; }
+    else { FP.yardPos.x = 0; FP.yardPos.z = -12.4; FP.yardPos.yaw = Math.PI; FP.yardPos.pitch = 0; }
+    // Limo: kommt sie gerade (LIMO.phase === 'wait'), fährt sie jetzt auf den Hof.
+    if (LIMO.phase === 'wait' && !LIMO.dead) yardLimoSet('arrive'); else yardLimoSet('off');
     limoTxtCache = '';
-    stLimoSet('off');
-    if (LIMO.phase === 'evening' && !LIMO.dead) limoArrive('leave');
-    else if (LIMO.phase === 'wait') stLimoSet('wait');
-    updateHud(); stUpdateHud();
-    stMsg(LIMO.phase === 'wait'
-      ? 'Die Limo hält am Bordstein. Steig ein – der Don will sein Geld.'
-      : 'Die Straße vor dem Royal Vegas. Um 3:00 Uhr holt dich die Limo ab.');
+    fpEnter('yard'); fpHintStart();
+    updateHud(); limoUpdateHud();
+    setTimeout(() => {
+      if (mode !== 'yard' || LIMO.dead) return;
+      if (LIMO.phase === 'evening') toast('🌙 Abend in Las Vegas! Um 3:00 Uhr holt dich die Limo. Steig dann von selbst ein.', 'gold');
+      else if (LIMO.phase === 'wait') toast('🚘 Die Limo fährt vor. Steig ein – im Auto sagt dir der Don, wie viel er will.', 'gold');
+    }, 700);
   });
+}
+
+/* ---------- Vom Hof ins Casino (Empfang mit dem großen Aufzug) ---------- */
+function enterCasino() {
+  if (mode !== 'yard' || LIMO.dead) return;
+  FP.hallLevel = 0;
+  FP.hallPos[0] = { x: 0, z: 7.0, yaw: 0, pitch: 0 };
+  goLobby();
+}
+
+/* ---------- Aufzug: Taste drücken und in den gewählten Floor fahren ---------- */
+function gotoFloor(n) {
+  n = clamp(n | 0, 0, 2);
+  if (mode !== 'lobby') return;
+  closeModal();
+  sfx('elev');
+  fadeTo(() => {
+    FP.hallLevel = n;
+    FP.hallPos[n] = n === 0 ? { x: 0, z: -4.4, yaw: Math.PI, pitch: 0 } : { x: 0, z: 17.0, yaw: 0, pitch: 0 };
+    activeScene = floorScene(n);
+    fpEnter('lobby');
+    updateHud();
+    toast(n === 0 ? '🛗 Empfang' : n === 1 ? '🛗 Erster Floor – Roulette, Slots, Kugelfall und Glücksrad.' : '🛗 Zweiter Floor – Blackjack, Poker, Baccarat und Craps.', 'gold');
+  });
+}
+function openElevator() {
+  if (mode !== 'lobby') return;
+  if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+  fpResetInput();
+  const cur = FP.hallLevel;
+  const row = (n, ico, title, sub) => `<button class="btn ${n === cur ? 'ghost' : 'green'} big" data-elev="${n}" ${n === cur ? 'disabled' : ''} style="width:100%;justify-content:flex-start;text-align:left;margin-bottom:8px">${ico} <span>${title}<br><small style="opacity:.8;font-weight:400">${sub}</small></span></button>`;
+  openModal(`
+    <div class="m-ico">🛗</div>
+    <h2>Großer Aufzug</h2>
+    <p>Drücke die Taste nach oben. Oben sind die Spiele über den ganzen Floor verteilt.</p>
+    <div style="max-width:430px;margin:0 auto">
+      ${row(0, '▼', 'Empfang', cur === 0 ? 'Du bist hier' : 'Eingang · Hof, Klamotten-Shop, Gadgets')}
+      ${row(1, '▲', '1. Stock · Erster Floor', 'Roulette · Slots · Kugelfall · Glücksrad')}
+      ${row(2, '▲', '2. Stock · Zweiter Floor', 'Blackjack · Poker · Baccarat · Craps')}
+    </div>
+    <div class="row center" style="margin-top:10px"><button class="btn ghost small" id="elevClose">Tür zu</button></div>`);
+  $$('[data-elev]', $('#modalBox')).forEach(b => { b.onclick = () => { if (b.disabled) return; gotoFloor(+b.dataset.elev); }; });
+  const cl = $('#elevClose'); if (cl) cl.onclick = () => { closeModal(); sfx('click'); };
 }
 
 /* ---------- Einsteigen: ab in die Limousine ---------- */
@@ -6529,7 +7131,7 @@ function enterLimo(forced) {
     mode = 'limo'; activeScene = limoScene;
     if (activeGame) leaveCurrentGame();
     ['#lobbyPanel', '#gamePanel', '#streetPanel', '#homePanel', '#modal'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
-    stClosetReset();
+    stClosetReset(); yardLimoSet('off');
     $('#limoPanel').classList.remove('hidden');
     limoCarReset();
     camera.position.set(LIMO_CAM.x, LIMO_CAM.y, LIMO_CAM.z);
@@ -6566,7 +7168,7 @@ function homeArrive() {
   if (LIMO.dead) return;
   fadeTo(() => {
     LIMO.stage++; LIMO.clock = CLOCK_START; LIMO.phase = 'home'; LIMO.arrived = false; LIMO.grace = 0; LIMO.shotT = -1;
-    save(); limoTxtCache = '';
+    save(); limoTxtCache = ''; yardLimoSet('off');
     mode = 'home'; activeScene = homeScene; camAnim = null;
     ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal', '#homePanel'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
     stClosetReset();
@@ -6578,18 +7180,14 @@ function homeArrive() {
     setTimeout(() => { if (mode === 'home' && !LIMO.dead) toast('🏠 Zuhause! Der Don hat sein Geld bekommen.', 'gold'); }, 500);
   });
 }
-/* Zuhause → wieder ins Casino (neuer Abend) */
+/* Zuhause → raus auf den Hof (neuer Abend) */
 function goCasinoFromHome() {
   if (mode !== 'home' || ST.closet || LIMO.dead) return;
-  fadeTo(() => {
-    { const hp = $('#homePanel'); if (hp) hp.classList.add('hidden'); }
-    LIMO.phase = 'evening'; LIMO.clock = CLOCK_START; LIMO.grace = 0; LIMO.arrived = false;
-    save(); limoTxtCache = '';
-    // Du kommst durch den Eingang in den Saal.
-    FP.hallPos.x = 0; FP.hallPos.z = 10.6; FP.hallPos.yaw = 0; FP.hallPos.pitch = 0;
-    goLobby();
-    setTimeout(() => { if (mode === 'lobby' && !LIMO.dead) toast('🌙 Abend im Royal Vegas! Um 3:00 holt dich die Limo.', 'gold'); }, 900);
-  });
+  { const hp = $('#homePanel'); if (hp) hp.classList.add('hidden'); }
+  LIMO.phase = 'evening'; LIMO.clock = CLOCK_START; LIMO.grace = 0; LIMO.arrived = false;
+  save(); limoTxtCache = '';
+  // Du gehst aus dem Zimmer auf den Hof vor dem Casino.
+  goYard('home');
 }
 
 function limoKill() {
@@ -6603,6 +7201,7 @@ function limoKill() {
   uiReset(); stClosetReset();
   ['#lobbyPanel', '#gamePanel', '#streetPanel', '#homePanel', '#limoPanel', '#modal'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
   if (ST.limo) stLimoSet('off');
+  yardLimoSet('off');
   limoTxtCache = '';
   limoUpdateHud();
   const st = state.stats;
@@ -6621,7 +7220,7 @@ function newRunAfterDeath() {
   const nm = state.name || 'Gast';
   Object.assign(state, freshState(), { name: nm });
   Object.assign(LIMO, { stage: 0, paid: 0, clock: CLOCK_START, phase: 'evening', arrived: false, grace: 0, dead: false, running: false, shotT: -1, shotFired: false, rideT: 0 });
-  stClosetReset(); stBuildBum(); hallBuildPlayer(); homeBuildChar(); stLimoSet('off');
+  stClosetReset(); stBuildBum(); hallBuildPlayer(); homeBuildChar(); stLimoSet('off'); yardLimoSet('off');
   itemsReset();
   $('#deathScreen').classList.add('hidden');
   PIT.active = false;
@@ -6773,7 +7372,7 @@ function pitUpdate(dt, t) {
 let limoTxtCache = '';
 function fmtTime(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
 function navLabel() {
-  return mode === 'game' ? '🔄 Tisch wechseln' : mode === 'lobby' ? '🚪 Casino verlassen' : mode === 'street' ? '🎰 Casino betreten' : mode === 'home' ? '🎰 Zum Casino' : '';
+  return mode === 'game' ? '🔄 Tisch wechseln' : mode === 'lobby' ? '🚪 Casino verlassen' : mode === 'yard' ? '🎰 Casino betreten' : mode === 'home' ? '🎰 Zum Casino' : '';
 }
 function homeUpdateHud() {
   const b = $('#hmBal'); if (b) b.textContent = fmt(state.balance);
@@ -6810,9 +7409,9 @@ function limoUpdateHud() {
     const gs = Math.ceil(LIMO.grace);
     key = `A|${due}|${gs}|${mode}|${state.balance}|${LIMO.stage}`;
     if (key === limoTxtCache) return; limoTxtCache = key;
-    $('#laSub').innerHTML = `Die Limo wartet. Steig ein – im Auto sagt dir der Don, wie viel er will. In <b>${fmtTime(LIMO.grace)}</b> ist Schluss.`;
+    $('#laSub').innerHTML = `Die Limo wartet auf dem Hof. Steig von selbst ein – im Auto sagt dir der Don, wie viel er will. In <b>${fmtTime(LIMO.grace)}</b> ist Schluss.`;
     const pay = $('#laPay');
-    pay.textContent = mode === 'street' ? '🚘 Einsteigen' : '🏃 Zur Limo';
+    pay.textContent = (mode === 'yard' || mode === 'street') ? '🚘 Einsteigen' : '🏃 Zur Limo';
     pay.disabled = false;
     al.classList.toggle('urgent', LIMO.grace <= 10);
     const sb = $('#stBal'); if (sb) sb.textContent = fmt(state.balance);
@@ -6864,7 +7463,8 @@ function limoArrive(reason) {
     : reason === '3uhr' ? 'Es ist 3:00 Uhr! Die Limo wartet.'
     : 'Die Limousine ist da!';
   toast('🚘 ' + msg, 'loss');
-  if (mode === 'street') stLimoSet('arrive');
+  if (mode === 'yard') yardLimoSet('arrive');
+  else if (mode === 'street') stLimoSet('arrive');
   limoTxtCache = ''; limoUpdateHud(); stUpdateHud();
 }
 
@@ -6898,6 +7498,7 @@ function beginRun(fresh) {
   ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal', '#homePanel'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
   LIMO.running = true; LIMO.dead = false; LIMO.phase = 'home'; LIMO.arrived = false; LIMO.grace = 0; LIMO.clock = CLOCK_START; LIMO.shotT = -1; LIMO.shotFired = false;
   HALL.walk = null; HALL.x = HALL_HOME.x; HALL.z = HALL_HOME.z; HALL.ry = 0.1;
+  yardLimoSet('off'); FP.hallLevel = 0;
   limoTxtCache = '';
   // Du startest an der Wohnungstür und kannst frei herumlaufen.
   FP.homePos.x = -3.25; FP.homePos.z = 2.45; FP.homePos.yaw = -Math.PI / 2; FP.homePos.pitch = 0;
@@ -6929,14 +7530,11 @@ function wireUI() {
   // Einzige Navigation: „Tisch wechseln“ / „Casino verlassen“ / „Casino betreten“ / „Zum Casino“
   $('#btnNav').onclick = () => {
     if (mode === 'game') { sfx('click'); goLobby(); }
-    else if (mode === 'lobby') { sfx('click'); goStreet(); }
-    else if (mode === 'street') { sfx('click'); FP.hallPos.x = 0; FP.hallPos.z = 10.6; FP.hallPos.yaw = 0; FP.hallPos.pitch = 0; goLobby(); }
+    else if (mode === 'lobby') { sfx('click'); goYard('casino'); }
+    else if (mode === 'yard') { sfx('click'); enterCasino(); }
     else if (mode === 'home') { sfx('click'); goCasinoFromHome(); }
   };
   $('#btnMute').onclick = () => { state.muted = !state.muted; updateHud(); save(); toast(state.muted ? 'Ton aus' : 'Ton an'); setAmbience(ambFor(mode), true); };
-  // Straße
-  $('#stEnter').onclick = () => { if (mode === 'street') enterLimo(); };
-  $('#stCasino').onclick = () => { if (mode === 'street') { sfx('click'); FP.hallPos.x = 0; FP.hallPos.z = 10.6; FP.hallPos.yaw = 0; FP.hallPos.pitch = 0; goLobby(); } };
   // Zuhause
   $('#hmCloset').onclick = () => { if (mode === 'home') openCloset(); };
   $('#hmShop').onclick = () => { if (mode === 'home') { sfx('click'); openShop(); } };
@@ -6946,10 +7544,10 @@ function wireUI() {
   // Limousine
   $('#lpPay').onclick = limoPayExact;
   $('#lpNo').onclick = limoShoot;
-  $('#laPay').onclick = () => { if (mode === 'street') enterLimo(); else { closeModal(); goStreet(); } };
+  $('#laPay').onclick = () => { if (mode === 'yard' || mode === 'street') enterLimo(); else { closeModal(); goYard('casino'); } };
   $('#dsRetry').onclick = newRunAfterDeath;
 }
-function ambFor(m) { return (m === 'street' || m === 'pit') ? 'street' : m === 'limo' ? 'car' : 'hall'; }
+function ambFor(m) { return (m === 'yard' || m === 'street' || m === 'pit') ? 'street' : m === 'limo' ? 'car' : 'hall'; }
 
 // Zeiger zur Hand machen, wenn die Limo oder ein Spot unter dem Finger liegt
 canvas.addEventListener('pointermove', e => {
@@ -6995,8 +7593,9 @@ function animate(now) {
       camAnim = null;
       if (d) { try { d(); } catch (err) { console.error(err); } }
     }
-  } else if (mode === 'lobby' || mode === 'home') {
+  } else if (mode === 'lobby' || mode === 'home' || mode === 'yard') {
     fpUpdate(dt, t);                 // Erste Person: laufen mit WASD / Joystick, umsehen mit Maus / Finger
+    yardUpdate(dt, t);               // Limo auf dem Hof
   } else if (mode === 'street') {
     streetT += dt;
     camera.position.set(ST_CAM.x + Math.sin(streetT * 0.45) * 0.1, ST_CAM.y + Math.sin(streetT * 0.9) * 0.03, ST_CAM.z);
@@ -7017,7 +7616,9 @@ function animate(now) {
 function initGame() {
   try {
     buildHall();
-    buildStreet();
+    buildFloor2();
+    buildEntry();
+    buildYard();
     buildHome();
     buildLimoInterior();
     buildPit();
