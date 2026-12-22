@@ -63,16 +63,6 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 .row.center{justify-content:center}
 .sep{height:1px;background:linear-gradient(90deg,transparent,rgba(242,193,78,.3),transparent);margin:10px 0}
 
-/* ---------- Lobby ---------- */
-.table-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
-.tcard{background:linear-gradient(160deg,rgba(60,36,86,.75),rgba(22,12,32,.85));border:1px solid rgba(242,193,78,.25);border-radius:14px;padding:12px;cursor:pointer;color:inherit;text-align:left;display:flex;flex-direction:column;gap:3px;transition:transform .15s,border-color .15s,box-shadow .15s}
-.tcard:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.45),0 0 0 1px rgba(242,193,78,.25) inset}
-.tcard .ico{font-size:24px;line-height:1.1}
-.tcard .tname{font-weight:800;font-size:15px;color:var(--gold2)}
-.tcard .tdesc{font-size:11.5px;color:#c3b8d4;line-height:1.3}
-.tcard .tmin{font-size:11px;margin-top:3px}
-.friend-toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:#e7ddf5;cursor:pointer}
-.friend-toggle input{width:17px;height:17px;accent-color:#f2c14b}
 
 /* ---------- Chips ---------- */
 .chip-btn{width:44px;height:44px;border-radius:50%;font-weight:900;font-size:13px;cursor:pointer;border:3px dashed rgba(255,255,255,.75);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);transition:transform .1s;flex:0 0 auto}
@@ -260,7 +250,7 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 #slowmoFx::before{top:0;transform:translateY(-100%)}
 #slowmoFx::after{bottom:0;transform:translateY(100%)}
 #slowmoFx.on::before,#slowmoFx.on::after{transform:none}
-@media (max-width:640px){.gadget-bar{top:104px;left:6px;gap:5px}.gadget-btn{width:40px;height:40px;font-size:19px}.pay-opts{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.gadget-bar{top:150px;left:6px;gap:5px}.gadget-btn{width:40px;height:40px;font-size:19px}.pay-opts{grid-template-columns:1fr 1fr}}
 /* ---------- Limousine & Kopfgeld ---------- */
 .limo-wrap{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:14;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:94vw;pointer-events:none}
 .limo-wrap>*{pointer-events:auto}
@@ -313,6 +303,26 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
   .card-box.wide{padding:20px 14px 16px}
 }
 #gamePanel{display:none!important}
+
+/* ---------- Erste Person: Hände, Joystick, Benutzen, Item in der Hand ---------- */
+#fpUI{position:fixed;inset:0;z-index:9;pointer-events:none}
+#fpCross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.78);box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 9px rgba(0,0,0,.6)}
+#fpStick{position:absolute;left:18px;bottom:24px;width:112px;height:112px;border-radius:50%;border:2px solid rgba(242,193,78,.45);background:radial-gradient(circle,rgba(255,255,255,.1),rgba(0,0,0,.26));display:none;opacity:.55;transition:opacity .15s}
+#fpUI.touch #fpStick{display:block}
+#fpUI.touch #fpStick.on{opacity:1}
+#fpKnob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99b2b);border:2px solid rgba(255,255,255,.65);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#fpUse{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#f9dc80,#d99b2b);color:#1c1206;font-weight:800;font-size:15px;border:0;border-radius:14px;padding:11px 18px;box-shadow:0 4px 0 #8a5a12,0 10px 26px rgba(0,0,0,.55);cursor:pointer;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+#fpUse:active{transform:translateX(-50%) translateY(2px);box-shadow:0 2px 0 #8a5a12}
+#fpUI:not(.touch) #fpUse::before{content:'E';display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#1c1206;color:#ffe9a8;font-size:12px;font-weight:900;flex:0 0 auto}
+#fpUI.touch #fpUse{left:auto;right:16px;transform:none;bottom:36px;max-width:56vw;font-size:14px;padding:12px 16px;gap:0}
+#fpUI.touch #fpUse:active{transform:translateY(2px)}
+#fpHint{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);background:rgba(10,6,18,.74);border:1px solid rgba(242,193,78,.28);border-radius:99px;padding:5px 13px;font-size:11.5px;color:#e7ddf5;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#fpUI.touch #fpHint{bottom:150px}
+.held-tag{position:absolute;left:10px;top:58px;pointer-events:auto;display:flex;align-items:center;gap:7px;background:rgba(10,6,18,.84);border:1px solid rgba(255,230,106,.5);border-radius:12px;padding:5px 10px;color:#ffe9a8;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);font-family:inherit;text-align:left}
+.held-tag i{font-style:normal;font-size:18px;line-height:1}
+.held-tag small{display:block;font-size:10px;color:#c9bde0;font-weight:600;margin-top:1px}
+@media (max-width:640px){.held-tag{top:98px;left:6px;font-size:11px;padding:4px 8px}#fpHint{bottom:92px;font-size:10.5px}#fpUI.touch #fpHint{bottom:150px}}
+@media (max-width:520px){#hud{gap:4px;padding:6px 6px}.brand{font-size:11px;letter-spacing:.06em}.brand span{display:none}.wallet{min-width:66px;padding:3px 7px}.wallet strong{font-size:13px}.wallet .lbl{font-size:8px}#btnNav{font-size:10.5px;padding:5px 7px}#btnMute{padding:5px 7px}}
 </style>
 </head>
 <body>
@@ -340,14 +350,16 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
 </div>
 <div id="gadgetBar" class="gadget-bar hidden"></div>
 
-<div id="toast"></div>
-
-<!-- Lobby -->
-<div id="lobbyPanel" class="panel hidden">
-  <div class="panel-title"><span>Wähle deinen Tisch <small class="muted">· klick auf einen Tisch oder direkt in den Saal</small></span><span class="muted" id="lobbyInfo"></span></div>
-  <div id="tableCards" class="table-cards"></div>
-  <label class="friend-toggle"><input type="checkbox" id="friendToggle"> <span>Mit Freund spielen – ein Freund sitzt als zweiter Spieler mit dir am Tisch (gemeinsame Kasse)</span></label>
+<!-- Erste Person: Fadenkreuz, Joystick, Benutzen-Knopf, Hinweis, Item in der Hand -->
+<div id="fpUI" class="hidden">
+  <div id="fpCross"></div>
+  <div id="fpStick"><div id="fpKnob"></div></div>
+  <div id="fpHint" class="hidden"></div>
+  <button id="fpUse" class="hidden"><span id="fpUseTxt"></span></button>
+  <button id="heldTag" class="held-tag hidden" title="Ablegen"></button>
 </div>
+
+<div id="toast"></div>
 
 <!-- Spiel-Panel -->
 <div id="gamePanel" class="panel hidden"></div>
@@ -389,7 +401,7 @@ html,body,.panel,.overlay,.card-box,button,.btn,.tcard,.chip-btn,.rt-num,.rt-out
   <div class="panel-title"><span>🚪 Umkleide <small class="muted">· Konto: <b id="closetBal" style="color:var(--gold2)">0 €</b></small></span><button class="btn green small" id="closetDone">Fertig</button></div>
   <div class="shop-tabs" id="closetTabs"></div>
   <div class="shop-grid" id="closetGrid" style="max-height:32vh"></div>
-  <div class="muted" style="margin-top:6px;font-size:11.5px">Dein Charakter steht daneben und probiert alles sofort an. Hüte und Brillen kannst du hier auch ablegen.</div>
+  <div class="muted" style="margin-top:6px;font-size:11.5px">Jedes Teil siehst du in 3D. Hüte und Brillen kannst du hier auch ablegen.</div>
 </div>
 
 <!-- Startbildschirm -->
@@ -508,7 +520,7 @@ const freshOwned = () => ['skin_green', 'hair_orange', 'top_star'];
 const freshGadgets = () => ({ g_double: 0, g_triple: 0, g_x10: 0 });
 function freshState() {
   return {
-    name: 'Gast', balance: 10, friend: false, muted: false, wanted: 0, armed: null,
+    name: 'Gast', balance: 10, friend: false, muted: false, wanted: 0, armed: null, item: null,
     look: freshLook(), owned: freshOwned(), gadgets: freshGadgets(),
     stats: { rounds: 0, biggestWin: 0, limos: 0, paidTotal: 0, extras: 0, gadgetsUsed: 0 }
   };
@@ -531,6 +543,7 @@ function save() {
       name: state.name, balance: state.balance, friend: state.friend,
       muted: state.muted, wanted: state.wanted || 0, stats: state.stats,
       look: state.look, owned: state.owned, gadgets: state.gadgets, armed: state.armed || null,
+      item: state.item || null,
       limo: { stage: LIMO.stage, paid: LIMO.paid }
     }));
   } catch (e) { /* Speicher nicht verfügbar */ }
@@ -561,6 +574,7 @@ function loadSave() {
         state.gadgets = G;
       }
       if (typeof d.armed === 'string' && typeof GAD_BY_ID !== 'undefined' && GAD_BY_ID[d.armed]) state.armed = d.armed;
+      if (typeof d.item === 'string' && typeof ITEM_BY_ID !== 'undefined' && ITEM_BY_ID[d.item]) state.item = d.item;
       if (d.limo && typeof d.limo === 'object') {
         LIMO.stage = Math.max(0, Math.min(60, Math.floor(d.limo.stage || 0)));
         LIMO.paid = Math.max(0, Math.floor(d.limo.paid || 0));
@@ -1620,15 +1634,19 @@ function useGadget(id, fromClick) {
 /* Auszahlung mit geladenem Gadget: Gewinn ×2 / ×3 / ×10. Ohne Gewinn verpufft es (gadgetMiss). */
 function winMoney(n) {
   if (!(n > 0)) return 0;
+  // Spezial-Item in der Hand: kleiner Bonus auf jeden Gewinn (nur eins gleichzeitig)
+  const it = heldItem();
+  let base = n;
+  if (it && it.bonus) base = Math.round(n * (1 + it.bonus) * 100) / 100;
   const g = state.armed && GAD_BY_ID[state.armed];
   if (g) {
     state.armed = null;
-    const total = Math.round(n * g.mult * 100) / 100;
+    const total = Math.round(base * g.mult * 100) / 100;
     addMoney(total); save(); gadgetUpdateHud();
     toast(`${g.icon} ${g.name}: Gewinn ×${g.mult}! ${fmt(total)} statt ${fmt(n)}.`, 'gold'); sfx('jackpot');
     return total;
   }
-  addMoney(n); return n;
+  addMoney(base); return base;
 }
 function gadgetMiss() {
   const g = state.armed && GAD_BY_ID[state.armed]; if (!g) return;
@@ -2340,23 +2358,12 @@ function leaveCurrentGame() {
   uiReset();
 }
 
-function renderLobby() {
-  const wrap = $('#tableCards');
-  wrap.innerHTML = tableDefs.map(def => {
-    const g = GAMES[def.id];
-    return `<button class="tcard" data-id="${def.id}">
-      <span class="ico">${def.ico}</span>
-      <span class="tname">${def.name}</span>
-      <span class="tdesc">${def.desc}</span>
-      <span class="tmin muted">${g ? 'ab ' + fmt(g.min || 1) : 'geschlossen'}</span>
-    </button>`;
-  }).join('');
-  $$('.tcard', wrap).forEach(b => { b.onclick = () => hallWalkTo(b.dataset.id); });
-  const info = $('#lobbyInfo');
-  info.textContent = `${state.name || 'Gast'} · größter Gewinn: ${fmt(state.stats.biggestWin || 0)}`;
-  const ft = $('#friendToggle');
-  ft.checked = !!state.friend;
-  ft.onchange = () => { state.friend = ft.checked; save(); toast(state.friend ? 'Freund-Modus an – dein Freund spielt am selben Bildschirm mit.' : 'Freund-Modus aus – du spielst allein gegen die Bots.'); };
+/* Kein Tisch-Übersichts-Panel mehr: Du läufst im Saal und gehst zu den Tischen. */
+function renderLobby() {}
+function toggleFriend() {
+  state.friend = !state.friend; save(); sfx('click');
+  toast(state.friend ? '👥 Freund-Modus an – dein Freund spielt am selben Bildschirm mit.' : '👤 Freund-Modus aus – du spielst allein gegen die Bots.');
+  FP.lastKey = ''; fpTickPrompt();
 }
 
 function goLobby() {
@@ -2366,18 +2373,15 @@ function goLobby() {
   camAnim = null;
   fadeTo(() => {
     mode = 'lobby'; activeScene = hall;
-    if (HALL.g) HALL.g.visible = true;
+    if (HALL.g) HALL.g.visible = false;
     canvas.style.cursor = '';
     stClosetReset();
     $('#streetPanel').classList.add('hidden');
     $('#gamePanel').classList.add('hidden');
-    $('#lobbyPanel').classList.remove('hidden');
+    { const hp = $('#homePanel'); if (hp) hp.classList.add('hidden'); }
     $('#modal').classList.add('hidden');
-    const base = lobbyCamBase();
-    camera.position.set(base.x, base.y, base.z);
-    camLook.set(0, 1.2, -2.2);
-    camera.lookAt(camLook);
-    lobbySway = 0; renderLobby(); updateHud();
+    fpEnter('lobby'); fpHintStart();
+    updateHud();
   });
   if (wasGame) sfx('click');
 }
@@ -2387,14 +2391,18 @@ function enterGame(id, viaWalk) {
   if (!mod) { toast('Dieser Tisch ist noch geschlossen.'); return; }
   if (mode === 'start') return;
   if (state.balance < 1) { limoArrive('broke'); toast('Kein Geld mehr – die Limo holt dich ab.', 'loss'); return; }
-  if (mode === 'lobby' && !viaWalk) { hallWalkTo(id); return; }
+  if (mode === 'lobby') {
+    // Standpunkt merken: Nach dem Tisch kommst du genau hierher zurück.
+    FP.hallPos.x = FP.x; FP.hallPos.z = FP.z; FP.hallPos.yaw = FP.yaw; FP.hallPos.pitch = FP.pitch;
+    if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+    fpResetInput();
+  }
   if (activeGame && GAMES[activeGame] && GAMES[activeGame].leave) { try { GAMES[activeGame].leave(); } catch (e) { console.error(e); } }
   activeGame = null; camAnim = null;
   uiReset();
   fadeTo(() => {
     mode = 'game'; activeGame = id; activeScene = hall;
     if (HALL.g) HALL.g.visible = false;
-    $('#lobbyPanel').classList.add('hidden');
     $('#streetPanel').classList.add('hidden');
     $('#modal').classList.add('hidden');
     $('#gamePanel').classList.add('hidden');
@@ -2426,7 +2434,7 @@ function updateViewOffset() {
     fov = Math.min(86, THREE.MathUtils.radToDeg(2 * Math.atan(t)));
   }
   // In der Lobby und auf der Straße schiebt das untere Panel den Blick nach oben, damit die Szene frei sichtbar bleibt
-  const panel = mode === 'lobby' ? $('#lobbyPanel') : mode === 'street' ? $('#streetPanel') : mode === 'home' ? (ST.closet ? $('#closetPanel') : $('#homePanel')) : mode === 'limo' ? $('#limoPanel') : null;
+  const panel = mode === 'street' ? $('#streetPanel') : mode === 'home' ? $('#closetPanel') : mode === 'limo' ? $('#limoPanel') : null;
   let ph = 0;
   if (panel && !panel.classList.contains('hidden')) {
     const r = panel.getBoundingClientRect();
@@ -2445,10 +2453,20 @@ function updateViewOffset() {
 const raycaster = new THREE.Raycaster();
 const pointerV = new THREE.Vector2();
 let downXY = null;
-canvas.addEventListener('pointerdown', e => { downXY = [e.clientX, e.clientY]; });
-canvas.addEventListener('pointercancel', () => { downXY = null; });
-canvas.addEventListener('pointermove', e => { uiHandleMove(e); });
+canvas.addEventListener('pointerdown', e => {
+  if (fpWalkMode()) { fpCanvasDown(e); return; }
+  downXY = [e.clientX, e.clientY];
+});
+canvas.addEventListener('pointercancel', e => {
+  if (fpWalkMode()) { fpCanvasUp(e, true); return; }
+  downXY = null;
+});
+canvas.addEventListener('pointermove', e => {
+  if (fpWalkMode()) { fpCanvasMove(e); return; }
+  uiHandleMove(e);
+});
 canvas.addEventListener('pointerup', e => {
+  if (fpWalkMode()) { fpCanvasUp(e, false); return; }
   if (!downXY) return;
   const dx = e.clientX - downXY[0], dy = e.clientY - downXY[1];
   downXY = null;
@@ -5525,20 +5543,19 @@ function homePickSpot(cx, cy) {
 function openCloset() {
   if (mode !== 'home' || ST.closet) return;
   ST.closet = true;
-  $('#homePanel').classList.add('hidden');
+  if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+  fpResetInput();
+  // Blick zum Kleiderschrank drehen, damit man ihn beim Anprobieren sieht.
+  FP.yaw = Math.atan2(-(2.8 - FP.x), -(-2.2 - FP.z)); FP.pitch = -0.05;
   $('#closetPanel').classList.remove('hidden');
   renderCloset(); vo.t = 0; sfx('click');
-  const cc = homeClosetCam();
-  flyTo(new THREE.Vector3(cc.x, cc.y, cc.z), new THREE.Vector3(cc.lx, cc.ly, cc.lz), .8);
 }
 function closeCloset() {
   if (!ST.closet) return;
   ST.closet = false;
   $('#closetPanel').classList.add('hidden');
-  $('#homePanel').classList.remove('hidden');
   vo.t = 0; sfx('click');
-  const hc = homeCamBase();
-  flyTo(new THREE.Vector3(hc.x, hc.y, hc.z), new THREE.Vector3(HOME_CAM.lx, HOME_CAM.ly, HOME_CAM.lz), .8);
+  FP.target = null; FP.lastKey = ''; fpTickPrompt();
 }
 
 function buildHome() {
@@ -5575,9 +5592,14 @@ function buildHome() {
   const swTex = wallTex.clone(); swTex.needsUpdate = true; swTex.repeat.set(2.6, 1.2);
   const sideMat = new THREE.MeshStandardMaterial({ map: swTex, roughness: .9 });
   for (const sx of [-1, 1]) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.2, H, 7.0), sideMat); s.position.set(sx * 4.25, H / 2, 0.45); homeScene.add(s); }
+  // Vorderwand (hinter dem Startpunkt): schließt den Raum, damit beim Herumdrehen keine schwarze Lücke zu sehen ist
+  const frontW = new THREE.Mesh(new THREE.BoxGeometry(8.6, H, 0.2), new THREE.MeshStandardMaterial({ map: wallTex, roughness: .9 }));
+  frontW.position.set(0, H / 2, 4.05); homeScene.add(frontW);
+  box(8.3, 0.12, 0.07, 0xe8dcc8, 0, 0.06, 3.93, .6);
+  box(8.3, 0.07, 0.07, 0xf2c14e, 0, 1.0, 3.93, .4);
   box(8.3, 0.12, 0.07, 0xe8dcc8, 0, 0.06, Z0 + 0.03, .6);
   for (const sx of [-1, 1]) box(0.07, 0.12, 6.6, 0xe8dcc8, sx * 4.12, 0.06, 0.45, .6);
-  box(8.6, 0.16, 7.0, 0x211430, 0, H + 0.08, 0.45, .9);
+  box(8.6, 0.16, 7.5, 0x211430, 0, H + 0.08, 0.6, .9);
   for (const lz of [-1.2, 0.6]) box(1.6, 0.04, 0.16, 0xffe6c0, 0.1, H - 0.03, lz, .5);
 
   // Teppich
@@ -5729,9 +5751,9 @@ function buildHome() {
   const l2 = new THREE.PointLight(0xff7ac8, .75, 7, 1.8); l2.position.set(-2.9, 1.7, -0.4); homeScene.add(l2);
   const l3 = new THREE.PointLight(0x7fd8ff, .55, 6, 1.8); l3.position.set(2.9, 1.6, 1.2); homeScene.add(l3);
 
-  // Der Spieler steht mitten im Raum
+  // Die Spielfigur steht mitten im Raum – in der Ego-Ansicht unsichtbar, man sieht nur die Hände.
   HOME.charG = new THREE.Group(); HOME.charG.position.set(HOME_CHAR.x, 0, HOME_CHAR.z); homeScene.add(HOME.charG);
-  homeBuildChar();
+  homeBuildChar(); HOME.charG.visible = false;
 }
 
 /* =====================================================================
@@ -5928,6 +5950,457 @@ function limoSceneUpdate(dt, t) {
 }
 
 /* =====================================================================
+   ERSTE PERSON – Laufen im Casino und Zuhause
+   · PC: WASD laufen, Maus umsehen (ziehen oder klicken), E benutzen
+   · Handy / iPad: linke Bildhälfte = Joystick (laufen), rechte Bildhälfte =
+     Finger ziehen (umsehen, gleichzeitig mit dem Daumen), Knopf = benutzen
+   · Man sieht nur die eigenen Hände. In der Hand ist Platz für EIN Spezial-Item.
+   ===================================================================== */
+const FP_EYE = 1.62;
+const FP = {
+  x: 0, z: 10.6, yaw: 0, pitch: 0, vx: 0, vz: 0, bobT: 0, moving: 0,
+  keys: {}, joy: { id: null, ox: 0, oy: 0, x: 0, y: 0 }, look: { id: null, x: 0, y: 0, moved: 0 },
+  drag: null, touch: false, target: null, vm: null, itemG: null, handR: null,
+  hallPos: { x: 0, z: 10.6, yaw: 0, pitch: 0 }, homePos: { x: -3.25, z: 2.45, yaw: -Math.PI / 2, pitch: 0 },
+  hintUntil: 0, seenTouch: false, lastKey: 'H', lastUi: '', lastTag: '', lastPrompt: null
+};
+const FP_MOVE_KEYS = { KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+function fpWalkMode() { return mode === 'lobby' || mode === 'home'; }
+function fpBlocked() {
+  if (fading || camAnim) return true;
+  const m = $('#modal'); if (m && !m.classList.contains('hidden')) return true;
+  if (mode === 'home' && ST.closet) return true;
+  return false;
+}
+
+/* ---------- Spezial-Items: nur eins passt in die Hand ---------- */
+const ITEM_DEFS = [
+  { id: 'clover', name: 'Kleeblatt', icon: '🍀', bonus: 0.05, desc: 'Gewinne +5 %', scene: 'home', sx: 0.35, sz: 1.85 },
+  { id: 'horseshoe', name: 'Hufeisen', icon: '🧲', bonus: 0.08, desc: 'Gewinne +8 %', scene: 'home', sx: -1.15, sz: -1.45 },
+  { id: 'dice', name: 'Goldwürfel', icon: '🎲', bonus: 0.10, desc: 'Gewinne +10 %', scene: 'hall', sx: 0, sz: -11.8 },
+  { id: 'diamond', name: 'Diamant', icon: '💎', bonus: 0.15, desc: 'Gewinne +15 %', scene: 'hall', sx: -1.5, sz: 1.5 }
+];
+const ITEMS = ITEM_DEFS.map(d => Object.assign({}, d, { x: d.sx, z: d.sz, sceneKey: d.scene, taken: false, g: null, mesh: null, spin: Math.random() * 6 }));
+const ITEM_BY_ID = {}; ITEMS.forEach(it => { ITEM_BY_ID[it.id] = it; });
+function heldItem() { return (state.item && ITEM_BY_ID[state.item]) || null; }
+
+function makeItemMesh(id, scale) {
+  const g = new THREE.Group();
+  const shine = new THREE.MeshStandardMaterial({ color: 0xffd75a, roughness: .25, metalness: .85, emissive: 0x6a4400, emissiveIntensity: .35 });
+  const green = new THREE.MeshStandardMaterial({ color: 0x2fbf5a, roughness: .5, emissive: 0x0a3a16, emissiveIntensity: .45 });
+  if (id === 'clover') {
+    const leafGeo = new THREE.SphereGeometry(0.34, 14, 10);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const l = new THREE.Mesh(leafGeo, green); l.position.set(Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3); l.scale.set(1.05, 0.3, 1.05); g.add(l); }
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.62, 8), green); stem.position.set(0.02, -0.36, 0.05); stem.rotation.z = 0.25; g.add(stem);
+    g.rotation.x = -0.55;
+  } else if (id === 'horseshoe') {
+    const hs = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.15, 12, 22, Math.PI * 1.5), shine); hs.rotation.z = -Math.PI / 4; g.add(hs);
+  } else if (id === 'diamond') {
+    const dm = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), new THREE.MeshStandardMaterial({ color: 0x7fe6ff, roughness: .08, metalness: .55, emissive: 0x1a6a9a, emissiveIntensity: .7 }));
+    dm.scale.set(0.85, 1.25, 0.85); g.add(dm);
+  } else if (id === 'dice') {
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.82), shine));
+    const pip = new THREE.MeshStandardMaterial({ color: 0x9a1428, roughness: .4 });
+    const pipGeo = new THREE.SphereGeometry(0.08, 8, 6);
+    for (const [x, y] of [[-0.2, -0.2], [0, 0], [0.2, 0.2], [-0.2, 0.2], [0.2, -0.2]]) { const p = new THREE.Mesh(pipGeo, pip); p.position.set(x, y, 0.42); p.scale.z = 0.4; g.add(p); }
+    g.rotation.set(0.35, 0.5, 0.15);
+  }
+  g.scale.setScalar(scale);
+  return g;
+}
+function itemPlaceGroup(it) {
+  const parent = it.sceneKey === 'hall' ? hall : homeScene;
+  if (it.g.parent !== parent) parent.add(it.g);
+  it.g.position.set(it.x, 0, it.z);
+}
+function buildPickups() {
+  for (const it of ITEMS) {
+    const g = new THREE.Group();
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.52, 18), darkWoodMat); ped.position.y = 0.26; g.add(ped);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.03, 8, 22), goldMat); rim.rotation.x = Math.PI / 2; rim.position.y = 0.53; g.add(rim);
+    const glow = makeGlow('rgba(255,226,140,1)', 1.5, .5); glow.position.y = 1.02; g.add(glow);
+    const m = makeItemMesh(it.id, 0.34); m.position.y = 1.02; g.add(m);
+    const lab = makeLabelSprite(`${it.icon} ${it.name} · +${Math.round(it.bonus * 100)} %`, { size: 44, scaleX: 1.45, scaleY: .37, bg: 'rgba(12,7,22,.9)', border: '#ffe08a' });
+    lab.position.y = 1.82; g.add(lab);
+    const pl = new THREE.PointLight(0xffdf9a, .5, 3.2, 1.6); pl.position.y = 1.1; g.add(pl);
+    it.g = g; it.mesh = m; it.lab = lab;
+    itemPlaceGroup(it);
+  }
+}
+function itemsReset() {
+  for (const it of ITEMS) {
+    it.taken = (state.item === it.id);
+    it.sceneKey = it.scene; it.x = it.sx; it.z = it.sz;
+    itemPlaceGroup(it);
+    it.g.visible = !it.taken;
+  }
+  FP.lastTag = '#reset'; FP.lastPrompt = null; FP.lastKey = '';
+}
+function fpItemDropSpot(it) {
+  let nx = FP.x - Math.sin(FP.yaw) * 1.0, nz = FP.z - Math.cos(FP.yaw) * 1.0;
+  if (mode === 'lobby') [nx, nz] = fpCollideHall(nx, nz); else [nx, nz] = fpCollideHome(nx, nz);
+  it.sceneKey = mode === 'lobby' ? 'hall' : 'home'; it.x = nx; it.z = nz;
+  it.taken = false; itemPlaceGroup(it); it.g.visible = true;
+}
+function takeItem(id) {
+  const it = ITEM_BY_ID[id]; if (!it || it.taken || !fpWalkMode() || state.item === id) return;
+  const old = heldItem();
+  if (old) fpItemDropSpot(old);
+  it.taken = true; it.g.visible = false;
+  state.item = id; save(); sfx('buy');
+  toast(old ? `🔄 ${old.icon} ${old.name} abgelegt, ${it.icon} ${it.name} mitgenommen.` : `${it.icon} ${it.name} mitgenommen: ${it.desc}. Es passt nur eins in die Hand.`, 'gold');
+  FP.target = null; FP.lastKey = ''; fpTickPrompt();
+}
+function dropItem() {
+  const it = heldItem(); if (!it || !fpWalkMode() || fpBlocked()) return;
+  fpItemDropSpot(it);
+  state.item = null; save(); sfx('click');
+  toast(`${it.icon} ${it.name} abgelegt.`);
+  FP.target = null; FP.lastKey = ''; fpTickPrompt();
+}
+
+/* ---------- Kollision: Tische, Säulen, Möbel, Wände ---------- */
+const FP_HALL_COLS = [[-13.5, -12.6], [13.5, -12.6], [-15.5, 1.5], [15.5, 1.5], [-13.5, 10.5], [13.5, 10.5], [-17.2, -6], [17.2, -6], [-10.5, 9.6], [10.5, 9.6]];
+const FP_HOME_CIRCLES = [[-1.55, 2.3, 0.78], [-2.7, 2.15, 0.8], [1.5, -2.12, 0.55]];
+const FP_HOME_RECTS = [[1.88, -1.52, 3.72, 0.16], [2.1, -2.62, 3.55, -1.86], [-3.42, -1.3, -2.72, 0.7], [1.86, 0.46, 2.54, 1.54], [-0.98, -2.7, 1.08, -2.12]];
+function fpPushCircle(x, z, cx, cz, r) {
+  const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
+  if (d >= r) return [x, z];
+  if (d < 1e-4) return [cx + r, cz];
+  return [cx + dx / d * r, cz + dz / d * r];
+}
+function fpPushRect(x, z, x0, z0, x1, z1, pad) {
+  const a = x0 - pad, b = z0 - pad, c = x1 + pad, d = z1 + pad;
+  if (x <= a || x >= c || z <= b || z >= d) return [x, z];
+  const dl = x - a, dr = c - x, dt = z - b, db = d - z;
+  const m = Math.min(dl, dr, dt, db);
+  if (m === dl) return [a, z]; if (m === dr) return [c, z]; if (m === dt) return [x, b]; return [x, d];
+}
+function fpCollideHall(x, z) {
+  for (const d of tableDefs) {
+    const dx = x - d.pos[0], dz = z - d.pos[1];
+    const c = Math.cos(d.rotY), s = Math.sin(d.rotY);
+    let lx = dx * c - dz * s, lz = dx * s + dz * c;
+    const A = 2.1, B = 1.5, k = Math.hypot(lx / A, lz / B);
+    if (k < 1) { const kk = 1 / Math.max(k, 1e-4); lx *= kk; lz *= kk; x = d.pos[0] + lx * c + lz * s; z = d.pos[1] - lx * s + lz * c; }
+  }
+  for (const [cx, cz] of FP_HALL_COLS) [x, z] = fpPushCircle(x, z, cx, cz, 0.85);
+  return [clamp(x, -18.6, 18.6), clamp(z, -15.4, 18.4)];
+}
+function fpCollideHome(x, z) {
+  x = clamp(x, -3.86, 3.86); z = clamp(z, -2.34, 3.58);
+  for (const r of FP_HOME_RECTS) [x, z] = fpPushRect(x, z, r[0], r[1], r[2], r[3], 0.3);
+  for (const c of FP_HOME_CIRCLES) [x, z] = fpPushCircle(x, z, c[0], c[1], c[2]);
+  return [clamp(x, -3.86, 3.86), clamp(z, -2.34, 3.58)];
+}
+
+/* ---------- Was kann man hier benutzen? Alle Tische gleich, alle Items gleich. ---------- */
+function fpSpots(kind) {
+  const out = [];
+  if (kind === 'lobby') {
+    for (const d of tableDefs) { if (GAMES[d.id]) out.push({ kind: 'table', id: d.id, x: d.pos[0], z: d.pos[1], r: 3.0, label: `${d.ico} ${d.name} spielen` }); }
+  } else if (kind === 'home') {
+    out.push({ kind: 'closet', x: 2.3, z: -1.95, r: 1.7, label: '🚪 Umkleide öffnen' });
+    out.push({ kind: 'shop', x: -2.1, z: -0.3, r: 1.6, label: '🛍️ Style-Shop öffnen' });
+    out.push({ kind: 'gadget', x: 1.35, z: 1.0, r: 1.7, label: '🎮 Gadget-Shop öffnen' });
+    out.push({ kind: 'door', x: -3.7, z: 2.45, r: 1.25, label: '🎰 Ins Casino gehen' });
+    out.push({ kind: 'friend', x: 0.05, z: -2.25, r: 1.5, label: `📺 Freund-Modus: ${state.friend ? 'An' : 'Aus'}` });
+  }
+  const key = kind === 'lobby' ? 'hall' : 'home';
+  const held = heldItem();
+  for (const it of ITEMS) {
+    if (it.taken || it.sceneKey !== key) continue;
+    out.push({ kind: 'item', id: it.id, x: it.x, z: it.z, r: 1.55, label: held ? `${it.icon} ${it.name} tauschen (nur eins)` : `${it.icon} ${it.name} mitnehmen` });
+  }
+  return out;
+}
+function fpSetPrompt(target) {
+  const btn = $('#fpUse'), txt = $('#fpUseTxt'); if (!btn || !txt) return;
+  const show = !!(target && fpWalkMode());
+  // 'H' = ausgeblendet. Ein leerer Schlüssel wird nie gecacht, sonst bleibt der Knopf mit altem Text stehen.
+  const key = show ? 'S|' + target.kind + '|' + (target.id || '') + '|' + target.label : 'H';
+  if (key === FP.lastKey) return;
+  FP.lastKey = key;
+  if (show) { txt.textContent = target.label; btn.classList.remove('hidden'); }
+  else btn.classList.add('hidden');
+}
+function fpTickPrompt() {
+  if (!fpWalkMode() || fpBlocked()) { FP.target = null; fpSetPrompt(null); return; }
+  let best = null, bd = 1e9;
+  const fx = -Math.sin(FP.yaw), fz = -Math.cos(FP.yaw);         // wohin du schaust
+  for (const s of fpSpots(mode)) {
+    const dx = s.x - FP.x, dz = s.z - FP.z, d = Math.hypot(dx, dz);
+    if (d >= s.r) continue;
+    // Nur was vor dir liegt (die Tür ist immer benutzbar, damit du sicher hinauskommst).
+    if (s.kind !== 'door' && d > 0.15 && (dx * fx + dz * fz) / d < 0.15) continue;
+    if (d < bd) { bd = d; best = s; }
+  }
+  FP.target = best; fpSetPrompt(best);
+}
+function fpInteract() {
+  const s = FP.target;
+  if (!s || !fpWalkMode() || fpBlocked()) return false;
+  if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} }
+  if (s.kind === 'table') { sfx('click'); enterGame(s.id, true); return true; }
+  if (s.kind === 'item') { takeItem(s.id); return true; }
+  if (mode === 'home') {
+    if (s.kind === 'closet') { openCloset(); return true; }
+    if (s.kind === 'shop') { sfx('click'); openShop(); return true; }
+    if (s.kind === 'gadget') { sfx('click'); openGadgetShop(); return true; }
+    if (s.kind === 'door') { sfx('click'); goCasinoFromHome(); return true; }
+    if (s.kind === 'friend') { toggleFriend(); return true; }
+  }
+  return false;
+}
+
+/* ---------- Kamera der ersten Person ---------- */
+function fpEnter(kind) {
+  const p = kind === 'home' ? FP.homePos : FP.hallPos;
+  FP.x = p.x; FP.z = p.z; FP.yaw = p.yaw; FP.pitch = p.pitch || 0;
+  FP.vx = 0; FP.vz = 0; FP.moving = 0; FP.bobT = 0; FP.target = null; FP.lastKey = '';
+  fpResetInput();
+  camera.position.set(FP.x, FP_EYE, FP.z);
+  camera.rotation.set(FP.pitch, FP.yaw, 0);
+  const btn = $('#fpUse'); if (btn) btn.classList.add('hidden');
+}
+function fpLook(dx, dy) {
+  FP.yaw -= dx; FP.pitch = clamp(FP.pitch - dy, -1.05, 1.05);
+}
+function fpUpdate(dt, t) {
+  const blocked = fpBlocked();
+  let f = 0, s = 0;
+  if (!blocked) {
+    const K = FP.keys;
+    if (K.KeyW || K.ArrowUp) f += 1;
+    if (K.KeyS || K.ArrowDown) f -= 1;
+    if (K.KeyD || K.ArrowRight) s += 1;
+    if (K.KeyA || K.ArrowLeft) s -= 1;
+    if (FP.joy.id !== null) {
+      const jx = FP.joy.x, jy = FP.joy.y;
+      if (Math.hypot(jx, jy) > 0.14) { s += jx; f += -jy; }
+    }
+  }
+  const mag = Math.hypot(f, s);
+  if (mag > 1) { f /= mag; s /= mag; }
+  const sp = mode === 'home' ? 2.5 : 3.5;
+  const sin = Math.sin(FP.yaw), cos = Math.cos(FP.yaw);
+  const tvx = (-sin * f + cos * s) * sp, tvz = (-cos * f - sin * s) * sp;
+  const k = Math.min(1, dt * 10);
+  FP.vx += (tvx - FP.vx) * k; FP.vz += (tvz - FP.vz) * k;
+  if (Math.abs(FP.vx) < 0.01 && Math.abs(FP.vz) < 0.01) { FP.vx = 0; FP.vz = 0; }
+  let nx = FP.x + FP.vx * dt, nz = FP.z + FP.vz * dt;
+  if (mode === 'lobby') [nx, nz] = fpCollideHall(nx, nz); else [nx, nz] = fpCollideHome(nx, nz);
+  FP.x = nx; FP.z = nz;
+  const mv = clamp(Math.hypot(FP.vx, FP.vz) / sp, 0, 1);
+  FP.moving += (mv - FP.moving) * Math.min(1, dt * 9);
+  if (FP.moving > 0.04) FP.bobT += dt * (6.4 + 2.2 * FP.moving);
+  camera.position.set(FP.x, FP_EYE + Math.sin(FP.bobT * 2) * 0.022 * FP.moving, FP.z);
+  camera.rotation.set(FP.pitch, FP.yaw, Math.sin(FP.bobT) * 0.004 * FP.moving);
+  if (mode === 'lobby') { FP.hallPos.x = FP.x; FP.hallPos.z = FP.z; FP.hallPos.yaw = FP.yaw; FP.hallPos.pitch = FP.pitch; }
+  else { FP.homePos.x = FP.x; FP.homePos.z = FP.z; FP.homePos.yaw = FP.yaw; FP.homePos.pitch = FP.pitch; }
+  fpTickPrompt();
+}
+
+/* ---------- Eingabe: Maus, zwei Finger (Joystick + Umsehen), Tastatur ---------- */
+function fpStickShow(cx, cy, dx, dy, active) {
+  const st = $('#fpStick'), kn = $('#fpKnob'); if (!st || !kn) return;
+  if (active) {
+    st.classList.add('on');
+    st.style.left = (cx - 56) + 'px'; st.style.top = (cy - 56) + 'px'; st.style.bottom = 'auto';
+  } else {
+    st.classList.remove('on');
+    st.style.left = ''; st.style.top = ''; st.style.bottom = '';
+  }
+  kn.style.transform = `translate(${dx}px, ${dy}px)`;
+}
+function fpResetInput() {
+  FP.keys = {}; FP.drag = null; FP.joy.id = null; FP.joy.x = 0; FP.joy.y = 0; FP.look.id = null;
+  FP.vx = 0; FP.vz = 0; FP.moving = 0;
+  fpStickShow(0, 0, 0, 0, false);
+}
+function fpLockMouse() {
+  if (!fpWalkMode() || FP.touch || document.pointerLockElement === canvas) return;
+  if (!canvas.requestPointerLock) return;
+  try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {}
+}
+function fpCanvasDown(e) {
+  if (!fpWalkMode()) return;
+  const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+  if (touch) { FP.touch = true; if ($('#fpUI')) $('#fpUI').classList.add('touch'); }
+  if (fpBlocked()) return;
+  if (touch) {
+    // Linke Bildhälfte: Joystick. Rechte Bildhälfte (oder zweiter Finger): umsehen.
+    if (FP.joy.id === null && e.clientX < window.innerWidth * 0.46) {
+      FP.joy.id = e.pointerId; FP.joy.ox = e.clientX; FP.joy.oy = e.clientY; FP.joy.x = 0; FP.joy.y = 0;
+      fpStickShow(e.clientX, e.clientY, 0, 0, true);
+    } else if (FP.look.id === null) {
+      FP.look.id = e.pointerId; FP.look.x = e.clientX; FP.look.y = e.clientY; FP.look.moved = 0;
+    }
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  } else if (document.pointerLockElement !== canvas) {
+    FP.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+}
+function fpCanvasMove(e) {
+  const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+  if (touch) {
+    if (e.pointerId === FP.joy.id) {
+      let dx = e.clientX - FP.joy.ox, dy = e.clientY - FP.joy.oy;
+      const d = Math.hypot(dx, dy), R = 50;
+      if (d > R) { dx *= R / d; dy *= R / d; }
+      FP.joy.x = dx / R; FP.joy.y = dy / R;
+      fpStickShow(FP.joy.ox, FP.joy.oy, dx, dy, true);
+    } else if (e.pointerId === FP.look.id) {
+      const dx = e.clientX - FP.look.x, dy = e.clientY - FP.look.y;
+      FP.look.x = e.clientX; FP.look.y = e.clientY; FP.look.moved += Math.abs(dx) + Math.abs(dy);
+      if (!fpBlocked()) fpLook(dx * 0.0045, dy * 0.0045);
+    }
+  } else if (document.pointerLockElement === canvas) {
+    if (!fpBlocked()) fpLook(e.movementX * 0.0024, e.movementY * 0.0024);
+  } else if (FP.drag && e.pointerId === FP.drag.id) {
+    const dx = e.clientX - FP.drag.x, dy = e.clientY - FP.drag.y;
+    FP.drag.x = e.clientX; FP.drag.y = e.clientY; FP.drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (!fpBlocked()) fpLook(dx * 0.0045, dy * 0.0045);
+  }
+}
+function fpCanvasUp(e, cancelled) {
+  const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+  if (touch) {
+    if (e.pointerId === FP.joy.id) { FP.joy.id = null; FP.joy.x = 0; FP.joy.y = 0; fpStickShow(0, 0, 0, 0, false); }
+    else if (e.pointerId === FP.look.id) {
+      const tap = !cancelled && FP.look.moved < 14;
+      FP.look.id = null;
+      if (tap) fpInteract();
+    }
+  } else if (document.pointerLockElement === canvas) {
+    if (!cancelled) fpInteract();
+  } else if (FP.drag && e.pointerId === FP.drag.id) {
+    const moved = FP.drag.moved; FP.drag = null;
+    if (cancelled) return;
+    if (moved < 6) { if (!fpInteract()) fpLockMouse(); }
+  }
+}
+
+/* ---------- Hände vor der Kamera (nur die Hände, kein Körper) ---------- */
+function fpBuildViewmodel() {
+  const o = playerLookOpts();
+  const vm = new THREE.Group();
+  const gloveMat = new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: .55, emissive: 0x2a2620, emissiveIntensity: .55 });
+  const cuffMat = new THREE.MeshStandardMaterial({ color: 0xe9e2d2, roughness: .6, emissive: 0x1a1814, emissiveIntensity: .45 });
+  const sleeveMat = new THREE.MeshStandardMaterial({ color: o.shirt, roughness: .8, emissive: 0x0c0b10, emissiveIntensity: .35 });
+  const mkHand = side => {
+    const h = new THREE.Group();
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), gloveMat);
+    palm.scale.set(0.082, 0.07, 0.095); h.add(palm);
+    for (let i = 0; i < 4; i++) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), gloveMat);
+      f.scale.set(0.028, 0.03, 0.072);
+      f.position.set((i - 1.5) * 0.043, 0.05 - Math.abs(i - 1.5) * 0.008, -0.088 - (i === 1 || i === 2 ? 0.012 : 0));
+      f.rotation.x = -0.5; h.add(f);
+    }
+    const th = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), gloveMat);
+    th.scale.set(0.03, 0.032, 0.062); th.position.set(side * -0.085, 0.015, -0.035); th.rotation.set(-0.35, side * 0.75, 0); h.add(th);
+    const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.072, 0.075, 16), cuffMat);
+    cuff.position.set(0, -0.008, 0.078); cuff.rotation.x = Math.PI / 2 - 0.18; h.add(cuff);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.092, 0.46, 14), sleeveMat);
+    sleeve.position.set(0, -0.06, 0.33); sleeve.rotation.x = Math.PI / 2 - 0.18; h.add(sleeve);
+    return h;
+  };
+  const hl = mkHand(-1), hr = mkHand(1);
+  hl.position.set(-0.36, -0.355, -0.64); hl.rotation.set(0.5, -0.28, 0.2); hl.scale.setScalar(0.88);
+  hr.position.set(0.36, -0.355, -0.64); hr.rotation.set(0.5, 0.28, -0.2); hr.scale.setScalar(0.88);
+  vm.add(hl); vm.add(hr);
+  FP.itemG = new THREE.Group(); FP.itemG.position.set(0.02, 0.085, -0.17); FP.itemG.visible = false; hr.add(FP.itemG);
+  FP.handR = hr; FP.vm = vm; vm.visible = false;
+  camera.add(vm);
+}
+function fpHeldUpdate() {
+  FP.lastTag = '#reset';
+}
+function fpUpdateHint(force) {
+  const hint = $('#fpHint'); if (!hint) return;
+  if (!fpWalkMode()) { hint.classList.add('hidden'); return; }
+  const txt = FP.touch ? 'Links wischen: laufen · rechts wischen: umsehen · Knopf rechts: benutzen' : 'WASD: laufen · Maus: umsehen (Esc löst) · E: benutzen';
+  if (hint.textContent !== txt) hint.textContent = txt;
+  const show = !!force || (FP.hintUntil > 0 && performance.now() < FP.hintUntil);
+  hint.classList.toggle('hidden', !show);
+}
+function fpHintStart() { FP.hintUntil = performance.now() + 9000; FP.seenTouch = FP.touch; fpUpdateHint(true); }
+
+/* Jedes Bild: Hände, Item in der Hand, Hinweis, Item-Tag, Pickups drehen */
+function fpFrame(dt, t) {
+  const ui = $('#fpUI'); if (!ui) return;
+  const walk = fpWalkMode();
+  const key = (walk ? 'w' : '-') + (FP.touch ? 't' : 'd');
+  if (FP.lastUi !== key) {
+    FP.lastUi = key;
+    ui.classList.toggle('hidden', !walk);
+    ui.classList.toggle('touch', FP.touch);
+    if (!walk) fpStickShow(0, 0, 0, 0, false);
+    fpUpdateHint(false);
+  }
+  if (FP.hintUntil && performance.now() > FP.hintUntil) { FP.hintUntil = 0; fpUpdateHint(false); }
+  if (walk && FP.seenTouch !== FP.touch) { FP.seenTouch = FP.touch; fpUpdateHint(false); }
+  // Hände: beim Laufen und an den Tischen sichtbar
+  const showHands = walk || mode === 'game';
+  if (FP.vm) {
+    FP.vm.visible = showHands;
+    if (showHands) {
+      const bob = walk ? FP.moving : 0;
+      FP.vm.position.set(Math.sin(FP.bobT) * 0.012 * bob, -Math.abs(Math.sin(FP.bobT * 2)) * 0.018 * bob - (mode === 'game' ? 0.085 : 0) + Math.sin(t * 1.6) * 0.004, 0);
+      FP.vm.rotation.z = Math.sin(FP.bobT) * 0.02 * bob;
+    }
+  }
+  // Item in der Hand + Tag oben links (nur beim Laufen)
+  const it = heldItem();
+  const tag = $('#heldTag');
+  const tagKey = (walk && it ? it.id : '');
+  if (tag && FP.lastTag !== tagKey) {
+    FP.lastTag = tagKey;
+    if (tagKey) { tag.innerHTML = `<i>${it.icon}</i><span><b>${it.name}</b><small>${it.desc} · antippen = ablegen</small></span>`; tag.classList.remove('hidden'); }
+    else tag.classList.add('hidden');
+  }
+  const itemKey = it ? it.id : '';
+  if (FP.itemG && FP.lastItem !== itemKey) {
+    FP.lastItem = itemKey;
+    clearGroup(FP.itemG);
+    if (it) { FP.itemG.add(makeItemMesh(it.id, 0.17)); FP.itemG.rotation.set(0.18, 0.45, 0.12); FP.handR.rotation.x = 0.66; }
+    else FP.handR.rotation.x = 0.5;
+  }
+  // Am Tisch bleibt das Item in der Hand unsichtbar, damit es keine Tisch-Knöpfe verdeckt.
+  if (FP.itemG) FP.itemG.visible = !!it && FP.itemG.children.length > 0 && mode !== 'game';
+  for (const p of ITEMS) {
+    if (!p.g || !p.g.visible) continue;
+    p.mesh.rotation.y = t * 1.3 + p.spin; p.mesh.position.y = 1.02 + Math.sin(t * 2.1 + p.spin) * 0.05;
+    // Das Schild über dem Item verschwindet, wenn du direkt davorstehst (dann zeigt es der Benutzen-Knopf).
+    if (p.lab) p.lab.visible = !(walk && Math.hypot(FP.x - p.x, FP.z - p.z) < 2.7);
+  }
+}
+
+function fpInit() {
+  camera.rotation.order = 'YXZ';
+  fpBuildViewmodel();
+  const use = $('#fpUse'); if (use) use.onclick = e => { e.preventDefault(); use.blur(); fpInteract(); };
+  const tag = $('#heldTag'); if (tag) tag.onclick = e => { e.preventDefault(); tag.blur(); dropItem(); };
+  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) FP.touch = true;
+  window.addEventListener('keydown', e => {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const tn = (document.activeElement && document.activeElement.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tn)) return;
+    if (FP_MOVE_KEYS[e.code]) {
+      if (fpWalkMode()) { FP.keys[e.code] = true; e.preventDefault(); }
+      return;
+    }
+    if ((e.code === 'KeyE' || e.code === 'KeyF') && fpWalkMode()) { e.preventDefault(); fpInteract(); }
+  });
+  window.addEventListener('keyup', e => { if (FP_MOVE_KEYS[e.code]) FP.keys[e.code] = false; });
+  window.addEventListener('blur', () => fpResetInput());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) fpResetInput(); });
+  document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement !== canvas) FP.drag = null; });
+}
+
+/* =====================================================================
    CASINO-SAAL – die Spielfigur läuft zu den Tischen
    ===================================================================== */
 const HALL = { g: null, p: null, x: 0, z: 4.9, ry: 0.1, walk: null, pop: 0, hoverT: 0 };
@@ -5939,6 +6412,7 @@ function hallBuildPlayer() {
   const p = makePerson(o.shirt, o.skin, Object.assign({}, o.opts, { mood: 'happy' }));
   HALL.g.add(p); HALL.p = p;
   HALL.g.position.set(HALL.x, 0, HALL.z);
+  HALL.g.visible = false;            // Ego-Ansicht: kein Körper vor der Kamera, nur die Hände
 }
 function hallTableSpot(id) {
   const d = tableDefs.find(x => x.id === id); if (!d) return null;
@@ -5958,7 +6432,7 @@ function hallWalkTo(id) {
 }
 function hallUpdate(dt, t) {
   const g = HALL.g; if (!g) return;
-  const vis = mode === 'lobby';
+  const vis = false;                 // Ego-Ansicht: die Spielfigur im Saal bleibt unsichtbar
   if (g.visible !== vis) g.visible = vis;
   if (!vis) return;
   const w = HALL.walk;
@@ -6094,13 +6568,11 @@ function homeArrive() {
     LIMO.stage++; LIMO.clock = CLOCK_START; LIMO.phase = 'home'; LIMO.arrived = false; LIMO.grace = 0; LIMO.shotT = -1;
     save(); limoTxtCache = '';
     mode = 'home'; activeScene = homeScene; camAnim = null;
-    ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
+    ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal', '#homePanel'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
     stClosetReset();
-    $('#homePanel').classList.remove('hidden');
-    const hc = homeCamBase();
-    camera.position.set(hc.x, hc.y, hc.z);
-    camLook.set(HOME_CAM.lx, HOME_CAM.ly, HOME_CAM.lz); camera.lookAt(camLook);
-    HOME.t = 0; homeWalkIn();
+    // Du kommst durch die Tür herein und stehst wieder in deiner Wohnung.
+    FP.homePos.x = -3.25; FP.homePos.z = 2.5; FP.homePos.yaw = -Math.PI / 2; FP.homePos.pitch = 0;
+    fpEnter('home'); fpHintStart();
     updateHud(); limoUpdateHud();
     sfx('win');
     setTimeout(() => { if (mode === 'home' && !LIMO.dead) toast('🏠 Zuhause! Der Don hat sein Geld bekommen.', 'gold'); }, 500);
@@ -6110,12 +6582,12 @@ function homeArrive() {
 function goCasinoFromHome() {
   if (mode !== 'home' || ST.closet || LIMO.dead) return;
   fadeTo(() => {
-    $('#homePanel').classList.add('hidden');
+    { const hp = $('#homePanel'); if (hp) hp.classList.add('hidden'); }
     LIMO.phase = 'evening'; LIMO.clock = CLOCK_START; LIMO.grace = 0; LIMO.arrived = false;
     save(); limoTxtCache = '';
-    HALL.walk = null; HALL.x = 0; HALL.z = 8.4; HALL.ry = Math.PI;
+    // Du kommst durch den Eingang in den Saal.
+    FP.hallPos.x = 0; FP.hallPos.z = 10.6; FP.hallPos.yaw = 0; FP.hallPos.pitch = 0;
     goLobby();
-    HALL.walk = { fx: 0, fz: 8.4, tx: HALL_HOME.x, tz: HALL_HOME.z, t: 0, dur: 1.0, done: null };
     setTimeout(() => { if (mode === 'lobby' && !LIMO.dead) toast('🌙 Abend im Royal Vegas! Um 3:00 holt dich die Limo.', 'gold'); }, 900);
   });
 }
@@ -6150,6 +6622,7 @@ function newRunAfterDeath() {
   Object.assign(state, freshState(), { name: nm });
   Object.assign(LIMO, { stage: 0, paid: 0, clock: CLOCK_START, phase: 'evening', arrived: false, grace: 0, dead: false, running: false, shotT: -1, shotFired: false, rideT: 0 });
   stClosetReset(); stBuildBum(); hallBuildPlayer(); homeBuildChar(); stLimoSet('off');
+  itemsReset();
   $('#deathScreen').classList.add('hidden');
   PIT.active = false;
   { const sf = $('#shotFlash'); if (sf) sf.classList.remove('go', 'slow'); }
@@ -6422,16 +6895,14 @@ function beginRun(fresh) {
   // Jeder Abend beginnt zu Hause: erst klingelt es, dann geht es ins Casino
   mode = 'home'; activeScene = homeScene;
   stClosetReset();
-  ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
-  $('#homePanel').classList.remove('hidden');
+  ['#lobbyPanel', '#gamePanel', '#streetPanel', '#limoPanel', '#modal', '#homePanel'].forEach(s => { const el = $(s); if (el) el.classList.add('hidden'); });
   LIMO.running = true; LIMO.dead = false; LIMO.phase = 'home'; LIMO.arrived = false; LIMO.grace = 0; LIMO.clock = CLOCK_START; LIMO.shotT = -1; LIMO.shotFired = false;
   HALL.walk = null; HALL.x = HALL_HOME.x; HALL.z = HALL_HOME.z; HALL.ry = 0.1;
   limoTxtCache = '';
-  const hc = homeCamBase();
-  camera.position.set(hc.x, hc.y, hc.z);
-  camLook.set(HOME_CAM.lx, HOME_CAM.ly, HOME_CAM.lz); camera.lookAt(camLook);
-  HOME.t = 0; homeWalkIn();
-  updateHud(); limoUpdateHud(); stUpdateHud(); renderLobby();
+  // Du startest an der Wohnungstür und kannst frei herumlaufen.
+  FP.homePos.x = -3.25; FP.homePos.z = 2.45; FP.homePos.yaw = -Math.PI / 2; FP.homePos.pitch = 0;
+  fpEnter('home'); fpHintStart();
+  updateHud(); limoUpdateHud(); stUpdateHud();
   if (fresh) setTimeout(() => { if (mode === 'home' && !LIMO.dead) homeDoor(); }, 1400);
 }
 function startGame() {
@@ -6446,7 +6917,8 @@ function wireUI() {
   // Doppeltippen / Doppelklick darf die Seite nicht zoomen
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
-  document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // Beim Laufen in der Ego-Ansicht sind zwei Finger erlaubt (links laufen, rechts umsehen).
+  document.addEventListener('touchstart', e => { if (e.touches.length > 1 && !fpWalkMode()) e.preventDefault(); }, { passive: false });
   let lastTap = 0;
   document.addEventListener('touchend', e => {
     const now = Date.now(), gap = now - lastTap; lastTap = now;
@@ -6458,13 +6930,13 @@ function wireUI() {
   $('#btnNav').onclick = () => {
     if (mode === 'game') { sfx('click'); goLobby(); }
     else if (mode === 'lobby') { sfx('click'); goStreet(); }
-    else if (mode === 'street') { sfx('click'); goLobby(); }
+    else if (mode === 'street') { sfx('click'); FP.hallPos.x = 0; FP.hallPos.z = 10.6; FP.hallPos.yaw = 0; FP.hallPos.pitch = 0; goLobby(); }
     else if (mode === 'home') { sfx('click'); goCasinoFromHome(); }
   };
   $('#btnMute').onclick = () => { state.muted = !state.muted; updateHud(); save(); toast(state.muted ? 'Ton aus' : 'Ton an'); setAmbience(ambFor(mode), true); };
   // Straße
   $('#stEnter').onclick = () => { if (mode === 'street') enterLimo(); };
-  $('#stCasino').onclick = () => { if (mode === 'street') { sfx('click'); goLobby(); } };
+  $('#stCasino').onclick = () => { if (mode === 'street') { sfx('click'); FP.hallPos.x = 0; FP.hallPos.z = 10.6; FP.hallPos.yaw = 0; FP.hallPos.pitch = 0; goLobby(); } };
   // Zuhause
   $('#hmCloset').onclick = () => { if (mode === 'home') openCloset(); };
   $('#hmShop').onclick = () => { if (mode === 'home') { sfx('click'); openShop(); } };
@@ -6481,12 +6953,11 @@ function ambFor(m) { return (m === 'street' || m === 'pit') ? 'street' : m === '
 
 // Zeiger zur Hand machen, wenn die Limo oder ein Spot unter dem Finger liegt
 canvas.addEventListener('pointermove', e => {
-  if (mode !== 'street' && mode !== 'home') return;
+  if (mode !== 'street') return;
   const now = performance.now();
   if (now - ST.hoverT < 70) return;
   ST.hoverT = now;
-  if (ST.closet) { canvas.style.cursor = 'default'; return; }
-  const spot = mode === 'street' ? stPickSpot(e.clientX, e.clientY) : homePickSpot(e.clientX, e.clientY);
+  const spot = stPickSpot(e.clientX, e.clientY);
   canvas.style.cursor = spot ? 'pointer' : 'default';
 });
 
@@ -6509,6 +6980,10 @@ function animate(now) {
   limoUpdate(dt);
   limoUpdateHud();
 
+  // Erste Person: Hände, Item, Joystick-Anzeige und Hinweis pflegen
+  fpFrame(dt, t);
+  if (!fpWalkMode() && document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (e) {} fpResetInput(); }
+
   if (camAnim) {
     camAnim.t += dt;
     const k = clamp(camAnim.t / camAnim.dur, 0, 1), e = easeInOut(k);
@@ -6520,34 +6995,22 @@ function animate(now) {
       camAnim = null;
       if (d) { try { d(); } catch (err) { console.error(err); } }
     }
-  } else if (mode === 'lobby') {
-    lobbySway += dt;
-    hallUpdate(dt, t);
-    const base = lobbyCamBase();
-    camera.position.set(base.x + Math.sin(lobbySway * 0.22) * 1.6, base.y + Math.sin(lobbySway * 0.3) * 0.12, base.z - (1 - Math.cos(lobbySway * 0.22)) * 1.1);
-    camLook.set(0, 1.2, -2.2);
-    camera.lookAt(camLook);
+  } else if (mode === 'lobby' || mode === 'home') {
+    fpUpdate(dt, t);                 // Erste Person: laufen mit WASD / Joystick, umsehen mit Maus / Finger
   } else if (mode === 'street') {
     streetT += dt;
     camera.position.set(ST_CAM.x + Math.sin(streetT * 0.45) * 0.1, ST_CAM.y + Math.sin(streetT * 0.9) * 0.03, ST_CAM.z);
     camLook.set(ST_CAM.lx, ST_CAM.ly, ST_CAM.lz);
     camera.lookAt(camLook);
     stUpdate(dt, t);
-  } else if (mode === 'home') {
-    HOME.t += dt;
-    homeUpdate(dt, HOME.t);
-    if (!ST.closet) {
-      const hc = homeCamBase();
-      camera.position.set(hc.x + Math.sin(HOME.t * 0.4) * 0.1, hc.y + Math.sin(HOME.t * 0.75) * 0.03, hc.z);
-      camLook.set(HOME_CAM.lx, HOME_CAM.ly, HOME_CAM.lz);
-    } else { const cc = homeClosetCam(); camLook.set(cc.lx, cc.ly, cc.lz); }
-    camera.lookAt(camLook);
   } else if (mode === 'limo') {
     limoSceneUpdate(dt, t);
   } else if (mode === 'pit') {
     pitUpdate(dt, t);
   }
   updateViewOffset();
+  // Die Hände hängen an der Kamera. Die Kamera muss in der aktiven Szene hängen, damit sie mitgerendert wird.
+  if (camera.parent !== activeScene) activeScene.add(camera);
   renderer.render(activeScene, camera);
 }
 
@@ -6559,8 +7022,11 @@ function initGame() {
     buildLimoInterior();
     buildPit();
     hallBuildPlayer();
+    fpInit();
+    buildPickups();
     wireUI();
     hadSave = loadSave();
+    itemsReset();                 // erst nach loadSave: ein Item, das du in der Hand hast, liegt nicht noch einmal herum
     const had = hadSave;
     const inp = $('#nameInput');
     if (inp) inp.value = had && state.name && state.name !== 'Gast' ? state.name : '';
