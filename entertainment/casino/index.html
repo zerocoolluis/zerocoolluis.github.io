@@ -197,7 +197,7 @@ svg{display:block}
 
 <section id="lobby" class="hidden">
   <div class="bar"><h1>Welche Karte spielst du?</h1>
-    <button id="btnTasks" class="pill">Aufträge</button><button id="btnFree" class="pill">Gratisdreh</button><button id="btnFriend" class="pill">Freund</button></div>
+    <button id="btnTasks" class="pill">Aufträge</button><button id="btnFriend" class="pill">Freund</button></div>
   <div id="hand"></div>
 </section>
 
@@ -244,7 +244,6 @@ const fmt = n => (r2(n) < 0 ? '−' : '') + Math.abs(r2(n)).toLocaleString('de-D
 const sgn = n => (n > 0 ? '+' : '') + fmt(n);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const CALM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 
 const SUITS = { s: '♠', h: '♥', d: '♦', c: '♣' };
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
@@ -264,12 +263,12 @@ function cardVal(c) { return c.r === 'A' ? 11 : 'JQK'.includes(c.r) ? 10 : parse
 const SAVE_KEY = 'royal_vegas_3d_v1';
 const state = {
   name: 'Gast', balance: 500, friend: false, muted: false, wanted: 0,
-  xp: 0, lastFree: '', cd: {}, tasks: [], fxVol: .8, muVol: .45, gfx: 'auto',
+  xp: 0, cd: {}, tasks: [], fxVol: .8, muVol: .45, gfx: 'auto',
   stats: { rounds: 0, biggestWin: 0, begs: 0, bottles: 0, steals: 0, broke: 0 }
 };
 const CREDIT = 0;                                                        // kein Kredit: ins Minus geht es nur durch Polizeistrafen
 const funds = () => r2(Math.max(0, state.balance + CREDIT));
-const locked = () => state.balance < 0 || (state.balance < 1 && state.lastFree === today());                                 // was sich noch setzen lässt: Guthaben plus Kredit
+const locked = () => state.balance < 1;                                 // was sich noch setzen lässt: Guthaben plus Kredit
 let mode = 'start';          // start | lobby | game | street
 let activeGame = null;
 
@@ -634,6 +633,8 @@ renderer.outputEncoding = THREE.LinearEncoding;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.info.autoReset = false;
+renderer.shadowMap.autoUpdate = false;                     // Schatten nur jedes zweite Bild
+let frameNo = 0;
 
 const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 140);
 const hall = new THREE.Scene(), streetScene = new THREE.Scene();
@@ -649,7 +650,7 @@ function applyCam() {
 }
 
 /* ---------- Bildqualität ---------- */
-const GFX = { niedrig: { dpr: 1, ms: 0, bloom: false, shadow: 0 }, mittel: { dpr: 1.5, ms: 4, bloom: true, shadow: 1024 }, hoch: { dpr: 2, ms: 4, bloom: true, shadow: 2048 } };
+const GFX = { niedrig: { dpr: 1, ms: 0, bloom: false, shadow: 0 }, mittel: { dpr: 1.35, ms: 2, bloom: true, shadow: 1024 }, hoch: { dpr: 1.75, ms: 4, bloom: true, shadow: 2048 } };
 const gfx = { cur: '', q: null, dprK: 1, slow: 0, acc: 0, n: 0 };
 const autoLevel = () => Math.min(innerWidth, innerHeight) < 720 ? 'mittel' : 'hoch';
 const post = {};
@@ -2564,7 +2565,7 @@ function pkRender() {
 /* Felder: n = Anzahl auf dem Rad, m = Faktor. Gewinn ist Einsatz mal Faktor, im Schnitt kommen rund 96 % zurück */
 const WB_SYMS = [{ m: 0, n: 31, col: '#17353a', ink: '#8fb0ad' }, { m: 1, n: 10, col: '#dfcda6', ink: '#2a1210' }, { m: 2, n: 8, col: '#c2203a', ink: '#fff3d8' }, { m: 3, n: 2, col: '#1b7a50', ink: '#fff3d8' }, { m: 5, n: 2, col: '#6c2a86', ink: '#ffe3a0' }, { m: 10, n: 1, col: '#dda94a', ink: '#2a1210' }];
 for (const s of WB_SYMS) s.t = '×\u2009' + s.m;
-const WB_N = 54, WB_STEP = 2 * Math.PI / WB_N, WB_FREE = 50, WB_CONSOLE = 10;
+const WB_N = 54, WB_STEP = 2 * Math.PI / WB_N;
 const WB_SEQ = (() => {                                                         // Gewinne gleichmäßig zwischen den Nieten verteilen
   const wins = [5], put = [0, 0, 0, 0, 0, 1], W = WB_N - WB_SYMS[0].n;
   while (wins.length < W) { let b = 1, bd = -1e9; for (let s = 1; s < 5; s++) { if (put[s] >= WB_SYMS[s].n) continue; const d = WB_SYMS[s].n * (wins.length + .5) / W - put[s] - (wins[wins.length - 1] === s ? .4 : 0); if (d > bd) { bd = d; b = s; } } put[b]++; wins.push(b); }
@@ -2596,15 +2597,15 @@ GAMES.wheel = {
   enter() { WB.last = WB.spinning ? WB.last : null; wbRender(); },
   leave() { /* der Einsatz wird erst beim Drehen abgebucht */ }
 };
-async function wbSpin(free) {
-  if (WB.spinning || (free ? state.lastFree === today() : WB.bet < 1 || !takeMoney(WB.bet))) return;
-  const bet = free ? 0 : WB.bet, i = rtRandomInt(WB_N), T = 2 * Math.PI; WB.spinning = true; WB.last = null; if (free) { state.lastFree = today(); save(); lobbyPills(); }
+async function wbSpin() {
+  if (WB.spinning || WB.bet < 1 || !takeMoney(WB.bet)) return;
+  const bet = WB.bet, i = rtRandomInt(WB_N), T = 2 * Math.PI; WB.spinning = true; WB.last = null;
   const a = WB.rot.rotation.z, want = i * WB_STEP + rnd(-.36, .36) * WB_STEP; WB.anim = { t: 0, dur: 6.4, a, b: want + Math.ceil((a + 5 * T - want) / T) * T, peg: Math.floor(a / WB_STEP + .5) };
   tableZoom('wheel', true, 1.6); wbRender(); const t0 = performance.now(); while (WB.anim && performance.now() - t0 < 16000) await wait(50);
   if (WB.anim) { WB.rot.rotation.z = WB.anim.b; WB.anim = null; }
-  const s = WB_SEQ[i], S = WB_SYMS[s], ret = free ? (S.m * WB_FREE || WB_CONSOLE) : r2(bet * S.m);
-  if (ret) addMoney(ret); WB.history.unshift(s); WB.history.length = Math.min(9, WB.history.length); WB.last = { s, bet, ret, net: r2(ret - bet), free }; WB.spinning = false;
-  if (free) { bigText(S.m ? 'Gratisdreh ' + S.t : 'Trostpreis', ret); burst(S.m ? 90 : 20); sfx(S.m ? 'jackpot' : 'coin'); taskEvent({ game: 'wheel', bet: 0, ret, net: ret, tags: [] }); } else roundDone('wheel', bet, ret);
+  const s = WB_SEQ[i], S = WB_SYMS[s], ret = r2(bet * S.m);
+  if (ret) addMoney(ret); WB.history.unshift(s); WB.history.length = Math.min(9, WB.history.length); WB.last = { s, bet, ret, net: r2(ret - bet) }; WB.spinning = false;
+  roundDone('wheel', bet, ret);
   if (activeGame !== 'wheel') toast(`Glücksrad ${S.t}: ${sgn(r2(ret - bet))}`, ret > bet ? 'win' : 'loss');
   wbRender(); await wait(1500); if (!WB.spinning) tableZoom('wheel', false, 1); brokeSoon('wheel');
 }
@@ -2616,16 +2617,16 @@ function wbUpdate(dt) {
 function wbAdd(v) { if (WB.spinning) return; WB.chip = v; if (WB.bet + v > funds()) { toast(`Mehr als ${fmt(funds())} hast du nicht.`, 'loss'); return; } WB.bet = r2(WB.bet + v); WB.last = null; sfx('chip'); wbRender(); }
 function wbRender() {
   const t = tables.wheel; if (!t || activeGame !== 'wheel') return;
-  uiReset(); clearGroup(t.uiGroup); const g = t.uiGroup, l = WB.last, b = WB.spinning, free = state.lastFree !== today();
+  uiReset(); clearGroup(t.uiGroup); const g = t.uiGroup, l = WB.last, b = WB.spinning;
   if (!b && WB.bet > funds()) WB.bet = Math.floor(funds());
   if (l) field(g, WB_LEG(l.s), -.24, .43, .3, null, true);
   field(g, 0, .27, 2.7, .42, b ? null : () => wbAdd(WB.chip)); chipStack(g, WB.bet, 1.0, .27, 1, 12);
   dock({
-    title: b ? 'Das Rad läuft' : l ? (l.free ? `Geschenkt: ${fmt(l.ret)}` : WB_SYMS[l.s].m > 1 ? `${WB_SYMS[l.s].t}: ${fmt(l.ret)}` : l.ret ? `${WB_SYMS[l.s].t}: Einsatz zurück` : 'Niete, leider nichts') : `Einsatz ${fmt(WB.bet)}`,
-    sub: b ? 'Einsatz mal Faktor am Zeiger' : l ? (l.free ? 'Morgen gibt es die nächste Gratisdrehung' : `Runde: ${sgn(l.net)}`) : free ? `Heute ist eine Drehung mit ${WB_FREE}\u00a0€ geschenkt` : 'Das Rad multipliziert deinen Einsatz, bis × 10',
+    title: b ? 'Das Rad läuft' : l ? (WB_SYMS[l.s].m > 1 ? `${WB_SYMS[l.s].t}: ${fmt(l.ret)}` : l.ret ? `${WB_SYMS[l.s].t}: Einsatz zurück` : 'Niete, leider nichts') : `Einsatz ${fmt(WB.bet)}`,
+    sub: b ? 'Einsatz mal Faktor am Zeiger' : l ? `Runde: ${sgn(l.net)}` : 'Das Rad multipliziert deinen Einsatz, bis × 10',
     tone: l ? (l.net > 0 ? 'win' : l.net < 0 ? 'loss' : '') : '', extra: WB.history.map(s => `<span class="num" style="padding:0 5px;background:${WB_SYMS[s].col};color:${WB_SYMS[s].ink}">${WB_SYMS[s].t}</span>`).join(''),
     chips: { v: rack([1, 5, 10, 25, 100]), off: b, on: wbAdd },
-    btns: [{ t: 'Leeren', off: b || !WB.bet, on: () => { WB.bet = 0; WB.last = null; wbRender(); } }].concat(free ? [{ t: 'Gratis drehen', cls: 'brass', off: b, on: () => wbSpin(true) }] : [], [{ t: 'Drehen', s: fmt(WB.bet), main: 1, off: b || WB.bet < 1 || WB.bet > funds(), on: () => wbSpin(false) }])
+    btns: [{ t: 'Leeren', off: b || !WB.bet, on: () => { WB.bet = 0; WB.last = null; wbRender(); } }].concat([{ t: 'Drehen', s: fmt(WB.bet), main: 1, off: b || WB.bet < 1 || WB.bet > funds(), on: wbSpin }])
   });
 }
 
@@ -2803,12 +2804,10 @@ function openModal(html) { modalFocus = document.activeElement; $('#modalBox').i
 function openBrokeModal() {
   if (!$('#modal').classList.contains('hidden')) return;
   state.stats.broke++; save(); sfx('lose');
-  const free = state.lastFree !== today();
-  openModal(`<h2>Alles verzockt</h2><p>Dein Geld ist weg. Die Sicherheit begleitet dich höflich, aber bestimmt vor die Tür. Draußen kannst du dich wieder hocharbeiten oder ganz von vorne anfangen.${free ? ' Deine Gratisdrehung am Glücksrad hast du heute allerdings noch.' : ''}</p>
-    <div class="row"><button class="btn" id="mStreet">Auf die Straße</button>${free ? '<button class="btn brass" id="mFree">Gratis drehen</button>' : ''}<button class="btn alt" id="mNew">Neues Spiel</button></div>`);
+  openModal(`<h2>Alles verzockt</h2><p>Dein Geld ist weg. Die Sicherheit begleitet dich höflich, aber bestimmt vor die Tür. Draußen kannst du dich wieder hocharbeiten oder ganz von vorne anfangen.</p>
+    <div class="row"><button class="btn" id="mStreet">Auf die Straße</button><button class="btn alt" id="mNew">Neues Spiel</button></div>`);
   $('#mStreet').onclick = () => { closeModal(); goStreet(); };
   $('#mNew').onclick = askReset;
-  if (free) $('#mFree').onclick = () => { closeModal(); if (activeGame !== 'wheel') enterGame('wheel'); };
 }
 function askReset() {
   openModal(`<h2>Neu anfangen?</h2><p>Kontostand, Rang, Aufträge, Schulden und Fahndung werden gelöscht. Du startest wieder mit 500 €.</p>
@@ -2877,9 +2876,8 @@ function renderLobby() {
   const h = $('#hand'); if (innerWidth <= 820) h.scrollLeft = (h.scrollWidth - h.clientWidth) * (tableDefs.findIndex(d => d.id === (lobbyFocus || 'wheel')) / (tableDefs.length - 1));
 }
 function lobbyPills() {
-  const f = $('#btnFriend'), g = $('#btnFree'), free = state.lastFree !== today();
+  const f = $('#btnFriend');
   f.textContent = state.friend ? 'Freund: dabei' : 'Freund: nein'; f.classList.toggle('on', state.friend); f.setAttribute('aria-pressed', state.friend);
-  g.textContent = free ? 'Gratisdreh' : 'Morgen gratis'; g.classList.toggle('on', free);
 }
 function wireLobby() {
   const h = $('#hand'), focus = id => { if (lobbyFocus !== id) lobbyFocus = id; };
@@ -2893,7 +2891,6 @@ function wireLobby() {
     for (const k of h.children) k.classList.toggle('on', k === best); focus(best.dataset.id);
   }, 70); }, { passive: true });
   $('#btnTasks').onclick = $('#rank').onclick = openTasks;
-  $('#btnFree').onclick = () => { if (state.lastFree === today()) { toast('Die nächste Gratisdrehung gibt es morgen.'); return; } enterGame('wheel'); };
   $('#btnFriend').onclick = () => { state.friend = !state.friend; save(); lobbyPills(); toast(state.friend ? 'Dein Freund setzt sich beim Blackjack dazu, am selben Bildschirm und mit gemeinsamer Kasse.' : 'Du spielst wieder allein gegen die Bots.'); };
 }
 function goLobby() {
@@ -2907,7 +2904,7 @@ function goLobby() {
 }
 function enterGame(id) {
   if (mode === 'start' || !GAMES[id]) return;
-  if (funds() < 1 && !(id === 'wheel' && state.lastFree !== today())) { openBrokeModal(); return; }
+  if (funds() < 1) { openBrokeModal(); return; }
   if (activeGame) leaveCurrentGame();
   const from = mode;
   const go = () => {
@@ -4019,6 +4016,8 @@ function redrawGame() { ({ roulette: rtRender, blackjack: bjRender, poker: pkRen
 let swayT = 0;
 function animate(now) {
   requestAnimationFrame(animate);
+  if (now - clockLast < 10.5) return;                         // 120-Hz-Displays: etwa 60 Bilder reichen
+  renderer.shadowMap.needsUpdate = !(frameNo++ & 1);
   const dt = clamp((now - clockLast) / 1000, .001, .1), t = now / 1000; watchFps((now - clockLast) / 1000); clockLast = now;
   if (mode !== ambMode) { ambMode = mode; setAmbience(mode === 'street' ? 'street' : 'hall'); }
   updateAnims(); for (const f of [...ticks]) f();
