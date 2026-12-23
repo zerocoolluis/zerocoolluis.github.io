@@ -214,7 +214,8 @@ svg{display:block}
   <h1>Royal<br>Vegas</h1>
   <form id="startForm"><p>Sieben Spiele, ein Saal voller Bots und eine kalte Straße vor der Tür, falls es schiefgeht.</p>
     <div class="in"><input id="nameInput" maxlength="14" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off"><button id="startBtn" class="btn">Eintreten</button></div>
-    <p class="fine">Nur Spielgeld, keine echten Gewinne. Der Spielstand liegt allein in deinem Browser.</p></form>
+    <p class="fine">Nur Spielgeld, keine echten Gewinne. Der Spielstand liegt allein in deinem Browser.</p>
+    <button type="button" id="newBtn" class="btn alt hidden" style="margin-top:12px">Neues Spiel</button></form>
 </section>
 
 <div id="modal" class="veil hidden" role="dialog" aria-modal="true"><div class="sheet" id="modalBox"></div></div>
@@ -266,8 +267,9 @@ const state = {
   xp: 0, lastFree: '', cd: {}, tasks: [], fxVol: .8, muVol: .45, gfx: 'auto',
   stats: { rounds: 0, biggestWin: 0, begs: 0, bottles: 0, steals: 0, broke: 0 }
 };
-const CREDIT = Infinity;                                                        // so weit darf das Konto ins Minus: Infinity = ohne Grenze, sonst z. B. 5000
-const funds = () => r2(state.balance + CREDIT);                                 // was sich noch setzen lässt: Guthaben plus Kredit
+const CREDIT = 0;                                                        // kein Kredit: ins Minus geht es nur durch Polizeistrafen
+const funds = () => r2(Math.max(0, state.balance + CREDIT));
+const locked = () => state.balance < 0 || (state.balance < 1 && state.lastFree === today());                                 // was sich noch setzen lässt: Guthaben plus Kredit
 let mode = 'start';          // start | lobby | game | street
 let activeGame = null;
 
@@ -277,7 +279,7 @@ function loadSave() {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (!d || typeof d !== 'object') return false;
     for (const k of Object.keys(state)) if (k !== 'stats' && typeof d[k] === typeof state[k]) state[k] = d[k];
-    state.balance = Math.max(-CREDIT, +state.balance || 0);
+    state.balance = +state.balance || 0;
     state.wanted = clamp(Math.floor(state.wanted), 0, 3);
     if (d.muted && d.fxVol === undefined) { state.fxVol = 0; state.muVol = 0; }   // alter Spielstand mit Ton aus
     state.muted = false; state.cd = state.cd || {};
@@ -303,8 +305,7 @@ function addMoney(n) { if (!n) return; state.balance = r2(state.balance + n); up
 function takeMoney(n) {
   n = r2(n);
   if (funds() < n - 1e-9) return false;
-  const was = state.balance; state.balance = Math.max(-CREDIT, r2(was - n)); updateHud('down'); save();
-  if (was >= 0 && state.balance < 0) toast(CREDIT < Infinity ? `Ab jetzt schreibt das Haus an, bis ${fmt(-CREDIT)}.` : 'Ab jetzt schreibt das Haus an.', 'loss');
+  const was = state.balance; state.balance = r2(was - n); updateHud('down'); save();
   return true;
 }
 function addXp(n) {
@@ -1591,7 +1592,7 @@ const rtCenter = c => ({ x: RT_MAT.x0 + (c.u0 + c.u1) / 2 * RT_MAT.w, z: RT_MAT.
 const rtSum = b => b.reduce((s, x) => s + x.chip, 0);
 function rtPlaceBet(key, chip) {
   if (RT.spinning) return;
-  if (!takeMoney(chip)) { toast('So weit reicht dein Kredit nicht mehr.', 'loss'); sfx('lose'); return; }
+  if (!takeMoney(chip)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; }
   RT.bets.push({ key, chip }); sfx('chip'); rtRender();
 }
 function rtRender() {
@@ -1847,7 +1848,7 @@ function bjRender() {
     dock({
       title: l ? (l.net > 0 ? `Gewonnen: ${sgn(l.net)}` : l.net < 0 ? `Verloren: ${fmt(l.net)}` : 'Gleichstand, Einsatz zurück') : 'Setz deinen Einsatz',
       sub: l ? (l.dbj ? 'Der Dealer hatte Blackjack' : `Dealer ${l.dv > 21 ? 'überkauft mit ' : 'steht bei '}${l.dv}`) : 'Jeder Chip kommt auf den Stapel', tone: l ? (l.net > 0 ? 'win' : l.net < 0 ? 'loss' : '') : '',
-      chips: { v: rack([1, 5, 10, 25, 100]), on: v => { if (BJ.bet + v > max) { toast(`Mehr als ${fmt(max)} ist auch mit Kredit nicht drin.`, 'loss'); return; } BJ.bet += v; bjRender(); } },
+      chips: { v: rack([1, 5, 10, 25, 100]), on: v => { if (BJ.bet + v > max) { toast(`Mehr als ${fmt(max)} hast du nicht.`, 'loss'); return; } BJ.bet += v; bjRender(); } },
       btns: [{ t: 'Leeren', off: !BJ.bet, on: () => { BJ.bet = 0; bjRender(); } }, { t: 'Geben', s: `${fmt(BJ.bet * humans)}`, main: 1, off: BJ.bet < 1 || BJ.bet * humans > funds(), on: bjStart }]
     });
   }
@@ -1882,7 +1883,7 @@ async function bacOne(side) {
   animPos(m, new THREE.Vector3((side === 'p' ? -.78 : .78) + (i - 1) * .38, TOP + .01, -.42), .42, i === 2 ? Math.PI / 2 * (side === 'p' ? 1 : -1) * 0 + .06 : rnd(-.03, .03), null, .16);
   sfx('card'); await wait(430);
 }
-function bacPlace(k) { if (BAC.busy) return; if (!takeMoney(BAC.chip)) { toast('So weit reicht dein Kredit nicht mehr.', 'loss'); sfx('lose'); return; } if (BAC.result) { BAC.result = null; BAC.p = []; BAC.b = []; clearMeshList(BAC.table.group, BAC.cards); } BAC.bets[k] += BAC.chip; sfx('chip'); bacRender(); }
+function bacPlace(k) { if (BAC.busy) return; if (!takeMoney(BAC.chip)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; } if (BAC.result) { BAC.result = null; BAC.p = []; BAC.b = []; clearMeshList(BAC.table.group, BAC.cards); } BAC.bets[k] += BAC.chip; sfx('chip'); bacRender(); }
 async function bacDeal() {
   const bet = bacSum(BAC.bets); if (BAC.busy || !bet) return;
   BAC.busy = true; BAC.result = null; BAC.lastBets = { ...BAC.bets }; clearMeshList(BAC.table.group, BAC.cards); BAC.deck = makeDeck(8); BAC.p = []; BAC.b = [];
@@ -2027,7 +2028,7 @@ function crUpdate(dt) {
 function crPlace(k) {
   if (CR.busy) return;
   if (k === 'passBet' && CR.point) { toast('Die Pass Line ist zu, solange ein Punkt steht.'); return; }
-  if (!takeMoney(CR.chip)) { toast('So weit reicht dein Kredit nicht mehr.', 'loss'); sfx('lose'); return; }
+  if (!takeMoney(CR.chip)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; }
   CR[k] += CR.chip; sfx('chip'); crRender();
 }
 async function crRoll() {
@@ -2612,7 +2613,7 @@ function wbUpdate(dt) {
   if (A) { A.t += dt; const k = clamp(A.t / A.dur, 0, 1), z = A.a + (A.b - A.a) * (1 - Math.pow(1 - k, 3.1)); WB.rot.rotation.z = z; const p = Math.floor(z / WB_STEP + .5); if (p !== A.peg) { A.peg = p; WB.flap = .5; const n = performance.now(); if (n - (WB.tick || 0) > 45) { WB.tick = n; sfx('tick'); } } if (k >= 1) WB.anim = null; }
   if (WB.flapper) { WB.flap = Math.max(0, WB.flap - dt * 3.2); WB.flapper.rotation.z = WB.flap; }
 }
-function wbAdd(v) { if (WB.spinning) return; WB.chip = v; if (WB.bet + v > funds()) { toast(`Mehr als ${fmt(funds())} ist auch mit Kredit nicht drin.`, 'loss'); return; } WB.bet = r2(WB.bet + v); WB.last = null; sfx('chip'); wbRender(); }
+function wbAdd(v) { if (WB.spinning) return; WB.chip = v; if (WB.bet + v > funds()) { toast(`Mehr als ${fmt(funds())} hast du nicht.`, 'loss'); return; } WB.bet = r2(WB.bet + v); WB.last = null; sfx('chip'); wbRender(); }
 function wbRender() {
   const t = tables.wheel; if (!t || activeGame !== 'wheel') return;
   uiReset(); clearGroup(t.uiGroup); const g = t.uiGroup, l = WB.last, b = WB.spinning, free = state.lastFree !== today();
@@ -2803,10 +2804,23 @@ function openBrokeModal() {
   if (!$('#modal').classList.contains('hidden')) return;
   state.stats.broke++; save(); sfx('lose');
   const free = state.lastFree !== today();
-  openModal(`<h2>Alles verzockt</h2><p>Das Haus leiht dir höchstens ${fmt(CREDIT)}, und die sind weg. Die Sicherheit begleitet dich höflich, aber bestimmt vor die Tür. Draußen kannst du dich wieder hocharbeiten.${free ? ' Deine Gratisdrehung am Glücksrad hast du heute allerdings noch.' : ''}</p>
-    <div class="row"><button class="btn" id="mStreet">Auf die Straße</button>${free ? '<button class="btn brass" id="mFree">Gratis drehen</button>' : '<button class="btn alt" id="mStay">In den Saal</button>'}</div>`);
+  openModal(`<h2>Alles verzockt</h2><p>Dein Geld ist weg. Die Sicherheit begleitet dich höflich, aber bestimmt vor die Tür. Draußen kannst du dich wieder hocharbeiten oder ganz von vorne anfangen.${free ? ' Deine Gratisdrehung am Glücksrad hast du heute allerdings noch.' : ''}</p>
+    <div class="row"><button class="btn" id="mStreet">Auf die Straße</button>${free ? '<button class="btn brass" id="mFree">Gratis drehen</button>' : ''}<button class="btn alt" id="mNew">Neues Spiel</button></div>`);
   $('#mStreet').onclick = () => { closeModal(); goStreet(); };
-  if (free) $('#mFree').onclick = () => { closeModal(); if (activeGame !== 'wheel') enterGame('wheel'); }; else $('#mStay').onclick = () => { closeModal(); if (mode === 'game') goLobby(); };
+  $('#mNew').onclick = askReset;
+  if (free) $('#mFree').onclick = () => { closeModal(); if (activeGame !== 'wheel') enterGame('wheel'); };
+}
+function askReset() {
+  openModal(`<h2>Neu anfangen?</h2><p>Kontostand, Rang, Aufträge, Schulden und Fahndung werden gelöscht. Du startest wieder mit 500 €.</p>
+    <div class="row"><button class="btn" id="mYes">Ja, neues Spiel</button><button class="btn alt" id="mNo">Abbrechen</button></div>`);
+  $('#mYes').onclick = () => { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} location.reload(); };
+  $('#mNo').onclick = closeModal;
+}
+function openLocked() {
+  sfx('lose');
+  openModal(`<h2>🔒 Kein Geld</h2><p>${state.balance < 0 ? `Du hast ${fmt(-state.balance)} Schulden. Das Casino bleibt zu, bis sie abbezahlt sind.` : 'Ohne Geld kommst du nicht rein. Verdien dir erst ein paar Euro.'} Sammle Pfandflaschen oder heb dein Schild.</p>
+    <div class="row"><button class="btn" id="mOk">Weiter auf der Straße</button><button class="btn alt" id="mNew">Neues Spiel</button></div>`);
+  $('#mOk').onclick = closeModal; $('#mNew').onclick = askReset;
 }
 function brokeCheck() { if (funds() < 1) { openBrokeModal(); return true; } return false; }
 function brokeSoon(id) { setTimeout(() => { if (mode === 'game' && activeGame === id) brokeCheck(); }, 1500); }
@@ -2826,12 +2840,12 @@ function openSettings() {
     <div class="set"><label for="sMu">Hausband</label><input type="range" id="sMu" min="0" max="100" value="${Math.round(state.muVol * 100)}"></div>
     <div class="set"><span>Grafik</span><div class="row" id="sG">${seg()}</div></div>
     <p>Tasten: 1 bis 6 wählt den Chip, Leertaste spielt, Esc führt zurück in den Saal.</p>
-    <div class="row"><button class="btn" id="mOk">Fertig</button><button class="btn alt" id="mReset">Spielstand löschen</button></div>`);
+    <div class="row"><button class="btn" id="mOk">Fertig</button><button class="btn alt" id="mReset">Neues Spiel</button></div>`);
   $('#sFx').oninput = e => { state.fxVol = e.target.value / 100; applyVolume(); save(); }; $('#sFx').onchange = () => sfx('coin');
   $('#sMu').oninput = e => { state.muVol = e.target.value / 100; audioCtx(); applyVolume(); save(); };
   $('#sG').onclick = e => { const v = e.target.dataset.g; if (!v) return; state.gfx = v; gfx.dprK = 1; gfx.slow = 0; setGfx(v === 'auto' ? autoLevel() : v); save(); $('#sG').innerHTML = seg(); };
   $('#mOk').onclick = closeModal;
-  let sure = false; $('#mReset').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'Wirklich löschen?'; return; } try { localStorage.removeItem(SAVE_KEY); } catch (x) {} location.reload(); };
+  $('#mReset').onclick = askReset;
 }
 
 function leaveCurrentGame() {
@@ -3136,6 +3150,9 @@ function buildCasinoFront() {
   const neonL = new THREE.PointLight(0xff5a78, .8, 11, 1.6); neonL.position.set(3.7, 3.2, 0.9); streetScene.add(neonL);
   const doorL = new THREE.PointLight(0xffb060, .6, 11, 1.5); doorL.position.set(3.1, 2.9, 1.6); streetScene.add(doorL);
   const doorGlow = makeGlow('rgba(255,190,100,1)', 4, .16); doorGlow.position.set(4.95, 1.55, 1.3); streetScene.add(doorGlow);
+
+  ST.lock = makeLabelSprite('🔒 KEIN GELD', { h: .42, bg: '#8c1526', color: '#ffe5df', border: '#dda94a', depth: false });
+  ST.lock.position.set(3.0, 2.0, 1.6); ST.lock.visible = false; streetScene.add(ST.lock);
 
   // Roter Teppich
   const carpetTex = makeTex(256, 384, (g, w, h) => {
@@ -3605,15 +3622,15 @@ function stUpdatePolice(dt, t) {
     g.position.y = ST_GY;
     if (p.t > 0.95) {
       p.phase = 2; p.t = 0;
-      const due = p.fine || 100, pay = Math.min(due, funds());
-      if (pay > 0) takeMoney(pay);
-      if (pay >= due) {
+      const due = p.fine || 100;
+      state.balance = r2(state.balance - due); ST.caught = false; updateHud('down'); save();   // nur hier geht es ins Minus
+      if (state.balance >= 0) {
         toast(`Strafe bezahlt: −${fmt(due)}`, 'loss');
         stMsg(`Du zahlst ${fmt(due)} Strafe. „Diesmal Gnade. Aber keine Diebstähle mehr!“`);
         stCopBubble(p, 'Diesmal Gnade!');
       } else {
-        toast(`Strafe: −${fmt(pay)} und noch ${fmt(due - pay)} offen`, 'loss');
-        stMsg(`Mehr gibt auch dein Kredit nicht her: ${fmt(pay)}. Von der ${fmt(due)}-Strafe fehlen noch ${fmt(due - pay)}.`);
+        toast(`Strafe: −${fmt(due)}. Du bist im Minus.`, 'loss');
+        stMsg(`${fmt(due)} Strafe. Du hast jetzt ${fmt(-state.balance)} Schulden, das Casino ist zu.`);
         stCopBubble(p, 'Das reicht nicht!');
       }
       stUpdateHud();
@@ -3663,6 +3680,7 @@ function stSteal(target, fromClick) {
     ped.reactT = 1.6;
     stBubble(ped, pick(['Hey! Finger weg!', 'Dieb! Dieb!', 'Lass das!', 'Hilfe, ein Dieb!']), false);
     stAddWanted(1);
+    if (!ST.pol) ST.caught = true;
     toast(`Erwischt! Nichts geklaut – die Polizei kommt! (Fahndung ${stStars()})`, 'loss');
     sfx('lose');
     stMsg(`Erwischt! Der Passant ruft die Polizei. Strafe jetzt: ${fmt(stFine())} (Fahndung ${stStars()}).`);
@@ -3941,6 +3959,9 @@ function stBtn(id, txt, sub, off) { const b = $(id), key = txt + '|' + sub + '|'
 function stSyncButtons() {
   const b = cdLeft('beg'), s = cdLeft('steal'), up = ST.signUp;
   stBtn('#stBeg', up ? 'Senken' : b ? 'Schild' : 'Schild heben', up ? `noch ${Math.ceil(ST.signT)} s` : b ? `in ${b} s` : '', !up && b > 0); $('#stBeg').classList.toggle('on', up);
+  const shut = locked();
+  stBtn('#stBack', shut ? '🔒 Kein Geld' : 'Casino', '', false); $('#stBack').classList.toggle('alt', shut);
+  if (ST.lock) ST.lock.visible = shut;
   stBtn('#stSteal', 'Beklauen', s ? `in ${s} s` : '', s > 0 || ST.stealCooldown > 0);
 }
 function streetShot() { return innerWidth < innerHeight * .85 ? fixedShot([1.5, 2.55, 11.2], [1.75, 1.35, 0], 50) : fixedShot([1.05, 2.3, 9.6], [.75, 1.25, 1.3], 48); }
@@ -3952,12 +3973,13 @@ function goStreet() {
     if (ST.signUp) cdSet('beg', CD.beg); ST.signUp = false; ST.signK = 0; ST.begTimer = 0; ST.begT = 0; ST.dropT = .8; ST.stealCooldown = 0;
     if (ST.bottles.length < 3) { const spots = [[1.4, 2.2], [3.2, 1.4], [2.5, -.6]]; for (let i = ST.bottles.length; i < 3; i++) stAddBottle(spots[i][0] + rnd(-.2, .2), spots[i][1] + rnd(-.3, .3), true); }
     stSyncButtons(); stUpdateHud();
-    stMsg(state.balance < 0 ? `Du stehst mit ${fmt(-state.balance)} in der Kreide. Was du hier verdienst, trägt die Schulden ab.` : 'Tipp Pfandflaschen an oder heb dein Schild. Wer klaut, trifft irgendwann die Polizei.');
+    stMsg(state.balance < 0 ? `Du stehst mit ${fmt(-state.balance)} in der Kreide. Das Casino ist zu, bis du sie abbezahlt hast.` : 'Tipp Pfandflaschen an oder heb dein Schild. Wer klaut, trifft irgendwann die Polizei.');
     show('#street'); goShot(streetShot, 0); streetT = 0;
   });
 }
 function goStreetBack() {
-  if (funds() < 1) { toast('Dein Kredit ist ausgeschöpft. Verdien dir draußen erst ein paar Euro.', 'loss'); sfx('lose'); return; }
+  if (ST.caught) { toast('Die Polizei lässt dich noch nicht gehen.', 'loss'); return; }
+  if (locked()) { openLocked(); return; }
   goLobby();
 }
 
@@ -3968,6 +3990,7 @@ function startGame() {
   if (mode !== 'start') return;
   const nm = $('#nameInput').value.trim().slice(0, 14); state.name = nm || 'Gast'; save();
   document.activeElement && document.activeElement.blur(); $('#start').classList.add('hidden'); mode = 'lobby'; activeScene = hall; lobbyFocus = null; lobbyT = 0;
+  if (locked()) { goStreet(); return; }
   show('#lobby'); updateHud(); renderLobby(); goShot(lobbyShot, CALM ? 0 : 2.2); try { audioCtx(); } catch (e) { /* ohne Ton */ } sfx('win');
   if (funds() < 1) setTimeout(() => { if (mode === 'lobby' && funds() < 1) openBrokeModal(); }, 2300);
 }
@@ -4021,6 +4044,7 @@ async function initGame() {
     const had = loadSave(); fillTasks(); buildCardBack(); buildHall(); buildStreet(); streetExtras(); wireUI(); setGfx(state.gfx === 'auto' ? autoLevel() : GFX[state.gfx] ? state.gfx : 'mittel');
     if (had && state.name !== 'Gast') $('#nameInput').value = state.name;
     $('#startBtn').textContent = had ? (funds() < 1 ? 'Neu aufrappeln' : `Weiter mit ${fmt(state.balance)}`) : 'Eintreten mit 500 €';
+    if (had) { $('#newBtn').classList.remove('hidden'); $('#newBtn').onclick = askReset; }
     updateHud(); const s = startShot(); Object.assign(cam, { fov: s.fov, ox: 0, oy: 0 }); cam.pos.copy(s.pos).add(new THREE.Vector3(0, .8, 3)); cam.look.copy(s.look);
     applyCam(); renderer.compile(streetScene, camera); clockLast = performance.now(); requestAnimationFrame(animate); ld.style.opacity = 0; setTimeout(() => ld.remove(), 420);
   } catch (e) { console.error(e); ld.innerHTML = '<div>Kein 3D verfügbar<small>Das Casino braucht einen Browser mit WebGL und eine Internetverbindung.</small></div>'; }
