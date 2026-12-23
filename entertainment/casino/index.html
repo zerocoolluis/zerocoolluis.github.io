@@ -177,6 +177,15 @@ svg{display:block}
   #dBtns{gap:6px}#dBtns .btn,#dBtns .btn.main{min-width:46px;min-height:46px;padding:5px 10px;font-size:16px}#street .row .btn{padding:6px 10px;font-size:16px;min-width:0}}
 @media(max-height:560px){.kard{height:150px;flex-basis:118px}.kard svg{width:70px;height:70px}.kard strong{font-size:16px}#start h1{font-size:15vh}#dSub{min-height:0}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.toast{animation:tout .01s linear 2.7s forwards!important}#big.on{animation:big 2.9s step-end both!important}}
+/* Tischauswahl im Stil des Saals */
+.kard{background:repeating-conic-gradient(from -90deg at 50% 46%,rgba(221,169,74,.2) 0 4deg,transparent 4deg 12deg),var(--f);color:var(--ivory);border-radius:78px 78px 10px 10px;text-align:center;
+  box-shadow:inset 0 0 0 3px var(--brass),inset 0 0 0 6px var(--petrol-d),inset 0 0 0 7px var(--brass),0 8px 22px rgba(0,0,0,.5)}
+.kard i{display:none}
+.kard svg{left:50%;margin-left:-48px;top:30px;width:96px;height:96px}
+.kard strong{left:8px;right:8px;bottom:36px;color:#ffd57d;text-shadow:0 2px 0 #000a}
+.kard em{left:8px;right:8px;bottom:13px;color:var(--ivory)}
+.kard.on,.kard:hover,.kard:focus-visible{filter:brightness(1.18)}
+@media(max-height:560px){.kard svg{margin-left:-33px;top:22px;width:66px;height:66px}.kard strong{bottom:30px}}
 </style>
 </head>
 <body>
@@ -196,7 +205,7 @@ svg{display:block}
 <div id="big" aria-hidden="true"><b></b><span></span></div>
 
 <section id="lobby" class="hidden">
-  <div class="bar"><h1>Welche Karte spielst du?</h1>
+  <div class="bar"><h1>Wähle deinen Tisch</h1>
     <button id="btnTasks" class="pill">Aufträge</button><button id="btnFriend" class="pill">Freund</button></div>
   <div id="hand"></div>
 </section>
@@ -1386,10 +1395,10 @@ const tableDefs = [
   { id: 'baccarat', name: 'Baccarat', idx: '9', suit: 'c', min: 5, color: '#6d1a24', pos: [9.6, -3.0], rotY: -.5,
     shot: { head: 1, pitch: 41, pitchP: 64, pts: [[-1.62, .86, .5], [1.62, .86, .5], [-1.4, .86, 1.2], [1.4, .86, 1.2], [0, .9, -1.0]] }, near: { pitch: 56, pts: [[-1.35, .86, .3], [1.35, .86, .3], [0, .9, -.95]] },
     felt(F) {
-      F.box(-.78, -.42, 1.3, .72, { lw: .006 }); F.box(.78, -.42, 1.3, .72, { lw: .006 }); F.text('SPIELER', -.78, -.9, .1); F.text('BANK', .78, -.9, .1);
-      F.box(-1.0, .72, .98, .56, { fill: '#173f7a' }); F.text('SPIELER', -1.0, .66, .2); F.text('1 : 1', -1.0, .88, .09, { w: 600 });
-      F.box(0, .72, .86, .56, { fill: '#0f6a48' }); F.text('GLEICH', 0, .66, .2); F.text('8 : 1', 0, .88, .09, { w: 600 });
-      F.box(1.0, .72, .98, .56, { fill: '#9c1528' }); F.text('BANK', 1.0, .66, .2); F.text('0,95 : 1', 1.0, .88, .09, { w: 600 }); } },
+      F.box(-.78, -.42, 1.3, .72, { lw: .006 }); F.box(.78, -.42, 1.3, .72, { lw: .006 }); F.text('PLAYER', -.78, -.9, .1); F.text('BANKER', .78, -.9, .1);
+      F.box(-1.0, .72, .98, .56, { fill: '#173f7a' }); F.text('PLAYER', -1.0, .66, .2); F.text('1 : 1', -1.0, .88, .09, { w: 600 });
+      F.box(0, .72, .86, .56, { fill: '#0f6a48' }); F.text('TIE', 0, .66, .2); F.text('8 : 1', 0, .88, .09, { w: 600 });
+      F.box(1.0, .72, .98, .56, { fill: '#9c1528' }); F.text('BANKER', 1.0, .66, .2); F.text('0,95 : 1', 1.0, .88, .09, { w: 600 }); } },
   { id: 'craps', name: 'Craps', idx: '7', suit: 'd', min: 5, color: '#0c5a3c', pos: [-6.6, 3.0], rotY: .34,
     shot: { head: 1, pitch: 41, pitchP: 64, pts: [[-1.72, .86, .2], [1.72, .86, .2], [-1.3, .86, 1.24], [1.3, .86, 1.24], [0, .95, -1.1]] }, near: { pitch: 60, pts: [[-1.2, .86, -.7], [1.2, .86, -.7], [-1.2, .86, .5], [1.2, .86, .5]] },
     felt(F) {
@@ -1473,7 +1482,7 @@ function rtRandomInt(n) {
   } catch (e) { return Math.floor(Math.random() * n); }
 }
 function rtColor(n) { return n === 0 ? 'green' : RT_RED.has(n) ? 'red' : 'black'; }
-function rtColorName(n) { return n === 0 ? 'Grün' : RT_RED.has(n) ? 'Rot' : 'Schwarz'; }
+function rtColorName(n) { return n === 0 ? 'Green' : RT_RED.has(n) ? 'Red' : 'Black'; }
 /* Felder als Anteile (u, v) der Matte: Null links, Kolonnen rechts, Dutzende und einfache Chancen darunter */
 const RT_MAT = { x0: -1.55, z0: 0, w: 3.1, d: 1.2 }, RT_CELLS = [];
 {
@@ -1481,8 +1490,8 @@ const RT_MAT = { x0: -1.55, z0: 0, w: 3.1, d: 1.2 }, RT_CELLS = [];
   add('straight:0', 0, A, 0, V, '0', RT_ZERO);
   for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) { const n = c * 3 + 3 - r; add('straight:' + n, A + c / 12 * (B - A), A + (c + 1) / 12 * (B - A), r / 3 * V, (r + 1) / 3 * V, String(n), RT_RED.has(n) ? RT_RD : RT_BK); }
   for (let r = 0; r < 3; r++) add('column:' + (3 - r), B, 1, r / 3 * V, (r + 1) / 3 * V, '2:1');
-  for (let d = 0; d < 3; d++) add('dozen:' + (d + 1), A + d / 3 * (B - A), A + (d + 1) / 3 * (B - A), V, .83, ['1 bis 12', '13 bis 24', '25 bis 36'][d]);
-  [['low', '1 bis 18'], ['even', 'Gerade'], ['red', 'Rot', RT_RD], ['black', 'Schwarz', RT_BK], ['odd', 'Ungerade'], ['high', '19 bis 36']].forEach(([k, t, c], i) => add(k, A + i / 6 * (B - A), A + (i + 1) / 6 * (B - A), .83, 1, t, c));
+  for (let d = 0; d < 3; d++) add('dozen:' + (d + 1), A + d / 3 * (B - A), A + (d + 1) / 3 * (B - A), V, .83, ['1st 12', '2nd 12', '3rd 12'][d]);
+  [['low', '1 to 18'], ['even', 'Even'], ['red', 'Red', RT_RD], ['black', 'Black', RT_BK], ['odd', 'Odd'], ['high', '19 to 36']].forEach(([k, t, c], i) => add(k, A + i / 6 * (B - A), A + (i + 1) / 6 * (B - A), .83, 1, t, c));
 }
 defOf('roulette').felt = F => {
   for (const c of RT_CELLS) {
@@ -1593,6 +1602,8 @@ const rtCenter = c => ({ x: RT_MAT.x0 + (c.u0 + c.u1) / 2 * RT_MAT.w, z: RT_MAT.
 const rtSum = b => b.reduce((s, x) => s + x.chip, 0);
 function rtPlaceBet(key, chip) {
   if (RT.spinning) return;
+  if (RT.allin) { RT.allin = false; chip = funds(); }
+  if (chip <= 0) { toast('Dafür reicht dein Geld nicht.', 'loss'); rtRender(); return; }
   if (!takeMoney(chip)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; }
   RT.bets.push({ key, chip }); sfx('chip'); rtRender();
 }
@@ -1613,11 +1624,11 @@ function rtRender() {
     sub: run ? `Einsatz ${fmt(sum)}` : lr && !sum ? `Runde: ${sgn(lr.win - lr.totalBet)}` : sum ? 'Weiter setzen oder drehen' : 'Chip wählen, dann auf ein Feld tippen',
     tone: !run && lr && !sum ? (lr.win > lr.totalBet ? 'win' : lr.win < lr.totalBet ? 'loss' : '') : '',
     extra: RT.history.slice(0, 11).map(n => `<span class="num ${rtColor(n)}">${n}</span>`).join(''),
-    chips: { v: rack([1, 5, 10, 25, 100]), sel: RT.chip, off: RT.spinning, on: v => { RT.chip = v; rtRender(); } },
-    btns: [{ t: 'Zurück', off: RT.spinning || !sum, on: () => { addMoney(RT.bets.pop().chip); rtRender(); } },
-      sum || !RT.lastBets.length ? { t: 'Doppeln', s: sum ? '+' + fmt(sum) : '', off: RT.spinning || !sum || funds() < sum, on: () => { takeMoney(sum); RT.bets = RT.bets.concat(RT.bets.map(b => ({ ...b }))); sfx('chip'); rtRender(); } }
-        : { t: 'Nochmal', s: fmt(rtSum(RT.lastBets)), off: RT.spinning || funds() < rtSum(RT.lastBets), on: () => { takeMoney(rtSum(RT.lastBets)); RT.bets = RT.lastBets.map(b => ({ ...b })); sfx('chip'); rtRender(); } },
-      { t: 'Drehen', main: 1, off: RT.spinning || !sum, on: rtSpin }]
+    chips: { v: rack([1, 5, 10, 25, 100]), sel: RT.chip, off: RT.spinning, on: v => { RT.chip = v; RT.allin = false; rtRender(); } },
+    btns: [{ t: 'All-in', s: RT.allin ? 'Feld tippen' : '', cls: RT.allin ? 'brass' : '', off: RT.spinning || funds() <= 0, on: () => { RT.allin = !RT.allin; rtRender(); } }, { t: 'Undo', off: RT.spinning || !sum, on: () => { addMoney(RT.bets.pop().chip); rtRender(); } },
+      sum || !RT.lastBets.length ? { t: 'Double', s: sum ? '+' + fmt(sum) : '', off: RT.spinning || !sum || funds() < sum, on: () => { takeMoney(sum); RT.bets = RT.bets.concat(RT.bets.map(b => ({ ...b }))); sfx('chip'); rtRender(); } }
+        : { t: 'Rebet', s: fmt(rtSum(RT.lastBets)), off: RT.spinning || funds() < rtSum(RT.lastBets), on: () => { takeMoney(rtSum(RT.lastBets)); RT.bets = RT.lastBets.map(b => ({ ...b })); sfx('chip'); rtRender(); } },
+      { t: 'Spin', main: 1, off: RT.spinning || !sum, on: rtSpin }]
   });
 }
 function rtPayout(bet, n) {
@@ -1711,7 +1722,7 @@ function rtUpdateSpin(dt) {
    BLACKJACK – Dealer steht ab 17, Verdoppeln, Teilen, Blackjack 3 zu 2
    ===================================================================== */
 const BJ = { bet: 25, phase: 'idle', busy: false, epoch: 0, roundEp: 0, activeSeat: null, resolve: null, dealer: null, seats: [], cards: [], deck: [], last: null, shoe: [1.18, 1.02, -.86] };
-const BJ_RES = { win: ['gewinnt', 'win'], lose: ['verliert', 'loss'], push: ['Gleichstand', 'push'], bust: ['überkauft', 'loss'], blackjack: ['Blackjack', 'win'] };
+const BJ_RES = { win: ['gewinnt', 'win'], lose: ['verliert', 'loss'], push: ['Gleichstand', 'push'], bust: ['Bust', 'loss'], blackjack: ['Blackjack', 'win'] };
 function bjValue(cards) {
   let sum = 0, aces = 0;
   for (const c of cards) {
@@ -1841,7 +1852,7 @@ function bjRender() {
     dock({
       title: my ? `${act.id === 'friend' || act.id === 'friend2' ? 'Dein Freund' : 'Deine Hand'}: ${v}` : act === d ? 'Der Dealer zieht' : act ? `${act.name} überlegt` : 'Karten kommen',
       sub: my ? `Dealer zeigt ${cardVal(d.cards[0])}${act.split || act.wasSplit ? ', geteilte Hand' : ''}` : `Einsatz ${fmt(BJ.seats.reduce((a, s) => a + (s.human ? s.bet : 0), 0))}`,
-      btns: [{ t: 'Teilen', off: !my || !bjCanSplit(act), on: () => bjAct('split') }, { t: 'Doppeln', off: !my || act.cards.length !== 2 || funds() < act.bet, on: () => bjAct('double') }, { t: 'Halten', off: !my, on: () => bjAct('stand') }, { t: 'Ziehen', main: 1, off: !my, on: () => bjAct('hit') }]
+      btns: [{ t: 'Split', off: !my || !bjCanSplit(act), on: () => bjAct('split') }, { t: 'Double', off: !my || act.cards.length !== 2 || funds() < act.bet, on: () => bjAct('double') }, { t: 'Stand', off: !my, on: () => bjAct('stand') }, { t: 'Hit', main: 1, off: !my, on: () => bjAct('hit') }]
     });
   } else {
     if (cost > funds()) BJ.bet = Math.max(0, Math.floor(funds() / humans));
@@ -1850,7 +1861,7 @@ function bjRender() {
       title: l ? (l.net > 0 ? `Gewonnen: ${sgn(l.net)}` : l.net < 0 ? `Verloren: ${fmt(l.net)}` : 'Gleichstand, Einsatz zurück') : 'Setz deinen Einsatz',
       sub: l ? (l.dbj ? 'Der Dealer hatte Blackjack' : `Dealer ${l.dv > 21 ? 'überkauft mit ' : 'steht bei '}${l.dv}`) : 'Jeder Chip kommt auf den Stapel', tone: l ? (l.net > 0 ? 'win' : l.net < 0 ? 'loss' : '') : '',
       chips: { v: rack([1, 5, 10, 25, 100]), on: v => { if (BJ.bet + v > max) { toast(`Mehr als ${fmt(max)} hast du nicht.`, 'loss'); return; } BJ.bet += v; bjRender(); } },
-      btns: [{ t: 'Leeren', off: !BJ.bet, on: () => { BJ.bet = 0; bjRender(); } }, { t: 'Geben', s: `${fmt(BJ.bet * humans)}`, main: 1, off: BJ.bet < 1 || BJ.bet * humans > funds(), on: bjStart }]
+      btns: [{ t: 'All-in', off: funds() <= 0, on: () => { BJ.bet = Math.floor(funds() * 100 / humans) / 100; sfx('chip'); bjRender(); } }, { t: 'Clear', off: !BJ.bet, on: () => { BJ.bet = 0; bjRender(); } }, { t: 'Deal', s: `${fmt(BJ.bet * humans)}`, main: 1, off: BJ.bet < 1 || BJ.bet * humans > funds(), on: bjStart }]
     });
   }
 }
@@ -1860,7 +1871,7 @@ function dvText(s) { return isBlackjack(s.cards) && !s.split && !s.wasSplit ? '2
    BACCARAT – Spieler, Bank, Gleich; auch mehrere Felder zugleich
    ===================================================================== */
 const BAC_THIRD = { 3: [0, 1, 2, 3, 4, 5, 6, 7, 9], 4: [2, 3, 4, 5, 6, 7], 5: [4, 5, 6, 7], 6: [6, 7] };
-const BAC_NAMES = { player: 'Spieler', banker: 'Bank', tie: 'Gleich' };
+const BAC_NAMES = { player: 'Player', banker: 'Banker', tie: 'Tie' };
 const BAC = { chip: 25, bets: { player: 0, banker: 0, tie: 0 }, lastBets: null, busy: false, epoch: 0, p: [], b: [], cards: [], deck: [], result: null, history: [] };
 function bacVal(card) { return cardVal(card) % 10; }
 function bacTotal(cards) { return cards.reduce((s, c) => s + bacVal(c), 0) % 10; }
@@ -1884,7 +1895,7 @@ async function bacOne(side) {
   animPos(m, new THREE.Vector3((side === 'p' ? -.78 : .78) + (i - 1) * .38, TOP + .01, -.42), .42, i === 2 ? Math.PI / 2 * (side === 'p' ? 1 : -1) * 0 + .06 : rnd(-.03, .03), null, .16);
   sfx('card'); await wait(430);
 }
-function bacPlace(k) { if (BAC.busy) return; if (!takeMoney(BAC.chip)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; } if (BAC.result) { BAC.result = null; BAC.p = []; BAC.b = []; clearMeshList(BAC.table.group, BAC.cards); } BAC.bets[k] += BAC.chip; sfx('chip'); bacRender(); }
+function bacPlace(k) { if (BAC.busy) return; const c = BAC.allin ? funds() : BAC.chip; BAC.allin = false; if (c <= 0 || !takeMoney(c)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; } if (BAC.result) { BAC.result = null; BAC.p = []; BAC.b = []; clearMeshList(BAC.table.group, BAC.cards); } BAC.bets[k] = r2(BAC.bets[k] + c); sfx('chip'); bacRender(); }
 async function bacDeal() {
   const bet = bacSum(BAC.bets); if (BAC.busy || !bet) return;
   BAC.busy = true; BAC.result = null; BAC.lastBets = { ...BAC.bets }; clearMeshList(BAC.table.group, BAC.cards); BAC.deck = makeDeck(8); BAC.p = []; BAC.b = [];
@@ -1910,11 +1921,11 @@ function bacRender() {
   dock({
     title: BAC.busy ? 'Karten kommen' : R ? `${R.out === 'tie' ? 'Gleichstand' : BAC_NAMES[R.out] + ' gewinnt'}, ${R.pv} zu ${R.bv}` : sum ? `Einsatz ${fmt(sum)}` : 'Wer kommt näher an die 9?',
     sub: R ? `Runde: ${sgn(R.net)}` : BAC.busy ? `Einsatz ${fmt(sum)}` : 'Chip wählen, dann auf ein Feld tippen', tone: R ? (R.net > 0 ? 'win' : R.net < 0 ? 'loss' : '') : '',
-    extra: BAC.history.slice(0, 11).map(h => `<span class="num" style="background:${{ player: '#1d5fae', banker: '#c2203a', tie: '#14794a' }[h]}">${{ player: 'S', banker: 'B', tie: 'G' }[h]}</span>`).join(''),
-    chips: { v: rack([5, 10, 25, 50, 100]), sel: BAC.chip, off: BAC.busy, on: v => { BAC.chip = v; bacRender(); } },
-    btns: [{ t: 'Leeren', off: BAC.busy || !sum, on: () => { addMoney(sum); BAC.bets = { player: 0, banker: 0, tie: 0 }; bacRender(); } },
-      { t: 'Nochmal', s: lb ? fmt(bacSum(lb)) : '', off: BAC.busy || sum || !lb || funds() < bacSum(lb), on: () => { takeMoney(bacSum(lb)); BAC.bets = { ...lb }; sfx('chip'); bacDeal(); } },
-      { t: 'Geben', main: 1, off: BAC.busy || !sum, on: bacDeal }]
+    extra: BAC.history.slice(0, 11).map(h => `<span class="num" style="background:${{ player: '#1d5fae', banker: '#c2203a', tie: '#14794a' }[h]}">${{ player: 'P', banker: 'B', tie: 'T' }[h]}</span>`).join(''),
+    chips: { v: rack([5, 10, 25, 50, 100]), sel: BAC.chip, off: BAC.busy, on: v => { BAC.chip = v; BAC.allin = false; bacRender(); } },
+    btns: [{ t: 'All-in', s: BAC.allin ? 'Feld tippen' : '', cls: BAC.allin ? 'brass' : '', off: BAC.busy || funds() <= 0, on: () => { BAC.allin = !BAC.allin; bacRender(); } }, { t: 'Clear', off: BAC.busy || !sum, on: () => { addMoney(sum); BAC.bets = { player: 0, banker: 0, tie: 0 }; bacRender(); } },
+      { t: 'Rebet', s: lb ? fmt(bacSum(lb)) : '', off: BAC.busy || sum || !lb || funds() < bacSum(lb), on: () => { takeMoney(bacSum(lb)); BAC.bets = { ...lb }; sfx('chip'); bacDeal(); } },
+      { t: 'Deal', main: 1, off: BAC.busy || !sum, on: bacDeal }]
   });
 }
 
@@ -2029,8 +2040,9 @@ function crUpdate(dt) {
 function crPlace(k) {
   if (CR.busy) return;
   if (k === 'passBet' && CR.point) { toast('Die Pass Line ist zu, solange ein Punkt steht.'); return; }
-  if (!takeMoney(CR.chip)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; }
-  CR[k] += CR.chip; sfx('chip'); crRender();
+  const c = CR.allin ? funds() : CR.chip; CR.allin = false;
+  if (c <= 0 || !takeMoney(c)) { toast('Dafür reicht dein Geld nicht.', 'loss'); sfx('lose'); return; }
+  CR[k] = r2(CR[k] + c); sfx('chip'); crRender();
 }
 async function crRoll() {
   if (CR.busy || !(CR.passBet + CR.fieldBet)) return;
@@ -2062,8 +2074,8 @@ function crRender() {
     title: CR.busy ? 'Die Würfel rollen' : l ? `${l.d1} und ${l.d2} macht ${l.sum}` : CR.point ? `Punkt ${CR.point}, weiter würfeln` : sum ? `Einsatz ${fmt(sum)}` : 'Neuer Wurf',
     sub: CR.busy ? `Einsatz ${fmt(sum)}` : l ? l.notes.join('. ') : 'Pass Line: 7 und 11 gewinnen, 2, 3 und 12 verlieren', tone: l ? (l.net > 0 ? 'win' : l.net < 0 ? 'loss' : '') : '',
     extra: CR.history.slice(0, 11).map(n => `<span class="num ${n === 7 ? 'red' : ''}">${n}</span>`).join(''),
-    chips: { v: rack([5, 10, 25, 50, 100]), sel: CR.chip, off: CR.busy, on: v => { CR.chip = v; crRender(); } },
-    btns: [{ t: 'Leeren', off: CR.busy || !(CR.fieldBet || CR.passBet && !CR.point), on: () => { addMoney(CR.fieldBet + (CR.point ? 0 : CR.passBet)); CR.fieldBet = 0; if (!CR.point) CR.passBet = 0; crRender(); } }, { t: 'Würfeln', main: 1, off: CR.busy || !sum, on: crRoll }]
+    chips: { v: rack([5, 10, 25, 50, 100]), sel: CR.chip, off: CR.busy, on: v => { CR.chip = v; CR.allin = false; crRender(); } },
+    btns: [{ t: 'All-in', s: CR.allin ? 'Feld tippen' : '', cls: CR.allin ? 'brass' : '', off: CR.busy || funds() <= 0, on: () => { CR.allin = !CR.allin; crRender(); } }, { t: 'Clear', off: CR.busy || !(CR.fieldBet || CR.passBet && !CR.point), on: () => { addMoney(CR.fieldBet + (CR.point ? 0 : CR.passBet)); CR.fieldBet = 0; if (!CR.point) CR.passBet = 0; crRender(); } }, { t: 'Roll', main: 1, off: CR.busy || !sum, on: crRoll }]
   });
 }
 
@@ -2178,8 +2190,8 @@ function slRender() {
   dock({
     title: b ? 'Die Walzen laufen' : l ? (l.mul > 1 ? `× ${l.mul}: ${fmt(l.win)}` : l.mul ? '× 1: Einsatz zurück' : 'Leider nichts') : `Einsatz ${fmt(SL.bet)}`,
     sub: b ? `Einsatz ${fmt(SL.stake)}${SL.auto ? `, noch ${SL.auto} Drehungen` : ''}` : l ? `${l.res.map(s => SLOT_NAME[s]).join(', ')}` : 'Gewinn ist Einsatz mal Faktor, bis × 100', tone: !b && l ? (l.net > 0 ? 'win' : l.net < 0 ? 'loss' : '') : '',
-    btns: [{ t: '−', off: b || SL.bet <= 5, on: () => slStep(-1) }, { t: '+', off: b || !SL_STEPS.some(v => v > SL.bet && v <= funds()), on: () => slStep(1) }, { t: 'Alles', off: b || state.balance < 5 || SL.bet === r2(state.balance), on: () => { SL.bet = r2(state.balance); sfx('chip'); slRender(); } },
-      { t: SL.auto ? 'Stopp' : 'Auto', s: SL.auto ? '' : '10-mal', off: poor || b && !SL.auto, on: () => { if (SL.auto) { SL.auto = 0; slRender(); } else { SL.auto = 10; slSpin(); } } }, { t: 'Ziehen', s: fmt(SL.bet), main: 1, off: b || poor, on: slSpin }]
+    btns: [{ t: '−', off: b || SL.bet <= 5, on: () => slStep(-1) }, { t: '+', off: b || !SL_STEPS.some(v => v > SL.bet && v <= funds()), on: () => slStep(1) }, { t: 'All-in', off: b || state.balance < 5 || SL.bet === r2(state.balance), on: () => { SL.bet = r2(state.balance); sfx('chip'); slRender(); } },
+      { t: SL.auto ? 'Stopp' : 'Auto', s: SL.auto ? '' : '10-mal', off: poor || b && !SL.auto, on: () => { if (SL.auto) { SL.auto = 0; slRender(); } else { SL.auto = 10; slSpin(); } } }, { t: 'Spin', s: fmt(SL.bet), main: 1, off: b || poor, on: slSpin }]
   });
 }
 
@@ -2187,7 +2199,7 @@ function slRender() {
    TEXAS HOLD'EM – No Limit gegen drei Bots, mit echten Side-Pots
    ===================================================================== */
 const PK_SPOTS = { 0: [0, .78], 1: [-1.42, -.2], 2: [0, -.86], 3: [1.42, -.2] }, PK_BETS = { 0: [.62, .55], 1: [-1.0, .3], 2: [.7, -.5], 3: [1.0, .3] };
-const HAND_NAMES = ['Hochkarte', 'Paar', 'Zwei Paare', 'Drilling', 'Straße', 'Flush', 'Full House', 'Vierling', 'Straight Flush'];
+const HAND_NAMES = ['High Card', 'Pair', 'Two Pair', 'Three of a Kind', 'Straight', 'Flush', 'Full House', 'Four of a Kind', 'Straight Flush'];
 const RANK_VAL = {}; RANKS.forEach((r, i) => { RANK_VAL[r] = i + 2; });
 const PK = {
   players: [], deck: [], community: [], pot: 0, currentBet: 0, minRaise: 20, dealer: -1, stage: 'idle', busy: false, aborted: false, epoch: 0, handEp: 0, activeId: null, resolve: null,
@@ -2405,12 +2417,12 @@ async function pkAct(p, acted) {
     action = pkBotAction(p);
   }
   acted.add(p.id);
-  if (action.type === 'fold') { p.folded = true; p.status = 'raus'; }
-  else if (action.type === 'check') { p.status = 'schiebt'; }
+  if (action.type === 'fold') { p.folded = true; p.status = 'Fold'; }
+  else if (action.type === 'check') { p.status = 'Check'; }
   else if (action.type === 'call') {
     const amt = Math.min(Math.max(0, PK.currentBet - p.bet), p.stack);
     pkPay(p, amt);
-    p.status = amt > 0 ? 'geht mit' : 'schiebt';
+    p.status = amt > 0 ? 'Call' : 'Check';
   } else if (action.type === 'raise') {
     const target = PK.currentBet + action.amount;
     const need = Math.min(target - p.bet, p.stack);
@@ -2419,9 +2431,9 @@ async function pkAct(p, acted) {
       const inc = p.bet - PK.currentBet;
       PK.currentBet = p.bet;
       if (inc >= PK.minRaise - 1e-9) PK.minRaise = inc;
-      p.status = (p.allin ? 'All-in ' : 'erhöht auf ') + fmt(p.bet);
+      p.status = (p.allin ? 'All-in ' : 'Raise ') + fmt(p.bet);
     } else {
-      p.status = 'geht mit';
+      p.status = 'Call';
     }
   }
   PK.activeId = null;
@@ -2550,12 +2562,12 @@ function pkRender() {
   }
   for (const p of PK.players) p.meshes.forEach(m => { const c = p.folded ? .22 : .67; m.material.color.setScalar(c); });
   const myTurn = !idle && PK.activeId === 0 && !me.folded && !!PK.resolve;
-  const hand = me.cards.length === 2 && !me.folded ? (PK.community.length >= 3 ? handName(evalBest([...me.cards, ...PK.community])) : me.cards[0].r === me.cards[1].r ? 'Paar' : 'Noch nichts') : '';
+  const hand = me.cards.length === 2 && !me.folded ? (PK.community.length >= 3 ? handName(evalBest([...me.cards, ...PK.community])) : me.cards[0].r === me.cards[1].r ? 'Pair' : 'Noch nichts') : '';
   if (idle) { dock({ title: L ? L.title : 'Setz dich, die Blinds sind 10 und 20', sub: L ? L.sub : 'Drei Bots, eine Runde nach der anderen', tone: L ? (L.net > 0 ? 'win' : L.net < 0 ? 'loss' : '') : '', btns: [{ t: L ? 'Nächste Hand' : 'Karten geben', s: 'Blinds 10/20', main: 1, off: funds() < PK.bb || PK.busy, on: pkStartHand }] }); return; }
   const call = Math.max(0, Math.min(PK.currentBet - me.bet, me.stack)), room = r2(me.stack - call), min = PK.minRaise, pot = Math.round(total + call), act = PK.players.find(x => x.id === PK.activeId), off = !myTurn;
   dock({
     title: myTurn ? (call ? `${fmt(call)} zum Mitgehen` : 'Du bist dran') : me.folded ? 'Du bist ausgestiegen' : act ? `${act.name} überlegt` : 'Karten kommen', sub: hand ? `Deine Hand: ${hand}` : `Pot ${fmt(total)}`,
-    btns: [{ t: 'Passen', off, on: () => pkHumanAct('fold') }, { t: 'Erhöhen', s: `auf ${fmt(PK.currentBet + min)}`, off: off || room < min, on: () => pkHumanAct('raise', min) }, { t: 'Pot', s: `auf ${fmt(PK.currentBet + pot)}`, off: off || room < pot || pot <= min, on: () => pkHumanAct('raise', pot) }, { t: 'All-in', s: fmt(me.stack), off: off || room <= 0, on: () => pkHumanAct('raise', room) }, { t: call ? 'Mitgehen' : 'Schieben', s: call ? fmt(call) : '', main: 1, off, on: () => pkHumanAct('call') }]
+    btns: [{ t: 'Fold', off, on: () => pkHumanAct('fold') }, { t: 'Raise', s: `auf ${fmt(PK.currentBet + min)}`, off: off || room < min, on: () => pkHumanAct('raise', min) }, { t: 'Pot', s: `auf ${fmt(PK.currentBet + pot)}`, off: off || room < pot || pot <= min, on: () => pkHumanAct('raise', pot) }, { t: 'All-in', s: fmt(me.stack), off: off || room <= 0, on: () => pkHumanAct('raise', room) }, { t: call ? 'Call' : 'Check', s: call ? fmt(call) : '', main: 1, off, on: () => pkHumanAct('call') }]
   });
 }
 
@@ -2626,7 +2638,7 @@ function wbRender() {
     sub: b ? 'Einsatz mal Faktor am Zeiger' : l ? `Runde: ${sgn(l.net)}` : 'Das Rad multipliziert deinen Einsatz, bis × 10',
     tone: l ? (l.net > 0 ? 'win' : l.net < 0 ? 'loss' : '') : '', extra: WB.history.map(s => `<span class="num" style="padding:0 5px;background:${WB_SYMS[s].col};color:${WB_SYMS[s].ink}">${WB_SYMS[s].t}</span>`).join(''),
     chips: { v: rack([1, 5, 10, 25, 100]), off: b, on: wbAdd },
-    btns: [{ t: 'Leeren', off: b || !WB.bet, on: () => { WB.bet = 0; WB.last = null; wbRender(); } }].concat([{ t: 'Drehen', s: fmt(WB.bet), main: 1, off: b || WB.bet < 1 || WB.bet > funds(), on: wbSpin }])
+    btns: [{ t: 'All-in', off: b || funds() < 1, on: () => { WB.bet = funds(); WB.last = null; sfx('chip'); wbRender(); } }, { t: 'Clear', off: b || !WB.bet, on: () => { WB.bet = 0; WB.last = null; wbRender(); } }].concat([{ t: 'Spin', s: fmt(WB.bet), main: 1, off: b || WB.bet < 1 || WB.bet > funds(), on: wbSpin }])
   });
 }
 
@@ -2871,7 +2883,7 @@ const ART = (() => {
 })();
 function renderLobby() {
   const mid = 3;
-  $('#hand').innerHTML = tableDefs.map((d, i) => `<button class="kard" data-id="${d.id}" style="--i:${i - mid};--c:${'dh'.includes(d.suit) && d.suit ? '#b5122b' : '#1c1416'}"><i>${d.idx}${d.suit ? '<br>' + SUITS[d.suit] : ''}</i><svg viewBox="0 0 100 100" aria-hidden="true">${ART[d.id]}</svg><strong>${d.name}</strong><em>ab ${fmt(d.min)}</em></button>`).join('');
+  $('#hand').innerHTML = tableDefs.map((d, i) => `<button class="kard" data-id="${d.id}" style="--i:${i - mid};--f:${d.color}"><i>${d.idx}${d.suit ? '<br>' + SUITS[d.suit] : ''}</i><svg viewBox="0 0 100 100" aria-hidden="true">${ART[d.id]}</svg><strong>${d.name}</strong><em>ab ${fmt(d.min)}</em></button>`).join('');
   lobbyPills();
   const h = $('#hand'); if (innerWidth <= 820) h.scrollLeft = (h.scrollWidth - h.clientWidth) * (tableDefs.findIndex(d => d.id === (lobbyFocus || 'wheel')) / (tableDefs.length - 1));
 }
