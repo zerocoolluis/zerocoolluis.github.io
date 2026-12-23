@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#030712">
 <title>Entertainment · ZERO'S TOOL HUB</title>
-<meta name="description" content="Entertainment-Bereich von Zero's Tool Hub: Neon Void und kommende Rubriken.">
+<meta name="description" content="Entertainment-Bereich von Zero's Tool Hub: Neon Void, Casino und kommende Rubriken.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
@@ -116,6 +116,18 @@ kbd{font:700 .75rem Orbitron,sans-serif;padding:2px 8px;border-radius:8px;border
 .ship i{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:3px;background:var(--green);box-shadow:0 0 14px var(--green);transform:rotate(45deg)}
 .feat:hover .r1{animation-duration:2.5s}.feat:hover .r2{animation-duration:2s}.feat:hover .r3{animation-duration:1.4s}
 
+/* Casino */
+.casino{grid-template-columns:1fr 1.15fr;margin-top:26px}
+.casino:hover{border-color:var(--gold);box-shadow:0 30px 70px color-mix(in srgb,var(--gold) 30%,transparent),inset 0 1px 2px var(--hi)}
+.casino h3{color:var(--gold);text-shadow:0 0 18px color-mix(in srgb,var(--gold) 55%,transparent);animation:none}
+.casino .play{background:linear-gradient(135deg,#d97706,#be123c);box-shadow:0 10px 30px rgba(217,119,6,.4)}
+.casino:hover .play{box-shadow:0 14px 40px rgba(251,191,36,.55)}
+.felt{justify-self:center;width:100%;max-width:400px;padding:18px;border-radius:999px/160px;background:radial-gradient(ellipse at 50% 35%,#0f8a5f,#064e3b 70%,#03291f);border:8px solid #4a2511;box-shadow:0 0 0 2px var(--gold),0 20px 40px rgba(0,0,0,.5),inset 0 0 40px rgba(0,0,0,.6)}
+.felt svg{display:block;width:100%;height:auto}
+.spin,.orbit{transform-origin:0 0;animation:spin 14s linear infinite}
+.orbit{animation:spin 3.5s linear infinite reverse}
+@media(max-width:768px){.casino{grid-template-columns:1fr}.casino .felt{grid-row:1;max-width:300px}}
+
 /* Rubriken */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:26px;margin-bottom:56px}
 .card{padding:34px 28px;display:flex;flex-direction:column;justify-content:space-between;min-height:270px}
@@ -199,13 +211,13 @@ footer{margin-top:50px;padding-top:26px;border-top:1px solid var(--line);text-al
     <div class="by">Play · Watch · Chill</div>
     <p class="sub">Games, Medien und Freizeit-Tools an einem Ort.</p>
     <div class="stats">
-      <span class="chip" style="display:inline-flex"><svg class="i" style="color:var(--green)"><use href="#bolt"/></svg>1 live</span>
+      <span class="chip" style="display:inline-flex"><svg class="i" style="color:var(--green)"><use href="#bolt"/></svg>2 live</span>
       <span class="chip" style="display:inline-flex"><svg class="i" style="color:var(--gold)"><use href="#lock"/></svg>3 in Arbeit</span>
       <span class="chip" style="display:inline-flex" id="plays"><svg class="i" style="color:var(--neon)"><use href="#trophy"/></svg><span>0× gezockt</span></span>
     </div>
   </header>
 
-  <div class="sh rv"><h2>Featured</h2><p>Mit <kbd>1</kbd> oder <kbd>Enter</kbd> direkt starten</p></div>
+  <div class="sh rv"><h2>Featured</h2><p>Mit <kbd>1</kbd> oder <kbd>Enter</kbd> direkt starten · <kbd>2</kbd> Casino</p></div>
 
   <article class="feat glass rv">
     <div class="shine"></div>
@@ -231,7 +243,7 @@ footer{margin-top:50px;padding-top:26px;border-top:1px solid var(--line);text-al
   <section class="grid" id="grid"></section>
 
   <footer>
-    <p><kbd>1</kbd> Neon Void · <kbd>H</kbd> Hub · <kbd>D</kbd> Design · <kbd>T</kbd> Theme · <kbd>Esc</kbd> schließen</p>
+    <p><kbd>1</kbd> Neon Void · <kbd>2</kbd> Casino · <kbd>H</kbd> Hub · <kbd>D</kbd> Design · <kbd>T</kbd> Theme · <kbd>Esc</kbd> schließen</p>
     <p style="margin-top:10px">&copy; <span id="year"></span> Zero's Tool Hub · entwickelt von Zerocoolluis</p>
   </footer>
 </div>
@@ -382,6 +394,58 @@ $('#year').textContent=new Date().getFullYear();
 
 /* Zurück vom Spiel (bfcache): Zähler aktualisieren */
 addEventListener('pageshow',e=>{if(e.persisted){load();S.ent=S.ent||{plays:0,last:0};renderPlays()}});
+
+/* Casino-Karte */
+(() => {
+/* Europäischer Kessel in echter Reihenfolge */
+const N = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const step = 360 / N.length;
+const xy = (r, a) => `${(r*Math.sin(a*Math.PI/180)).toFixed(2)} ${(-r*Math.cos(a*Math.PI/180)).toFixed(2)}`;
+const pockets = N.map((n, i) => {
+  const a = i*step, l = a-step/2, h = a+step/2;
+  const c = n === 0 ? '#059669' : i % 2 ? '#be123c' : '#0b0f1a';
+  return `<path d="M${xy(100,l)}A100 100 0 0 1 ${xy(100,h)}L${xy(70,h)}A70 70 0 0 0 ${xy(70,l)}Z" fill="${c}" stroke="#fbbf24" stroke-width=".5"/>
+  <text transform="rotate(${a}) translate(0 -87)" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${n}</text>`;
+}).join('');
+const spokes = [0,90,180,270].map(a =>
+  `<g transform="rotate(${a})"><path d="M0 0V-40" stroke="#fbbf24" stroke-width="4"/><circle cy="-42" r="5" fill="#fde68a"/></g>`).join('');
+
+const card = document.createElement('article');
+card.className = 'feat casino glass rv';
+card.innerHTML = `<div class="shine"></div>
+<div class="felt" aria-hidden="true"><svg viewBox="-112 -112 224 224">
+  <circle r="110" fill="#3b1d0e" stroke="#fbbf24" stroke-width="2"/>
+  <g class="spin">${pockets}<circle r="70" fill="#5b2c12"/><circle r="50" fill="#3b1d0e" stroke="#fbbf24"/>${spokes}<circle r="13" fill="#fbbf24"/></g>
+  <g class="orbit"><circle cy="-74" r="5" fill="#fff" style="filter:drop-shadow(0 0 4px #fff)"/></g>
+</svg></div>
+<div>
+  <span class="tag"><span class="dot"></span> Live · spielbar</span>
+  <h3>CASINO</h3>
+  <p>Nimm Platz am Roulette-Tisch. Rot, Schwarz oder doch die Null?</p>
+  <div class="meta"><span class="chip" style="display:inline-flex">${ic('dice')}Roulette</span><span class="chip" style="display:inline-flex">${ic('bolt')}Browser</span></div>
+  <a class="play" href="casino/">${ic('play')}ZUM TISCH${ic('go')}</a>
+</div>`;
+
+/* Direkt unter Neon Void einsetzen */
+document.querySelector('.feat').after(card);
+io.observe(card);
+
+/* Beim Überfahren dreht der Kessel schneller, ohne zu springen */
+const speed = x => card.querySelectorAll('.spin,.orbit').forEach(el => el.getAnimations().forEach(a => a.updatePlaybackRate(x)));
+card.addEventListener('pointerenter', () => speed(3));
+card.addEventListener('pointerleave', () => speed(1));
+
+const count = () => { S.opens.casino = (S.opens.casino || 0) + 1; flush(); };
+card.querySelector('.play').addEventListener('click', count);
+
+/* Taste 2 öffnet das Casino */
+addEventListener('keydown', e => {
+  if (e.key !== '2' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+  count();
+  location.href = 'casino/';
+});
+
+})();
 
 /* Start */
 setTheme(S.theme);setColor(S.hex);setBlur(S.blur);setRad(S.radius);
